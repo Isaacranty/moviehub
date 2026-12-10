@@ -839,9 +839,14 @@ async function watch(id){
       </div>
     </div>
 
-    <!-- Video Stage: Embed iFrame -->
+    <!-- Video Stage: Embed iFrame with Anti-Pop-up Shield -->
     <div id="mediaContainer">
-      ${embeds.length ? `<iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>` : `<div class="empty">Stream unavailable for this title.</div>`}
+      ${embeds.length ? `
+        <div style="position:relative">
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+        </div>
+      ` : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
 
     <div id="subNotice" class="small muted" style="margin-top:8px">Active Subtitle: None</div>
@@ -872,7 +877,11 @@ async function watch(id){
       b.classList.add('active');
       const url = b.dataset.url;
       const container = $('#mediaContainer');
-      container.innerHTML = `<iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>`;
+      container.innerHTML = `
+        <div style="position:relative">
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+        </div>`;
     };
   });
 
@@ -890,7 +899,11 @@ async function watch(id){
       const modeIdx = activeChip ? Array.from(document.querySelectorAll('[data-mode]')).indexOf(activeChip) : 0;
       const url = newEmbeds[modeIdx >= 0 && modeIdx < newEmbeds.length ? modeIdx : 0];
       const container = $('#mediaContainer');
-      if(container) container.innerHTML = `<iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>`;
+      if(container) container.innerHTML = `
+        <div style="position:relative">
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+        </div>`;
     };
 
     if(sSel) sSel.onchange = updateTvEmbed;

@@ -839,12 +839,15 @@ async function watch(id){
       </div>
     </div>
 
-    <!-- Video Stage: Embed iFrame with Anti-Pop-up Sandbox & Shield -->
+    <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Download Protection -->
     <div id="mediaContainer">
       ${embeds.length ? `
         <div style="position:relative">
-          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <div style="position:absolute;top:10px;right:10px;z-index:20">
+            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          </div>
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:65px;z-index:15;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(f.title)}"></iframe>
         </div>
       ` : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
@@ -879,8 +882,11 @@ async function watch(id){
       const container = $('#mediaContainer');
       container.innerHTML = `
         <div style="position:relative">
-          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <div style="position:absolute;top:10px;right:10px;z-index:20">
+            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          </div>
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:65px;z-index:15;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(f.title)}"></iframe>
         </div>`;
     };
   });
@@ -921,8 +927,11 @@ async function watch(id){
       const container = $('#mediaContainer');
       if(container) container.innerHTML = `
         <div style="position:relative">
-          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <div style="position:absolute;top:10px;right:10px;z-index:20">
+            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          </div>
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:65px;z-index:15;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(f.title)}"></iframe>
         </div>`;
     };
 

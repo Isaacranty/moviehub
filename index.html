@@ -109,8 +109,8 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
   return [
+    `https://autoembed.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?season=${s}&episode=${e}` : ''}`,
-    `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`
   ];

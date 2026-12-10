@@ -139,12 +139,16 @@ const GENRE_MAP = {
   10767:'Talk',10768:'War & Politics'
 };
 
-const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => [
-  `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`,
-  `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`,
-  `https://2embed.cc/embed/${tmdbId}`,
-  `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`
-];
+const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
+  const s = parseInt(season) || 1;
+  const e = parseInt(episode) || 1;
+  return [
+    `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`,
+    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`
+  ];
+};
 
 const FILMS = [
  {id:'squidgame',title:'Squid Game',year:2021,tmdb:93405,isTv:true,imdbRating:'8.0',rotten:'95%',metacritic:'80',faRating:'7.9',kpRating:'8.1',provider:'Netflix',genre:'K-Drama',kind:'K-Drama Series',quote:'"Korea\'s global phenomenon survival drama."',plot:'Hundreds of cash-strapped players accept a strange invitation to compete in children\'s games.',embeds:getEmbedServers(93405, true)},

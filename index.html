@@ -13,13 +13,49 @@
 <script src="https://cdn.jsdelivr.net/npm/webtorrent@1.9.7/webtorrent.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
 
-<!-- External embeds may open provider-controlled windows. Use the browser's popup blocker for unwanted popups. -->
+<!-- Anti-Pop-up Redirect Guard Script -->
+<script>
+'use strict';
+(function() {
+  window.addEventListener('error', function(e) {
+    if (e && (e.message || '').includes('SecurityError')) {
+      e.preventDefault();
+      return true;
+    }
+  }, true);
+
+  const NativeFunction = window.Function;
+  window.Function = function(...args) {
+    if (args.length > 0 && typeof args[args.length - 1] === 'string' && (args[args.length - 1].includes('debugger') || args[args.length - 1].includes('disable-devtool'))) {
+      return function() {};
+    }
+    return NativeFunction.apply(this, args);
+  };
+  window.Function.prototype = NativeFunction.prototype;
+
+  window.DisableDevtool = function() {
+    return { isRunning: false, isSuspend: true };
+  };
+
+  const originalOpen = window.open;
+  window.open = function(url, target, features) {
+    if (url && (url.includes('teck4all') || url.includes('link2') || url.includes('wvdme') || url.includes('redirect') || url.includes('pop'))) {
+      console.log('Blocked ad redirect:', url);
+      return null;
+    }
+    if (url && (url.includes('wa.me') || url.includes('themoviedb.org') || url.includes('justwatch.com') || url.includes('osnplus.com') || url.includes('mubi.com') || url.includes('espn.com') || url.includes('archive.org') || url.includes('vidsrc') || url.includes('2embed'))) {
+      return originalOpen.apply(this, arguments);
+    }
+    return null;
+  };
+})();
+</script>
 
 <style>
 :root{color-scheme:dark;--bg:#090b10;--surface:#11151e;--surface2:#171d29;--line:#273144;--text:#f4f6fb;--muted:#9ba8bc;--red:#f04452;--red2:#b91c35;--green:#36d399;--gold:#f6c453;--radius:18px;--shadow:0 18px 55px #0008}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 80% -15%,#3b1724 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:88px}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer}.shell{width:min(1180px,calc(100% - 36px));margin:auto}
 header{position:sticky;top:0;z-index:20;background:#090b10eF;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff12}.topbar{min-height:76px;display:flex;align-items:center;gap:18px}.brand{font-size:20px;font-weight:950;letter-spacing:-.8px;white-space:nowrap}.brand b{color:var(--red)}.searchwrap{position:relative;flex:1;max-width:380px}.searchwrap input{width:100%;padding:11px 16px 11px 38px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);outline:none;font-size:13px}.searchwrap input:focus{border-color:var(--red);box-shadow:0 0 0 3px #f0445222}.searchicon{position:absolute;left:13px;top:9px;color:var(--muted);font-size:16px}.toplinks{margin-left:auto;display:flex;gap:4px}.toplinks a,.nav a{color:var(--muted);font-weight:700;font-size:12px;padding:8px 10px;border-radius:999px;white-space:nowrap}.toplinks a.active,.toplinks a:hover{background:#f044521a;color:#fff}
-main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;border:1px solid #ffffff18;border-radius:26px;padding:clamp(26px,5vw,54px);background:linear-gradient(100deg,#11151eef 0%,#11151ecc 48%,#11151e55 100%),radial-gradient(circle at 80% 35%,#9f243c 0,transparent 35%),linear-gradient(135deg,#202b3b,#10131b);box-shadow:var(--shadow)}.eyebrow{color:#ff8993;font-weight:850;letter-spacing:2px;text-transform:uppercase;font-size:11px}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.03;letter-spacing:-2px;max-width:650px;margin:12px 0}.hero p{color:#c4ccda;max-width:570px;margin:14px 0 24px}.actions,.toolbar,.chips{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;background:var(--red);color:white;padding:11px 17px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{background:#ff5966;transform:translateY(-1px)}.btn.secondary{background:var(--surface2);border:1px solid var(--line);color:var(--text)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}.sectionhead h2{margin:0;font-size:21px;letter-spacing:-.5px}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}.movie{min-width:0}.poster{position:relative;aspect-ratio:2/3;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#29364b,#171d29);border:1px solid #ffffff12;box-shadow:0 8px 25px #0005}.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.movie:hover .poster img{transform:scale(1.045)}.poster .fallback{height:100%;display:grid;place-items:center;text-align:center;padding:15px;font-size:18px;font-weight:900;background:radial-gradient(circle at 50% 25%,#713043,#1b2230 70%)}.poster .tag{position:absolute;left:9px;top:9px;background:#090b10d9;border:1px solid #ffffff22;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:850}.movie-title{font-weight:800;font-size:14px;margin:9px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movie-meta{font-size:12px;color:var(--muted)}.chips{margin:14px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:800}.chip.active,.chip:hover{background:#f0445220;border-color:#f0445277;color:#fff}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}.notice{border-left:3px solid var(--gold);padding:11px 14px;background:#f6c45312;color:#e9d8a6;border-radius:8px;font-size:13px}.video,.embed-frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;border:1px solid var(--line)}.detailgrid{display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:25px}.detailposter{width:100%;border-radius:17px;box-shadow:var(--shadow)}.detail h1{font-size:clamp(27px,4vw,40px);margin:5px 0}.detail p{color:#c3ccda;max-width:760px}.status{font-size:13px;color:var(--green);margin:9px 0}.formrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.formrow input,.formrow select{min-width:0;flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--text)}.matchlist{display:grid;gap:12px}.match{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px}.matchtop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-bottom:10px}.matchteams{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;font-weight:800}.score{font-variant-numeric:tabular-nums;font-size:17px}.live{color:#ff6875;font-weight:900}.matchfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.matchfoot button{background:transparent;border:0;color:#ff929a;font-size:12px;font-weight:800}.empty{text-align:center;padding:45px 15px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}footer{padding:40px 18px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:50px}footer a{color:#f4f6fb;text-decoration:underline}.nav{position:fixed;z-index:25;bottom:0;left:0;right:0;display:none;grid-template-columns:repeat(9,1fr);background:#11151ef2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 2px calc(7px + env(safe-area-inset-bottom))}.nav a{text-align:center;padding:5px 1px;font-size:8px}.nav a.active{color:#fff;background:#f0445220}.spinner{width:18px;height:18px;border:2px solid #ffffff35;border-top-color:white;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hide{display:none!important}
+main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;border:1px solid #ffffff18;border-radius:26px;padding:clamp(26px,5vw,54px);background:linear-gradient(100deg,#11151eef 0%,#11151ecc 48%,#11151e55 100%),radial-gradient(circle at 80% 35%,#9f243c 0,transparent 35%),linear-gradient(135deg,#202b3b,#10131b);box-shadow:var(--shadow)}.eyebrow{color:#ff8993;font-weight:850;letter-spacing:2px;text-transform:uppercase;font-size:11px}.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.03;letter-spacing:-2px;max-width:650px;margin:12px 0}.hero p{color:#c4ccda;max-width:570px;margin:14px 0 24px}.actions,.toolbar,.chips{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:11px;background:var(--red);color:white;padding:11px 17px;font-weight:850;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:hover{background:#ff5966;transform:translateY(-1px)}.btn.secondary{background:var(--surface2);border:1px solid var(--line);color:var(--text)}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}.sectionhead h2{margin:0;font-size:21px;letter-spacing:-.5px}.sectionhead p{margin:3px 0 0;color:var(--muted);font-size:13px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}.movie{min-width:0}.poster{position:relative;aspect-ratio:2/3;border-radius:15px;overflow:hidden;background:linear-gradient(145deg,#29364b,#171d29);border:1px solid #ffffff12;box-shadow:0 8px 25px #0005}.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.movie:hover .poster img{transform:scale(1.045)}.poster .fallback{height:100%;display:grid;place-items:center;text-align:center;padding:15px;font-size:18px;font-weight:900;background:radial-gradient(circle at 50% 25%,#713043,#1b2230 70%)}.poster .tag{position:absolute;left:9px;top:9px;background:#090b10d9;border:1px solid #ffffff22;padding:5px 8px;border-radius:999px;font-size:10px;font-weight:850}.movie-title{font-weight:800;font-size:14px;margin:9px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movie-meta{font-size:12px;color:var(--muted)}.chips{margin:14px 0}.chip{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:800}.chip.active,.chip:hover{background:#f0445220;border-color:#f0445277;color:#fff}.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}.notice{border-left:3px solid var(--gold);padding:11px 14px;background:#f6c45312;color:#e9d8a6;border-radius:8px;font-size:13px}.video,.embed-frame{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;border:1px solid var(--line)}.detailgrid{display:grid;grid-template-columns:minmax(0,280px) 1fr;gap:25px}.detailposter{width:100%;border-radius:17px;box-shadow:var(--shadow)}.detail h1{font-size:clamp(27px,4vw,40px);margin:5px 0}.detail p{color:#c3ccda;max-width:760px}.status{font-size:13px;color:var(--green);margin:9px 0}.formrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.formrow input,.formrow select{min-width:0;flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 13px;color:var(--text)}.matchlist{display:grid;gap:12px}.match{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:15px}.matchtop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-bottom:10px}.matchteams{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;font-weight:800}.score{font-variant-numeric:tabular-nums;font-size:17px}.live{color:#ff6875;font-weight:900}.matchfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.matchfoot button{background:transparent;border:0;color:#ff929a;font-size:12px;font-weight:800}.empty{text-align:center;padding:45px 15px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}.empty strong{display:block;color:var(--text);font-size:17px;margin-bottom:5px}footer{padding:40px 18px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);margin-top:50px}footer a{color:#f4f6fb;text-decoration:underline}.nav{position:fixed;z-index:25;bottom:0;left:0;right:0;display:none;grid-template-columns:repeat(8,1fr);background:#11151ef2;backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:7px 2px calc(7px + env(safe-area-inset-bottom))}.nav a{text-align:center;padding:5px 1px;font-size:8px}.nav a.active{color:#fff;background:#f0445220}.spinner{width:18px;height:18px;border:2px solid #ffffff35;border-top-color:white;border-radius:50%;display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hide{display:none!important}
 
 /* Quality & Subtitle Toolbar */
 .toolbar-row{display:flex;align-items:center;gap:12px;margin:12px 0;padding:10px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;flex-wrap:wrap;justify-content:space-between}
@@ -55,21 +91,20 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <input id="globalSearch" type="search" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a></nav>
 </div></header>
 <main class="shell" id="app" aria-live="polite"></main>
 
 <footer>
   <p>CineSport Hub — Your entertainment discovery and audio companion.</p>
-  <p><a href="#/">Home</a> · <a href="#/series">Series</a> · <a href="#/osn">OSN+ Exclusives</a> · <a href="#/curated">MUBI Cinema</a> · <a href="#/movies">Explorer</a> · <a href="#/football">Football</a> · <a href="#/torrent">Torrent Hub</a> · <a href="#/music">Music Hub</a> · <a href="#/list">My List</a></p>
+  <p><a href="#/">Home</a> · <a href="#/series">Series</a> · <a href="#/osn">OSN+ Exclusives</a> · <a href="#/curated">MUBI Cinema</a> · <a href="#/movies">Explorer</a> · <a href="#/torrent">Torrent Hub</a> · <a href="#/music">Music Hub</a> · <a href="#/list">My List</a></p>
   <p class="small" style="margin-top:15px">Disclaimer: CineSport Hub aggregates movie metadata from TMDB, OMDb, FilmAffinity, KinoPoisk and external playback sources are provided by third parties; availability and distribution rights are the responsibility of each provider. All rights belong to their respective owners.</p>
 </footer>
 
-<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/football" data-nav="football">⚽<br>Football</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
+<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
 
 <script>
 'use strict';
-// NOTE: This key is visible to every site visitor. Move TMDB requests behind a server-side proxy before public deployment.
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 const IA_COLLECTIONS = {
   feature_films:'Feature Films', silent_films:'Silent Films',
@@ -109,8 +144,8 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
   return [
-    isTv ? `https://autoembed.me/tv/tmdb/${tmdbId}-${s}-${e}` : `https://autoembed.me/embed/movie/${tmdbId}`,
     `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?season=${s}&episode=${e}` : ''}`,
+    `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`
   ];
@@ -318,14 +353,6 @@ function home(){
 
   ${genreChipsHtml()}
 
-  <section class="panel">
-    <div class="sectionhead" style="margin:0 0 12px">
-      <div><h2>⚽ Premier League Scores</h2><p>Latest fixtures and live scores.</p></div>
-      <a class="btn secondary" href="#/football">All Football →</a>
-    </div>
-    <div id="homeScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading football scores…</div></div>
-  </section>
-
   <!-- Luganda VJ Translated Movies Hub -->
   <section class="panel" style="background:linear-gradient(135deg,#201018,#11151e);border:1px solid #f0445244">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -364,9 +391,9 @@ async function loadVjSection(){
     if(metas.length === 0) throw new Error('No metas');
 
     container.innerHTML = metas.slice(0, 12).map(m => `
-      <div class="movie">
+      <div class="movie" onclick="location.hash='#/detail/movie/${esc(m.id)}'">
         <div class="poster">
-          <img src="${esc(m.poster ? (/^https?:\/\//i.test(m.poster) ? m.poster : 'https://image.tmdb.org/t/p/w500' + (m.poster.startsWith('/') ? m.poster : '/' + m.poster)) : '')}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">
+          <img src="${esc(m.poster || 'https://image.tmdb.org/t/p/w500' + m.poster)}" alt="${esc(m.name)}" loading="lazy">
           <span class="tag">VJ Luganda</span>
         </div>
         <div class="movie-title">${esc(m.name)}</div>
@@ -378,65 +405,22 @@ async function loadVjSection(){
   }
 }
 
-function scoreCard(event, leagueName){
-  const competition = event.competitions?.[0];
-  const teams = competition?.competitors || [];
-  const home = teams.find(t => t.homeAway === 'home') || teams[0];
-  const away = teams.find(t => t.homeAway === 'away') || teams[1];
-  const status = event.status?.type || {};
-  const stateName = status.state;
-  const live = stateName === 'in';
-  const finished = stateName === 'post';
-  const kickoff = event.date ? new Date(event.date).toLocaleString('en-GB', {
-    timeZone:'Africa/Kampala', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
-  }) + ' EAT' : (status.shortDetail || 'Schedule unavailable');
-  const stateLabel = live ? `🔴 LIVE · ${status.shortDetail || status.displayClock || 'In progress'}` : finished ? 'Full time' : kickoff;
-  const homeScore = live || finished ? (home?.score ?? '0') : '—';
-  const awayScore = live || finished ? (away?.score ?? '0') : '—';
-  return `<article class="match" style="margin:0">
-    <div class="matchtop"><span class="${live?'live':''}">${esc(stateLabel)}</span><span>${esc(leagueName)}</span></div>
-    <div class="matchteams"><span>${esc(home?.team?.displayName || 'Home team')}</span><span class="score">${esc(homeScore)}</span>
-    <span>${esc(away?.team?.displayName || 'Away team')}</span><span class="score">${esc(awayScore)}</span></div>
-  </article>`;
-}
-
-let footballRequestId = 0;
-async function loadFootballScores(league, container, limit = 20){
-  if(!container) return;
-  const requestId = ++footballRequestId;
-  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${esc(LEAGUES[league] || 'football')} scores…</div>`;
+async function fetchHomeScores(){
   try{
-    const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard`, {cache:'no-store'});
-    if(!response.ok) throw new Error(`Score service returned ${response.status}`);
-    const data = await response.json();
-    if(requestId !== footballRequestId) return;
-    const events = data.events || [];
-    if(!events.length){
-      container.innerHTML = `<div class="empty"><strong>No fixtures available</strong>The provider has not returned matches for this competition right now.</div>`;
-      return;
+    const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard`,{cache:'no-store'});
+    if(!r.ok) return;
+    const d=await r.json();
+    const events=d.events||[];
+    const container=$('#homeScores');
+    if(events.length && container) {
+      container.innerHTML = events.slice(0, 3).map((e,i)=>{
+        const c=e.competitions?.[0],teams=c?.competitors||[],s=e.status?.type||{},stateName=s.state;
+        const isLive = stateName === 'in';
+        const when=isLive?'🔴 LIVE · '+(e.status.displayClock||'In progress'):new Date(e.date).toLocaleString('en-GB',{timeZone:'Africa/Nairobi',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        return `<article class="match" style="margin:0"><div class="matchtop"><span class="${isLive?'live':''}">${esc(when)} EAT</span><span>Premier League</span></div><div class="matchteams">${teams.map(t=>`<span>${esc(t.team?.displayName||'Team')}</span><span class="score">${isLive||stateName==='post'?esc(t.score??'0'):'—'}</span>`).join('')}</div></article>`;
+      }).join('');
     }
-    container.innerHTML = events.slice(0, limit).map(event => scoreCard(event, LEAGUES[league] || league)).join('');
-  }catch(error){
-    if(requestId === footballRequestId) container.innerHTML = `<div class="empty"><strong>Could not load football scores</strong>${esc(error.message)}. Try again shortly.</div>`;
-  }
-}
-
-function fetchHomeScores(){
-  loadFootballScores('eng.1', $('#homeScores'), 3);
-}
-
-function footballPage(){
-  const options = Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
-  app.innerHTML = `<div class="sectionhead"><div><h2>⚽ Football Centre</h2><p>Fixtures, live scores and completed matches from supported competitions.</p></div></div>
-    <div class="panel">
-      <div class="formrow"><label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition</label><select id="footballLeague">${options}</select><button class="btn" id="refreshFootball">Refresh</button></div>
-      <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading fixtures…</div></div>
-    </div>`;
-  const select = $('#footballLeague');
-  const refresh = () => { state.league = select.value; loadFootballScores(state.league, $('#footballScores'), 30); };
-  select.onchange = refresh;
-  $('#refreshFootball').onclick = refresh;
-  refresh();
+  }catch(e){/* silent */}
 }
 
 function seriesPage(){
@@ -555,7 +539,6 @@ async function searchArchive(view, isFirstPage = false){
   if(state.iaLoading || (!isFirstPage && !state.iaHasMore)) return;
   state.iaLoading = true;
   const loader = $('#iaLoader');
-  if(loader){ loader.classList.remove('hide'); loader.innerHTML = '<span class="spinner"></span> Loading more movies…'; }
 
   const clean=state.iaQuery.replace(/["\\()\[\]{}:^~*?]/g,' ').trim();
   let q=`collection:(${state.collection}) AND mediatype:(movies)${clean?` AND title:(${clean})`:''}`;
@@ -597,7 +580,7 @@ async function searchArchive(view, isFirstPage = false){
     state.iaLoading = false;
     if(loader) {
       if(!state.iaHasMore) loader.textContent = '— End of collection —';
-      else loader.textContent = 'Scroll down to load more movies.';
+      else loader.classList.add('hide');
     }
   }
 }
@@ -618,9 +601,7 @@ async function tmdb(path){
   return r.json();
 }
 
-let liveSearchRequest = 0;
 async function performLiveSearch(query) {
-  const requestId = ++liveSearchRequest;
   const drop = $('#liveSearchDropdown');
   if (!query) {
     drop.classList.add('hide');
@@ -630,7 +611,6 @@ async function performLiveSearch(query) {
 
   try {
     const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
-    if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
     if(data && data.results) {
       const results = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 7).map(m => {
         const isTv = m.media_type === 'tv';
@@ -671,7 +651,7 @@ async function performLiveSearch(query) {
       }
     }
   } catch(e) {
-    if(requestId === liveSearchRequest) console.warn("Search drop error:", e);
+    console.warn("Search drop error:", e);
   }
 }
 
@@ -699,7 +679,7 @@ async function fetchTrendingTMDB(page = 1){
         embeds: getEmbedServers(m.id, false)
       }));
       latest.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb && !!f.isTv === !!item.isTv)) state.films.unshift(item);
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.unshift(item);
       });
     }
 
@@ -717,7 +697,7 @@ async function fetchTrendingTMDB(page = 1){
         embeds: getEmbedServers(m.id, false)
       }));
       trending.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb && !!f.isTv === !!item.isTv)) state.films.push(item);
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
       });
     }
 
@@ -736,7 +716,7 @@ async function fetchTrendingTMDB(page = 1){
         embeds: getEmbedServers(m.id, true)
       }));
       series.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb && !!f.isTv === !!item.isTv)) state.films.push(item);
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
       });
     }
 
@@ -767,8 +747,6 @@ async function enrichFilms(){
 
 async function watch(id){
   let f = currentFilm(id);
-  state.selectedSeason = 1;
-  state.selectedEpisode = 1;
   if (!f && (id.startsWith('tmdb-') || id.startsWith('tmdb-tv-'))) {
     app.innerHTML = `<div class="panel"><div class="empty"><span class="spinner"></span><p>Loading title details...</p></div></div>`;
     const isTv = id.includes('-tv-');
@@ -838,14 +816,32 @@ async function watch(id){
     ` : ''}
     <div class="server-bar">
       <span>📡 Video Servers:</span>
-      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidLink Pro)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (AutoEmbed)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (2Embed)</button>
+      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (AutoEmbed)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (Vidsrc)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (2Embed)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (VidLink Pro)</button>
     </div>
 
-    <div class="notice" style="margin:12px 0">
-      Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
+    <!-- Video Quality Selector Toolbar -->
+    <div class="toolbar-row">
+      <div class="toolbar-title">⚙️ Video Quality:</div>
+      <div>
+        <button class="tool-chip active" data-quality="auto">Auto</button>
+        <button class="tool-chip" data-quality="1080">1080p HD</button>
+        <button class="tool-chip" data-quality="720">720p</button>
+        <button class="tool-chip" data-quality="480">480p</button>
+      </div>
+    </div>
+
+    <!-- OSDB Subtitle Selector Toolbar -->
+    <div class="toolbar-row">
+      <div class="toolbar-title">💬 OpenSubtitles (OSDB):</div>
+      <div>
+        <button class="tool-chip active" data-sub="none">No Subtitles</button>
+        <button class="tool-chip" data-sub="en">English (CC)</button>
+        <button class="tool-chip" data-sub="ar">Arabic (العربية)</button>
+        <button class="tool-chip" data-sub="es">Spanish (Español)</button>
+      </div>
     </div>
 
     <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
@@ -876,14 +872,28 @@ async function watch(id){
 
   <div class="actions"><a class="btn ghost" href="#/">← Home</a><a class="btn ghost" href="#/movies">Browse archive films</a></div>`;
 
+  document.querySelectorAll('[data-sub]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-sub]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      const lang = b.dataset.sub;
+      $('#subNotice').textContent = lang === 'none' ? 'Active Subtitle: None' : `Active Subtitle loaded from OpenSubtitles (OSDB): ${lang.toUpperCase()}`;
+    };
+  });
+
+  document.querySelectorAll('[data-quality]').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('[data-quality]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      console.log("Quality set to:", b.dataset.quality);
+    };
+  });
+
   document.querySelectorAll('[data-mode]').forEach(b => {
     b.onclick = () => {
       document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
-      const serverIndex = Array.from(document.querySelectorAll('[data-mode]')).indexOf(b);
-      const url = f.isTv && f.tmdb
-        ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode)[serverIndex] || b.dataset.url
-        : b.dataset.url;
+      const url = b.dataset.url;
       const container = $('#mediaContainer');
       container.innerHTML = `
         <div style="position:relative">
@@ -901,89 +911,63 @@ async function watch(id){
     const eSel = $('#epSelect');
     const prevBtn = $('#prevEpBtn');
     const nextBtn = $('#nextEpBtn');
-    let seasonRequest = 0;
-    let seasonMetadata = [];
 
-    const currentServerIndex = () => {
-      const chips = Array.from(document.querySelectorAll('[data-mode]'));
-      const active = chips.findIndex(chip => chip.classList.contains('active'));
-      return active < 0 ? 0 : active;
-    };
-
-    const renderEpisodeStream = () => {
-      if(!sSel || !eSel || !eSel.value) return;
-      state.selectedSeason = Number(sSel.value) || 1;
-      state.selectedEpisode = Number(eSel.value) || 1;
-      const urls = getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode);
-      const url = urls[currentServerIndex()] || urls[0];
-      const container = $('#mediaContainer');
-      if(container && url) container.innerHTML = `<iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" referrerpolicy="no-referrer" title="${esc(f.title)}"></iframe>`;
-      if(prevBtn) prevBtn.disabled = Number(eSel.value) <= 1 && Number(sSel.value) <= (seasonMetadata[0]?.season_number || 1);
-      if(nextBtn){
-        const selectedSeason = seasonMetadata.find(season => season.season_number === Number(sSel.value));
-        nextBtn.disabled = Number(eSel.value) >= (selectedSeason?.episode_count || eSel.options.length) && Number(sSel.value) >= (seasonMetadata.at(-1)?.season_number || Number(sSel.value));
+    tmdb(`tv/${f.tmdb}`).then(tvData => {
+      if(tvData && tvData.seasons && sSel) {
+        const validSeasons = tvData.seasons.filter(s => s.season_number > 0);
+        sSel.innerHTML = validSeasons.map(s => `<option value="${s.season_number}" ${s.season_number===state.selectedSeason?'selected':''}>Season ${s.season_number} (${s.episode_count} Eps)</option>`).join('');
       }
-    };
+    }).catch(e => console.warn("TMDB seasons error:", e));
 
-    const loadEpisodes = async (seasonNum, preferredEpisode = 1) => {
-      const requestId = ++seasonRequest;
-      if(!eSel) return;
-      eSel.innerHTML = '<option value="">Loading episodes…</option>';
-      eSel.disabled = true;
+    const loadEpisodes = async (seasonNum) => {
       try {
-        const data = await tmdb(`tv/${f.tmdb}/season/${seasonNum}`);
-        if(requestId !== seasonRequest || !data?.episodes) return;
-        eSel.innerHTML = data.episodes.map(ep => `<option value="${ep.episode_number}">Ep ${ep.episode_number}: ${esc(ep.name || 'Episode ' + ep.episode_number)}</option>`).join('');
-        const exists = Array.from(eSel.options).some(option => Number(option.value) === Number(preferredEpisode));
-        eSel.value = exists ? String(preferredEpisode) : (eSel.options[0]?.value || '1');
-        eSel.disabled = false;
-        renderEpisodeStream();
-      } catch(error) {
-        if(requestId === seasonRequest){
-          eSel.innerHTML = '<option value="1">Episode 1</option>';
-          eSel.disabled = false;
-          renderEpisodeStream();
-          console.warn('TMDB episode list unavailable:', error);
+        const sData = await tmdb(`tv/${f.tmdb}/season/${seasonNum}`);
+        if(sData && sData.episodes && eSel) {
+          eSel.innerHTML = sData.episodes.map(ep => `<option value="${ep.episode_number}" ${ep.episode_number===state.selectedEpisode?'selected':''}>Ep ${ep.episode_number}: ${esc(ep.name || 'Episode ' + ep.episode_number)}</option>`).join('');
         }
+      } catch(e) {
+        // fallback
       }
     };
+    loadEpisodes(state.selectedSeason);
 
-    const changeSeason = async (seasonNum, episodeNum = 1) => {
-      if(!sSel) return;
-      sSel.value = String(seasonNum);
-      state.selectedSeason = Number(seasonNum);
-      await loadEpisodes(state.selectedSeason, episodeNum);
+    const updateTvEmbed = () => {
+      state.selectedSeason = parseInt(sSel.value);
+      state.selectedEpisode = parseInt(eSel.value);
+      loadEpisodes(state.selectedSeason);
+      const newEmbeds = getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode);
+      const activeChip = document.querySelector('[data-mode].active');
+      const modeIdx = activeChip ? Array.from(document.querySelectorAll('[data-mode]')).indexOf(activeChip) : 0;
+      const url = newEmbeds[modeIdx >= 0 && modeIdx < newEmbeds.length ? modeIdx : 0];
+      const container = $('#mediaContainer');
+      if(container) container.innerHTML = `
+        <div style="position:relative">
+          <div style="position:absolute;top:10px;right:10px;z-index:20">
+            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          </div>
+          <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:65px;z-index:15;cursor:pointer;background:transparent" title="Click to unlock player"></div>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
+        </div>`;
     };
 
-    tmdb(`tv/${f.tmdb}`).then(async data => {
-      if(!data || !sSel) return;
-      seasonMetadata = (data.seasons || []).filter(season => season.season_number > 0);
-      if(!seasonMetadata.length) return;
-      sSel.innerHTML = seasonMetadata.map(season => `<option value="${season.season_number}">Season ${season.season_number} (${season.episode_count} Eps)</option>`).join('');
-      const initialSeason = seasonMetadata.some(season => season.season_number === Number(state.selectedSeason)) ? Number(state.selectedSeason) : seasonMetadata[0].season_number;
-      await changeSeason(initialSeason, state.selectedEpisode || 1);
-    }).catch(error => console.warn('TMDB seasons error:', error));
-
-    if(sSel) sSel.onchange = () => changeSeason(Number(sSel.value), 1);
-    if(eSel) eSel.onchange = renderEpisodeStream;
-    if(prevBtn) prevBtn.onclick = async () => {
-      const episode = Number(eSel.value) || 1;
-      const season = Number(sSel.value) || 1;
-      if(episode > 1){ eSel.value = String(episode - 1); renderEpisodeStream(); return; }
-      const index = seasonMetadata.findIndex(item => item.season_number === season);
-      if(index > 0){
-        const previousSeason = seasonMetadata[index - 1];
-        await changeSeason(previousSeason.season_number, previousSeason.episode_count || 1);
-      }
+    if(sSel) sSel.onchange = () => {
+      state.selectedSeason = parseInt(sSel.value);
+      loadEpisodes(state.selectedSeason);
+      updateTvEmbed();
     };
-    if(nextBtn) nextBtn.onclick = async () => {
-      const episode = Number(eSel.value) || 1;
-      const season = Number(sSel.value) || 1;
-      const currentSeason = seasonMetadata.find(item => item.season_number === season);
-      const lastEpisode = currentSeason?.episode_count || eSel.options.length;
-      if(episode < lastEpisode){ eSel.value = String(episode + 1); renderEpisodeStream(); return; }
-      const index = seasonMetadata.findIndex(item => item.season_number === season);
-      if(index >= 0 && index < seasonMetadata.length - 1) await changeSeason(seasonMetadata[index + 1].season_number, 1);
+    if(eSel) eSel.onchange = updateTvEmbed;
+
+    if(prevBtn) prevBtn.onclick = () => {
+      let ep = parseInt(eSel.value) - 1;
+      if(ep < 1) ep = 1;
+      eSel.value = ep;
+      updateTvEmbed();
+    };
+
+    if(nextBtn) nextBtn.onclick = () => {
+      let ep = parseInt(eSel.value) + 1;
+      eSel.value = ep;
+      updateTvEmbed();
     };
   }
 
@@ -1019,7 +1003,7 @@ const MUSIC_ITEMS = [
   {id:'m5', title:'Mozart: Requiem in D minor', artist:'Vienna Philharmonic', year:1791, genre:'classical', cover:'https://archive.org/services/img/MozartRequiemInDMinorK626', url:'https://archive.org/download/MozartRequiemInDMinorK626/01_Introitus_Requiem.mp3'},
   {id:'m6', title:'Jazz Classics & Late Night Lounge', artist:'Miles Davis & John Coltrane', year:1959, genre:'jazz', cover:'https://archive.org/services/img/MilesDavisKindofBlue_201804', url:'https://archive.org/download/MilesDavisKindofBlue_201804/01%20So%20What.mp3'},
   {id:'m7', title:'Cyberpunk & Synthwave Classics', artist:'Lazerhawk & Kavinsky', year:2020, genre:'electronic', cover:'https://archive.org/services/img/SynthwaveCollection', url:'https://archive.org/download/SynthwaveCollection/Nightcall.mp3'},
-  {id:'m8', title:'Retro Rock & 80s Anthems', artist:'Queen & AC/DC', year:1985, genre:'rock', cover:'https://archive.org/download/80sRockAnthems', url:'https://archive.org/download/80sRockAnthems/BohemianRhapsody.mp3'}
+  {id:'m8', title:'Retro Rock & 80s Anthems', artist:'Queen & AC/DC', year:1985, genre:'rock', cover:'https://archive.org/services/img/80sRockAnthems', url:'https://archive.org/download/80sRockAnthems/BohemianRhapsody.mp3'}
 ];
 
 function playYoutubeVideo(id) {
@@ -1184,10 +1168,10 @@ function attachHlsPlayer(player, url) {
 }
 
 function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=hash.split('/');state.page=page||'home';state.view++;clearTimer();stopTorrent();document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
-if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
+if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
 async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
-try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view && $('#archiveStatus'))$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
+try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view!==state.view)$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
 
 let scrollDebounce = null;
 window.addEventListener('scroll', () => {

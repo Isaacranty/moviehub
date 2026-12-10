@@ -140,6 +140,7 @@ const GENRE_MAP = {
 };
 
 const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
+  if (!tmdbId || isNaN(tmdbId)) return [];
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
   return [
@@ -148,7 +149,6 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`
   ];
-};
 };
 
 const FILMS = [
@@ -858,6 +858,16 @@ async function watch(id){
     </div>
 
     <div id="subNotice" class="small muted" style="margin-top:8px">Active Subtitle: None</div>
+
+    <!-- Direct Watch Links Fallback (Guaranteed to work without CORS/iframe blocks) -->
+    <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Direct Guaranteed Stream Links (If iframe blocks or fails):</div>
+      <div class="actions">
+        <a class="btn" style="background:#a855f7;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[0]}">Open Server 1 Direct ↗</a>
+        <a class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[1]}">Open Server 2 Direct ↗</a>
+        <a class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/${f.isTv ? 'tv' : 'movie'}/${f.tmdb}">TMDB Source ↗</a>
+      </div>
+    </div>
   </section>
 
   <div class="actions"><a class="btn ghost" href="#/">← Home</a><a class="btn ghost" href="#/movies">Browse archive films</a></div>`;

@@ -70,7 +70,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 <script>
 'use strict';
 // NOTE: This key is visible to every site visitor. Move TMDB requests behind a server-side proxy before public deployment.
-// SECURITY: this browser-side TMDB key is visible to visitors. Restrict it by domain in TMDB settings, or move requests behind a server-side proxy before public deployment.
+// SECURITY: this browser-side TMDB key is visible to visitors. For production, move TMDB requests behind a server-side proxy; a static HTML file cannot keep this key secret.
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 const IA_COLLECTIONS = {
   feature_films:'Feature Films', silent_films:'Silent Films',
@@ -200,7 +200,12 @@ function toggleFav(film){
         poster: fObj.poster || '',
         year: fObj.year || '',
         kind: fObj.kind || fObj.genre || 'Film',
-        imdbRating: fObj.imdbRating || ''
+        genre: fObj.genre || '',
+        imdbRating: fObj.imdbRating || '',
+        tmdb: fObj.tmdb || null,
+        isTv: !!fObj.isTv,
+        archiveId: fObj.archiveId || null,
+        embeds: fObj.embeds || []
       });
     }
   }
@@ -767,6 +772,7 @@ async function enrichFilms(){
 }
 
 async function watch(id){
+  const watchView = state.view;
   let f = currentFilm(id);
   state.selectedSeason = 1;
   state.selectedEpisode = 1;
@@ -776,6 +782,7 @@ async function watch(id){
     const rawId = parseInt(id.replace('tmdb-tv-', '').replace('tmdb-', ''), 10);
     try {
       const d = await tmdb((isTv ? 'tv/' : 'movie/') + rawId);
+      if (watchView !== state.view) return;
       if (d) {
         f = {
           id: id,
@@ -863,7 +870,7 @@ async function watch(id){
 
     <!-- Direct Watch Links Fallback (Guaranteed to work without CORS/iframe blocks) -->
     <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
-      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Direct Guaranteed Stream Links (If iframe blocks or fails):</div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Open Stream Provider Directly (If iframe blocks or fails):</div>
       <div class="actions">
         <a id="directServer1" class="btn" style="background:#a855f7;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[0]}">Open Server 1 Direct ↗</a>
         <a id="directServer2" class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[1]}">Open Server 2 Direct ↗</a>
@@ -882,6 +889,10 @@ async function watch(id){
       const url = f.isTv && f.tmdb
         ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode)[serverIndex] || b.dataset.url
         : b.dataset.url;
+      const directOne = $('#directServer1');
+      const directTwo = $('#directServer2');
+      if(directOne) directOne.href = (f.isTv && f.tmdb ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode) : embeds)[0] || '#';
+      if(directTwo) directTwo.href = (f.isTv && f.tmdb ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode) : embeds)[1] || '#';
       const container = $('#mediaContainer');
       container.innerHTML = `
         <div style="position:relative">
@@ -933,7 +944,7 @@ async function watch(id){
       eSel.disabled = true;
       try {
         const data = await tmdb(`tv/${f.tmdb}/season/${seasonNum}`);
-        if(requestId !== seasonRequest) return;
+        if(watchView !== state.view || requestId !== seasonRequest) return;
         if(!Array.isArray(data?.episodes) || !data.episodes.length) throw new Error('No episode list was returned for this season');
         eSel.innerHTML = data.episodes.map(ep => `<option value="${ep.episode_number}">Ep ${ep.episode_number}: ${esc(ep.name || 'Episode ' + ep.episode_number)}</option>`).join('');
         const exists = Array.from(eSel.options).some(option => Number(option.value) === Number(preferredEpisode));
@@ -941,7 +952,7 @@ async function watch(id){
         eSel.disabled = false;
         renderEpisodeStream();
       } catch(error) {
-        if(requestId === seasonRequest){
+        if(watchView === state.view && requestId === seasonRequest){
           eSel.innerHTML = '<option value="1">Episode 1</option>';
           eSel.disabled = false;
           renderEpisodeStream();
@@ -958,7 +969,7 @@ async function watch(id){
     };
 
     tmdb(`tv/${f.tmdb}`).then(async data => {
-      if(!data || !sSel) return;
+      if(watchView !== state.view || !data || !sSel) return;
       seasonMetadata = (data.seasons || []).filter(season => season.season_number > 0);
       if(!seasonMetadata.length) return;
       sSel.innerHTML = seasonMetadata.map(season => `<option value="${season.season_number}">Season ${season.season_number} (${season.episode_count} Eps)</option>`).join('');
@@ -1189,7 +1200,7 @@ function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=
 if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
 async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
-try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view && $('#archiveStatus'))$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
+try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(b.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(/\.m3u8$/i.test(f.name)){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view && $('#archiveStatus'))$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
 
 let scrollDebounce = null;
 window.addEventListener('scroll', () => {

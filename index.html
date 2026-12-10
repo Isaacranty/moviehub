@@ -143,11 +143,12 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
   return [
-    `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`,
     `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`
   ];
+};
 };
 
 const FILMS = [
@@ -851,7 +852,7 @@ async function watch(id){
             <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
           </div>
           <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:65px;z-index:15;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${esc(f.title)}"></iframe>
+          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
         </div>
       ` : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>

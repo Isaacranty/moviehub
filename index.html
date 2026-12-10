@@ -839,12 +839,12 @@ async function watch(id){
       </div>
     </div>
 
-    <!-- Video Stage: Embed iFrame with Anti-Pop-up Shield -->
+    <!-- Video Stage: Embed iFrame with Anti-Pop-up Sandbox & Shield -->
     <div id="mediaContainer">
       ${embeds.length ? `
         <div style="position:relative">
           <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
         </div>
       ` : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
@@ -880,20 +880,40 @@ async function watch(id){
       container.innerHTML = `
         <div style="position:relative">
           <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
         </div>`;
     };
   });
 
-  if(f.isTv) {
+  if(f.isTv && f.tmdb) {
     const sSel = $('#seasonSelect');
     const eSel = $('#epSelect');
     const prevBtn = $('#prevEpBtn');
     const nextBtn = $('#nextEpBtn');
 
+    tmdb(`tv/${f.tmdb}`).then(tvData => {
+      if(tvData && tvData.seasons && sSel) {
+        const validSeasons = tvData.seasons.filter(s => s.season_number > 0);
+        sSel.innerHTML = validSeasons.map(s => `<option value="${s.season_number}" ${s.season_number===state.selectedSeason?'selected':''}>Season ${s.season_number} (${s.episode_count} Eps)</option>`).join('');
+      }
+    }).catch(e => console.warn("TMDB seasons error:", e));
+
+    const loadEpisodes = async (seasonNum) => {
+      try {
+        const sData = await tmdb(`tv/${f.tmdb}/season/${seasonNum}`);
+        if(sData && sData.episodes && eSel) {
+          eSel.innerHTML = sData.episodes.map(ep => `<option value="${ep.episode_number}" ${ep.episode_number===state.selectedEpisode?'selected':''}>Ep ${ep.episode_number}: ${esc(ep.name || 'Episode ' + ep.episode_number)}</option>`).join('');
+        }
+      } catch(e) {
+        // fallback
+      }
+    };
+    loadEpisodes(state.selectedSeason);
+
     const updateTvEmbed = () => {
       state.selectedSeason = parseInt(sSel.value);
       state.selectedEpisode = parseInt(eSel.value);
+      loadEpisodes(state.selectedSeason);
       const newEmbeds = getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode);
       const activeChip = document.querySelector('[data-mode].active');
       const modeIdx = activeChip ? Array.from(document.querySelectorAll('[data-mode]')).indexOf(activeChip) : 0;
@@ -902,11 +922,15 @@ async function watch(id){
       if(container) container.innerHTML = `
         <div style="position:relative">
           <div id="playerShield" onclick="this.style.pointerEvents='none'; setTimeout(()=>this.style.pointerEvents='auto', 30000);" style="position:absolute;top:0;left:0;right:0;height:55px;z-index:10;cursor:pointer;background:transparent" title="Click to unlock player"></div>
-          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
+          <iframe class="embed-frame" id="embedPlayer" src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>
         </div>`;
     };
 
-    if(sSel) sSel.onchange = updateTvEmbed;
+    if(sSel) sSel.onchange = () => {
+      state.selectedSeason = parseInt(sSel.value);
+      loadEpisodes(state.selectedSeason);
+      updateTvEmbed();
+    };
     if(eSel) eSel.onchange = updateTvEmbed;
 
     if(prevBtn) prevBtn.onclick = () => {
@@ -918,7 +942,6 @@ async function watch(id){
 
     if(nextBtn) nextBtn.onclick = () => {
       let ep = parseInt(eSel.value) + 1;
-      if(ep > 24) ep = 24;
       eSel.value = ep;
       updateTvEmbed();
     };

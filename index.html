@@ -142,7 +142,8 @@ const GENRE_MAP = {
 const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => [
   `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`,
   `https://autoembed.co/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`,
-  `https://2embed.cc/embed/${tmdbId}`
+  `https://2embed.cc/embed/${tmdbId}`,
+  `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${season}/${episode}` : ''}`
 ];
 
 const FILMS = [
@@ -792,7 +793,8 @@ async function watch(id){
     ${f.isTv ? `
     <div class="toolbar-row" id="tvControls">
       <div class="toolbar-title">📺 Season & Episode:</div>
-      <div style="display:flex;gap:10px;align-items:center">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button class="tool-chip" id="prevEpBtn">◀ Prev Ep</button>
         <label style="color:var(--muted);font-size:12px">Season:
           <select id="seasonSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
             ${[1,2,3,4,5,6,7,8,9,10].map(s=>`<option value="${s}" ${s===state.selectedSeason?'selected':''}>Season ${s}</option>`).join('')}
@@ -803,6 +805,7 @@ async function watch(id){
             ${Array.from({length:24},(_,i)=>i+1).map(e=>`<option value="${e}" ${e===state.selectedEpisode?'selected':''}>Episode ${e}</option>`).join('')}
           </select>
         </label>
+        <button class="tool-chip" id="nextEpBtn">Next Ep ▶</button>
       </div>
     </div>
     ` : ''}
@@ -811,6 +814,7 @@ async function watch(id){
       <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (Vidsrc)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (AutoEmbed)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (2Embed)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (VidLink Pro)</button>
     </div>
 
     <!-- Video Quality Selector Toolbar -->
@@ -875,6 +879,9 @@ async function watch(id){
   if(f.isTv) {
     const sSel = $('#seasonSelect');
     const eSel = $('#epSelect');
+    const prevBtn = $('#prevEpBtn');
+    const nextBtn = $('#nextEpBtn');
+
     const updateTvEmbed = () => {
       state.selectedSeason = parseInt(sSel.value);
       state.selectedEpisode = parseInt(eSel.value);
@@ -885,8 +892,23 @@ async function watch(id){
       const container = $('#mediaContainer');
       if(container) container.innerHTML = `<iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media" title="${esc(f.title)}"></iframe>`;
     };
+
     if(sSel) sSel.onchange = updateTvEmbed;
     if(eSel) eSel.onchange = updateTvEmbed;
+
+    if(prevBtn) prevBtn.onclick = () => {
+      let ep = parseInt(eSel.value) - 1;
+      if(ep < 1) ep = 1;
+      eSel.value = ep;
+      updateTvEmbed();
+    };
+
+    if(nextBtn) nextBtn.onclick = () => {
+      let ep = parseInt(eSel.value) + 1;
+      if(ep > 24) ep = 24;
+      eSel.value = ep;
+      updateTvEmbed();
+    };
   }
 
   $('#saveFilm').onclick=()=>toggleFav(f);

@@ -91,17 +91,17 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <input id="globalSearch" type="search" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/football" data-nav="football">Live Football</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a></nav>
 </div></header>
 <main class="shell" id="app" aria-live="polite"></main>
 
 <footer>
-  <p>CineSport Hub — Your entertainment discovery and live sports companion.</p>
-  <p><a href="#/">Home</a> · <a href="#/series">Series</a> · <a href="#/osn">OSN+ Exclusives</a> · <a href="#/curated">MUBI Cinema</a> · <a href="#/movies">Explorer</a> · <a href="#/torrent">Torrent Hub</a> · <a href="#/football">Live Football</a> · <a href="#/list">My List</a></p>
+  <p>CineSport Hub — Your entertainment discovery and audio companion.</p>
+  <p><a href="#/">Home</a> · <a href="#/series">Series</a> · <a href="#/osn">OSN+ Exclusives</a> · <a href="#/curated">MUBI Cinema</a> · <a href="#/movies">Explorer</a> · <a href="#/torrent">Torrent Hub</a> · <a href="#/music">Music Hub</a> · <a href="#/list">My List</a></p>
   <p class="small" style="margin-top:15px">Disclaimer: CineSport Hub aggregates movie metadata from TMDB, OMDb, FilmAffinity, KinoPoisk and external playback sources are provided by third parties; availability and distribution rights are the responsibility of each provider. All rights belong to their respective owners.</p>
 </footer>
 
-<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/football" data-nav="football">⚽<br>Sports</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
+<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
 
 <script>
 'use strict';
@@ -336,13 +336,13 @@ function home(){
 
   app.innerHTML=`<section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
 
-  <!-- Live Football Section Preview on Home -->
-  <section class="panel" style="background:linear-gradient(135deg,#17252a,#11151e);border:1px solid #36d39944">
+  <!-- Music Hub Section Preview on Home -->
+  <section class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f744">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2 style="margin:0;color:var(--green)">⚽ Live Football Centre & Match Ticker</h2>
-      <a class="btn" style="padding:6px 12px;font-size:12px;background:var(--green);color:#000" href="#/football">View Full Live Scores →</a>
+      <h2 style="margin:0;color:#c084fc">🎵 Music Hub & Soundtracks</h2>
+      <a class="btn" style="padding:6px 12px;font-size:12px;background:#a855f7;color:#fff" href="#/music">Open Music Player →</a>
     </div>
-    <div id="homeScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading live football fixtures…</div></div>
+    <p class="small muted">Stream iconic film scores, classical pieces, jazz lounge, synthwave and live audio concerts.</p>
   </section>
 
   ${genreChipsHtml()}
@@ -1121,7 +1121,7 @@ function attachHlsPlayer(player, url) {
 }
 
 function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=hash.split('/');state.page=page||'home';state.view++;clearTimer();stopTorrent();document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
-if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='football')football();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
+if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
 async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
 try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view)$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}

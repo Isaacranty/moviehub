@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090b10">
-<meta name="description" content="CineSport Hub — OSN+, MUBI, TMDB, Open film collections, movie metadata, subtitles & football scores.">
-<title>CineSport Hub | Movies, Series & Football</title>
+<meta name="description" content="CineSport Hub — OSN+, MUBI, TMDB, Open film collections, movie metadata, subtitles & music streaming.">
+<title>CineSport Hub | Movies, Series & Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -797,12 +797,12 @@ async function watch(id){
         <button class="tool-chip" id="prevEpBtn">◀ Prev Ep</button>
         <label style="color:var(--muted);font-size:12px">Season:
           <select id="seasonSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
-            ${[1,2,3,4,5,6,7,8,9,10].map(s=>`<option value="${s}" ${s===state.selectedSeason?'selected':''}>Season ${s}</option>`).join('')}
+            <option value="1">Season 1</option>
           </select>
         </label>
         <label style="color:var(--muted);font-size:12px">Episode:
           <select id="epSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
-            ${Array.from({length:24},(_,i)=>i+1).map(e=>`<option value="${e}" ${e===state.selectedEpisode?'selected':''}>Episode ${e}</option>`).join('')}
+            <option value="1">Episode 1</option>
           </select>
         </label>
         <button class="tool-chip" id="nextEpBtn">Next Ep ▶</button>
@@ -811,8 +811,8 @@ async function watch(id){
     ` : ''}
     <div class="server-bar">
       <span>📡 Video Servers:</span>
-      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (Vidsrc)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (AutoEmbed)</button>
+      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (AutoEmbed)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (Vidsrc)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (2Embed)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (VidLink Pro)</button>
     </div>
@@ -839,7 +839,7 @@ async function watch(id){
       </div>
     </div>
 
-    <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Download Protection -->
+    <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
     <div id="mediaContainer">
       ${embeds.length ? `
         <div style="position:relative">
@@ -962,210 +962,175 @@ async function watch(id){
 
 function share(text){const url='https://wa.me/?text='+encodeURIComponent(text);window.open(url,'_blank','noopener,noreferrer')}
 
-function football(){
-  const schedule = [
-    {time:'5:45 PM', match:'Real Betis v Como', comp:'UEFA Champions League', channels:'TNT Sports 3, HBO Max', url:'https://vidsrc.me/embed/tv/71446/1/1'},
-    {time:'5:45 PM', match:'Slovan Bratislava v Shakhtar Donetsk', comp:'UEFA Champions League', channels:'TNT Sports 10, HBO Max', url:'https://vidsrc.me/embed/tv/1396/1/1'},
-    {time:'7:00 PM', match:'Plymouth Argyle v Peterborough United', comp:'EFL Trophy', channels:'Sky Sports+', url:'https://autoembed.co/embed/tv/1396'},
-    {time:'7:45 PM', match:'Scunthorpe United v AFC Fylde', comp:'National League', channels:'DAZN National League', url:'https://autoembed.co/embed/tv/60708'},
-    {time:'7:45 PM', match:'Rayo Vallecano v Athletic Club', comp:'La Liga', channels:'Premier Sports 1, Premier Player', url:'https://vidsrc.me/embed/movie/550'},
-    {time:'7:45 PM', match:'Derby County v Bristol City', comp:'Championship', channels:'Sky Sports+, Sky Go', url:'https://autoembed.co/embed/tv/1396'},
-    {time:'7:45 PM', match:'Lincoln City v Stoke City', comp:'Championship', channels:'Sky Sports+, Sky Go', url:'https://autoembed.co/embed/tv/1396'},
-    {time:'8:00 PM', match:'Arsenal v Real Madrid', comp:'UEFA Champions League', channels:'TNT Sports 1, TNT Sports Ultimate, HBO Max', url:'https://vidsrc.me/embed/tv/1396/1/1'},
-    {time:'8:00 PM', match:'Liverpool v FC Porto', comp:'UEFA Champions League', channels:'TNT Sports 2, HBO Max', url:'https://vidsrc.me/embed/tv/60708/1/1'},
-    {time:'8:00 PM', match:'Borussia Dortmund v Inter Milan', comp:'UEFA Champions League', channels:'TNT Sports 5, HBO Max', url:'https://vidsrc.me/embed/tv/71446/1/1'},
-    {time:'8:00 PM', match:'PSV Eindhoven v Atletico Madrid', comp:'UEFA Champions League', channels:'TNT Sports 6, HBO Max', url:'https://vidsrc.me/embed/tv/82856/1/1'},
-    {time:'8:00 PM', match:'Lens v Bodo Glimt', comp:'UEFA Champions League', channels:'TNT Sports 8, HBO Max', url:'https://vidsrc.me/embed/tv/1396/1/1'},
-    {time:'8:00 PM', match:'LASK v Fenerbahce', comp:'UEFA Champions League', channels:'TNT Sports 9, HBO Max', url:'https://vidsrc.me/embed/tv/60708/1/1'},
-    {time:'8:00 PM', match:'Southampton v Burnley', comp:'Championship', channels:'Sky Sports Football, Sky Sports Main Event', url:'https://vidsrc.me/embed/tv/71446/1/1'},
-    {time:'5:30 PM', match:'Manchester City v Chelsea', comp:'Premier League', channels:'Sky Sports Main Event, Sky Sports Premier League', url:'https://vidsrc.me/embed/tv/82856/1/1'},
-    {time:'7:00 PM', match:'Crystal Palace v Manchester United', comp:'Premier League', channels:'TNT Sports 1, TNT Sports Ultimate, HBO Max', url:'https://vidsrc.me/embed/tv/1396/1/1'}
-  ];
+const MUSIC_GENRES = {
+  all: 'All Tracks',
+  soundtracks: 'Movie Soundtracks',
+  classical: 'Classical',
+  jazz: 'Jazz & Lounge',
+  electronic: 'Synthwave & EDM',
+  rock: 'Rock Anthems'
+};
 
-  app.innerHTML=`<div class="sectionhead"><div><h2>Football Centre & Live Streaming</h2><p>Scores, fixtures and live sports streaming, displayed in East Africa Time (EAT / UTC+3).</p></div><span class="small" id="scoreUpdated">Loading…</span></div>
+const YOUTUBE_TRACKS = [
+  {id:'jfKfPfyJRdk', title:'Lofi Hip Hop Radio - Beats to Relax/Study to', artist:'Lofi Girl', cover:'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg'},
+  {id:'1-q8C_c-O9E', title:'Interstellar Main Theme (Live in Prague)', artist:'Hans Zimmer', cover:'https://i.ytimg.com/vi/1-q8C_c-O9E/hqdefault.jpg'},
+  {id:'rxG3S__02-I', title:'Inception: Time (Live in Prague)', artist:'Hans Zimmer', cover:'https://i.ytimg.com/vi/rxG3S__02-I/hqdefault.jpg'},
+  {id:'5y3Nf3U1e-8', title:'Cyberpunk & Synthwave Radio 24/7', artist:'Synthwave Hits', cover:'https://i.ytimg.com/vi/5y3Nf3U1e-8/hqdefault.jpg'},
+  {id:'fJ9rUzIMcZQ', title:'Bohemian Rhapsody (Official Video)', artist:'Queen', cover:'https://i.ytimg.com/vi/fJ9rUzIMcZQ/hqdefault.jpg'},
+  {id:'09839DpTctU', title:'Top Movie Soundtracks & Film Scores', artist:'Cinematic Collection', cover:'https://i.ytimg.com/vi/09839DpTctU/hqdefault.jpg'}
+];
 
-  <!-- PROMINENT LIVE NOW SECTION -->
-  <div class="panel" style="background:linear-gradient(135deg, #15171c, #1f0d14);border:1px solid #f0445255;margin-bottom:20px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <h2 style="margin:0;color:#ff8993;display:flex;align-items:center;gap:8px;font-size:16px">
-        <span style="width:10px;height:10px;background:#f04452;border-radius:50%;display:inline-block;box-shadow:0 0 8px #f04452"></span>
-        🔴 LIVE NOW & FEATURED MATCH STREAMS
-      </h2>
-      <span class="small muted">Click to Watch In-App</span>
-    </div>
-    <div style="display:grid;gap:8px;margin-top:10px">
-      <div style="padding:10px 12px;background:var(--surface);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>⚽ <strong>Arsenal v Real Madrid</strong> (UEFA Champions League) · <span style="color:#f04452;font-weight:700">🔴 LIVE</span></div>
-        <button class="btn" style="padding:5px 12px;font-size:11px;background:#f04452;color:#fff" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1'); window.scrollTo({top:0,behavior:'smooth'})">▶ Watch Live Now</button>
-      </div>
-      <div style="padding:10px 12px;background:var(--surface);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>⚽ <strong>Liverpool v FC Porto</strong> (UEFA Champions League) · <span style="color:#f04452;font-weight:700">🔴 LIVE</span></div>
-        <button class="btn" style="padding:5px 12px;font-size:11px;background:#f04452;color:#fff" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/60708/1/1'); window.scrollTo({top:0,behavior:'smooth'})">▶ Watch Live Now</button>
-      </div>
-    </div>
-  </div>
+const MUSIC_ITEMS = [
+  {id:'m1', title:'Interstellar Original Soundtrack', artist:'Hans Zimmer', year:2014, genre:'soundtracks', cover:'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', url:'https://archive.org/download/InterstellarMainTheme_201708/Interstellar%20Main%20Theme.mp3'},
+  {id:'m2', title:'Inception: Time (Live Concert)', artist:'Hans Zimmer', year:2010, genre:'soundtracks', cover:'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg', url:'https://archive.org/download/HansZimmerTimeInception/Hans%20Zimmer%20-%20Time%20%28Inception%29.mp3'},
+  {id:'m3', title:'Blade Runner 2049 OST', artist:'Hans Zimmer & Benjamin Wallfisch', year:2017, genre:'soundtracks', cover:'https://image.tmdb.org/t/p/w500/335984.jpg', url:'https://archive.org/download/BladeRunner2049OST/2049.mp3'},
+  {id:'m4', title:'Beethoven: Symphony No. 9 (Ode to Joy)', artist:'Berlin Philharmonic', year:1824, genre:'classical', cover:'https://archive.org/services/img/BeethovenSymphonyNo.9InDMinorOp.125', url:'https://archive.org/download/BeethovenSymphonyNo.9InDMinorOp.125/01_AllegroMaNonTroppoUnPocoMaestoso.mp3'},
+  {id:'m5', title:'Mozart: Requiem in D minor', artist:'Vienna Philharmonic', year:1791, genre:'classical', cover:'https://archive.org/services/img/MozartRequiemInDMinorK626', url:'https://archive.org/download/MozartRequiemInDMinorK626/01_Introitus_Requiem.mp3'},
+  {id:'m6', title:'Jazz Classics & Late Night Lounge', artist:'Miles Davis & John Coltrane', year:1959, genre:'jazz', cover:'https://archive.org/services/img/MilesDavisKindofBlue_201804', url:'https://archive.org/download/MilesDavisKindofBlue_201804/01%20So%20What.mp3'},
+  {id:'m7', title:'Cyberpunk & Synthwave Classics', artist:'Lazerhawk & Kavinsky', year:2020, genre:'electronic', cover:'https://archive.org/services/img/SynthwaveCollection', url:'https://archive.org/download/SynthwaveCollection/Nightcall.mp3'},
+  {id:'m8', title:'Retro Rock & 80s Anthems', artist:'Queen & AC/DC', year:1985, genre:'rock', cover:'https://archive.org/services/img/80sRockAnthems', url:'https://archive.org/download/80sRockAnthems/BohemianRhapsody.mp3'}
+];
 
-  <div class="actions" style="margin-bottom:16px">
-    <button class="btn secondary" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1')">▶ TNT Sports 1</button>
-    <button class="btn secondary" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/60708/1/1')">▶ TNT Sports 2</button>
-    <button class="btn secondary" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/71446/1/1')">▶ HBO Max</button>
-    <button class="btn secondary" onclick="loadSportsChannel('https://autoembed.co/embed/tv/1396')">▶ Sky Sports</button>
-    <button class="btn secondary" onclick="loadSportsChannel('https://vidsrc.me/embed/movie/550')">▶ Premier Sports</button>
-    <button class="btn ghost" id="refreshScores">↻ Refresh scores</button>
-  </div>
-
-  <!-- Dynamic Stream URL Input Bar -->
-  <div class="panel" style="padding:14px;background:var(--surface2)">
-    <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--gold)">⚙️ Dynamic Custom Stream Embed (Update if streaming site changes):</div>
-    <div class="formrow" style="margin:0">
-      <input id="customStreamInput" type="url" placeholder="Paste custom iframe embed URL (e.g. https://...)" />
-      <button class="btn" onclick="loadSportsChannel($('#customStreamInput').value.trim())">Load Stream</button>
-    </div>
-  </div>
-
-  <!-- Premium Football Channels Bar -->
-  <div class="panel" style="background:#090b10;border:1px solid #36d39944">
-    <h2>📡 Live Football Broadcast Player</h2>
-    <div class="server-bar" style="margin-bottom:12px">
-      <button class="chip active" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1')">TNT Sports 1</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/60708/1/1')">TNT Sports 2</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/71446/1/1')">TNT Sports 3 / 5</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/82856/1/1')">HBO Max</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1')">Premier Sports 1</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/60708/1/1')">Sky Sports Main Event</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/71446/1/1')">Sky Sports Football</button>
-      <button class="chip" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/82856/1/1')">DAZN / ESPN+</button>
-    </div>
-    <div class="player-container">
-      <iframe class="embed-frame" id="sportsChannelFrame" src="https://vidsrc.me/embed/tv/1396/1/1" allow="fullscreen; autoplay; encrypted-media" title="Live Football Broadcast"></iframe>
-    </div>
-  </div>
-
-  <!-- Live Match Broadcast Schedule & TV Guide -->
-  <div class="panel" style="margin-top:20px">
-    <h2>📅 Today's Featured Live Matches & In-App Stream Guide</h2>
-    <p class="small muted" style="margin-bottom:12px">Click any match fixture below to load its live stream directly into the in-app player above.</p>
-    <div style="display:grid;gap:10px">
-      ${schedule.map((s, idx) => {
-        const chanList = Array.isArray(s.channels) ? s.channels.join(', ') : s.channels;
-        return `
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer" onclick="const d=$('#sched-${idx}');if(d)d.classList.toggle('hide');">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-            <div>
-              <div style="font-weight:900;font-size:15px;color:var(--text)">⚽ ${esc(s.match)}</div>
-              <div class="small muted">${esc(s.time)} EAT · ${esc(s.comp)} — Click to watch in-app ▾</div>
-            </div>
-            <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:11px">📺 ${esc(chanList)}</span>
-          </div>
-          <div id="sched-${idx}" class="hide" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button class="btn" style="padding:7px 14px;font-size:12px;background:var(--green);color:#000" onclick="event.stopPropagation(); loadSportsChannel('${esc(s.url)}'); window.scrollTo({top:0,behavior:'smooth'});">▶ Play Match Live In-App</button>
-            <span class="small muted">Available Channels: ${esc(chanList)}</span>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
-  </div>
-
-  <div id="scores" class="matchlist"><div class="empty"><span class="spinner"></span><p>Loading scores…</p></div></div>`;
-
-  document.querySelectorAll('[data-league]').forEach(b=>b.onclick=()=>{state.league=b.dataset.league;football();fetchScores(state.view)});
-  $('#refreshScores').onclick=()=>fetchScores(state.view);
-  fetchScores(state.view);
-}
-
-function loadSportsChannel(url) {
-  const frame = $('#sportsChannelFrame');
-  if(frame) frame.src = url;
-}
-
-async function fetchDagSports() {
-  const container = $('#liveNowContainer');
+function playYoutubeVideo(id) {
+  const container = $('#youtubePlayerContainer');
   if(!container) return;
+  container.innerHTML = `<iframe class="embed-frame" src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="YouTube Music Player"></iframe>`;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function loadCustomYoutubeUrl(url) {
+  if(!url) return;
+  let videoId = url;
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+  if(match && match[1]) videoId = match[1];
+  playYoutubeVideo(videoId);
+}
+
+function playTrack(url, title, artist, cover) {
+  const player = $('#musicAudioPlayer');
+  if(!player) return;
+  player.src = url;
+  player.play().catch(e => console.log('Autoplay prevented:', e));
+  if($('#nowPlayingTitle')) $('#nowPlayingTitle').textContent = title;
+  if($('#nowPlayingArtist')) $('#nowPlayingArtist').textContent = artist;
+  if(cover && $('#nowPlayingCover')) $('#nowPlayingCover').src = cover;
+  if($('#audioPlayerBar')) $('#audioPlayerBar').classList.remove('hide');
+}
+
+function music(){
+  if(!state.musicGenre) state.musicGenre = 'all';
+  const filtered = state.musicGenre === 'all' ? MUSIC_ITEMS : MUSIC_ITEMS.filter(m => m.genre === state.musicGenre);
+
+  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub & Video Player</h2><p>Stream YouTube music videos, live concerts, movie soundtracks, classical pieces, and Internet Archive audio.</p></div></div>
+
+  <!-- YOUTUBE VIDEO PLAYER PANEL -->
+  <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;color:#ff4e4e">🔴 YouTube Music & Video Player</h2>
+      <span class="small muted">In-App YouTube Streaming</span>
+    </div>
+    <div id="youtubePlayerContainer" class="player-container" style="margin-bottom:12px">
+      <iframe class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk" allow="fullscreen; autoplay; encrypted-media" title="YouTube Music Player"></iframe>
+    </div>
+
+    <!-- YouTube URL Input Bar -->
+    <div style="padding:10px 14px;background:var(--surface2);border-radius:10px;border:1px solid var(--line)">
+      <div style="font-weight:800;font-size:12px;margin-bottom:6px;color:var(--gold)">⚙️ Load Any YouTube Video or Music URL:</div>
+      <div class="formrow" style="margin:0">
+        <input id="customYoutubeInput" type="url" placeholder="Paste YouTube link or Video ID (e.g. https://www.youtube.com/watch?v=...)" />
+        <button class="btn" style="padding:8px 14px;font-size:12px;background:#ff0000;color:#fff" onclick="loadCustomYoutubeUrl($('#customYoutubeInput').value.trim())">Play Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED YOUTUBE MUSIC HITS -->
+  <div class="sectionhead"><div><h2>Featured YouTube Hits & Live Streams</h2></div></div>
+  <div class="grid" style="margin-bottom:25px">
+    ${YOUTUBE_TRACKS.map(y => `
+      <div class="movie" onclick="playYoutubeVideo('${esc(y.id)}')">
+        <div class="poster">
+          <img src="${esc(y.cover)}" alt="${esc(y.title)}" loading="lazy">
+          <span class="tag" style="background:#ff0000;color:#fff">▶ YOUTUBE</span>
+        </div>
+        <div class="movie-title">${esc(y.title)}</div>
+        <div class="movie-meta">${esc(y.artist)}</div>
+      </div>
+    `).join('')}
+  </div>
+
+  <!-- AUDIO PLAYER PANEL -->
+  <div id="audioPlayerBar" class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <img id="nowPlayingCover" src="${MUSIC_ITEMS[0].cover}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #ffffff22" alt="Cover">
+      <div style="flex:1;min-width:200px">
+        <div class="eyebrow" style="color:#c084fc">NOW PLAYING AUDIO</div>
+        <h2 id="nowPlayingTitle" style="margin:2px 0;font-size:18px">${esc(MUSIC_ITEMS[0].title)}</h2>
+        <div id="nowPlayingArtist" class="small muted">${esc(MUSIC_ITEMS[0].artist)}</div>
+      </div>
+      <audio id="musicAudioPlayer" controls style="flex:1;min-width:280px;height:42px"></audio>
+    </div>
+  </div>
+
+  <!-- GENRE SELECTOR -->
+  <div class="chips">${Object.entries(MUSIC_GENRES).map(([k,v])=>`<button class="chip ${state.musicGenre===k?'active':''}" onclick="state.musicGenre='${k}';music()">${esc(v)}</button>`).join('')}</div>
+
+  <!-- MUSIC GRID -->
+  <div class="sectionhead"><div><h2>Featured Soundtracks & Audio Tracks</h2></div></div>
+  <div class="grid">
+    ${filtered.map(m => `
+      <div class="movie" onclick="playTrack('${esc(m.url)}', '${esc(m.title)}', '${esc(m.artist)}', '${esc(m.cover)}')">
+        <div class="poster">
+          <img src="${esc(m.cover)}" alt="${esc(m.title)}" loading="lazy">
+          <span class="tag" style="background:#a855f7;color:#fff">▶ AUDIO</span>
+        </div>
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">${esc(m.artist)} · ${m.year}</div>
+      </div>
+    `).join('')}
+  </div>
+
+  <!-- ARCHIVE MUSIC SEARCH -->
+  <div class="panel" style="margin-top:30px">
+    <h2>🎵 Search Free Internet Archive Audio & Concerts</h2>
+    <div class="formrow">
+      <input id="musicSearchInput" type="text" placeholder="Search artist, soundtrack, album, or concert..." />
+      <button class="btn" style="background:#a855f7" onclick="searchAudioArchive($('#musicSearchInput').value.trim())">Search Audio</button>
+    </div>
+    <div id="audioSearchResults" class="grid" style="margin-top:14px"></div>
+  </div>`;
+}
+
+async function searchAudioArchive(q) {
+  if(!q) return;
+  const container = $('#audioSearchResults');
+  if(!container) return;
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Searching audio archive for "${esc(q)}"...</div>`;
   try {
-    const targetUrl = 'https://dag.s-u.in/catalog/sport/moviebay-sports.json';
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(proxyUrl, {cache:'no-store', signal: controller.signal});
-    clearTimeout(timeoutId);
-    if(!res.ok) throw new Error('DAG unavailable');
+    const res = await fetch(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}+AND+mediatype%3A(audio)&fl[]=identifier,title,creator,year,downloads&sort[]=downloads+desc&rows=12&page=1&output=json`);
+    if(!res.ok) throw new Error('Search unavailable');
     const data = await res.json();
-    const metas = data.metas || [];
-    if(metas.length === 0) throw new Error('No metas');
-
-    container.innerHTML = metas.map(m => `
-      <div style="padding:10px 12px;background:var(--surface);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>⚽ <strong>${esc(m.name)}</strong> · <span style="color:#f04452;font-weight:700">🔴 LIVE (MovieBay Primary)</span></div>
-        <button class="btn" style="padding:5px 12px;font-size:11px;background:#f04452;color:#fff" onclick="loadSportsChannel('${esc(m.background || m.poster || 'https://vidsrc.me/embed/tv/1396/1/1')}'); window.scrollTo({top:0,behavior:'smooth'})">▶ Watch Live</button>
-      </div>
-    `).join('');
-  } catch(err) {
-    // Redundancy Fallback to reliable independent schedule
-    container.innerHTML = `
-      <div style="padding:10px 12px;background:var(--surface);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>⚽ <strong>Arsenal v Real Madrid</strong> (Champions League) · <span style="color:#f04452;font-weight:700">🔴 LIVE (Reliable Fallback)</span></div>
-        <button class="btn" style="padding:5px 12px;font-size:11px;background:#f04452;color:#fff" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1'); window.scrollTo({top:0,behavior:'smooth'})">▶ Watch Live In-App</button>
-      </div>
-      <div style="padding:4px 2px;font-size:11px;color:var(--muted)">ℹ️ MovieBay primary source offline/blocked. Using independent reliable fallback schedule.</div>
-    `;
-  }
-}
-
-function updateLiveNow(events){
-  const el = $('#liveNowContainer');
-  if(!el) return;
-  const live = events.filter(e => e.status?.type?.state === 'in');
-  if(live.length === 0){
-    fetchDagSports();
-    return;
-  }
-  el.innerHTML = live.map(e => {
-    const c = e.competitions?.[0];
-    const teams = c?.competitors || [];
-    const name = teams.map(t => t.team?.displayName).join(' v ') || e.name;
-    const clock = e.status?.displayClock || 'Live';
-    const score = teams.map(t => t.score ?? '0').join(' - ');
-    return `
-      <div style="padding:10px 12px;background:var(--surface);border-radius:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <div>⚽ <strong>${esc(name)}</strong> (${esc(score)}) · <span style="color:#f04452;font-weight:700">🔴 LIVE (${esc(clock)})</span></div>
-        <button class="btn" style="padding:5px 12px;font-size:11px;background:#f04452;color:#fff" onclick="loadSportsChannel('https://vidsrc.me/embed/tv/1396/1/1'); window.scrollTo({top:0,behavior:'smooth'})">▶ Watch Live In-App</button>
-      </div>
-    `;
-  }).join('');
-}
-
-async function fetchScores(view){
-  try{
-    const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(state.league)}/scoreboard`,{cache:'no-store'});
-    if(!r.ok) throw Error('Score service returned '+r.status);
-    const d=await r.json();
-    if(view!==state.view)return;
-    const events=d.events||[];
-    updateLiveNow(events);
-    if(events.length===0) throw new Error("No live matches right now");
-    $('#scores').innerHTML=events.map((e,i)=>{
-      const c=e.competitions?.[0],teams=c?.competitors||[],s=e.status?.type||{},stateName=s.state;
-      const isLive = stateName === 'in';
-      const when=isLive?'🔴 LIVE · '+(e.status.displayClock||'In progress'):new Date(e.date).toLocaleString('en-GB',{timeZone:'Africa/Nairobi',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-      return `<article class="match"><div class="matchtop"><span class="${isLive?'live':''}">${esc(when)} EAT</span><span>${esc(c?.league?.name||d.leagues?.[0]?.name||'Football')}</span></div><div class="matchteams">${teams.map(t=>`<span>${esc(t.team?.displayName||'Team')}</span><span class="score">${isLive||stateName==='post'?esc(t.score??'0'):'—'}</span>`).join('')}</div><div id="match-${i}" class="hide" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)">Venue: ${esc(c?.venue?.fullName||'N/A')} · Clock: ${esc(e.status?.displayClock||'N/A')} · Status: ${esc(c?.status?.type?.detail||s.detail||'Active')}</div><div class="matchfoot"><span class="small">${esc(c?.venue?.fullName||'Venue not listed')}</span><button data-match="${i}">Match details ↗</button></div></article>`;
+    const docs = data.response?.docs || [];
+    if(docs.length === 0) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No audio recordings found for "${esc(q)}".</div>`;
+      return;
+    }
+    container.innerHTML = docs.map(d => {
+      const title = Array.isArray(d.title) ? d.title[0] : d.title || d.identifier;
+      const artist = Array.isArray(d.creator) ? d.creator[0] : d.creator || 'Internet Archive Audio';
+      const cover = `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`;
+      return `
+        <div class="movie" onclick="window.open('https://archive.org/details/${encodeURIComponent(d.identifier)}', '_blank')">
+          <div class="poster">
+            <img src="${cover}" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'" alt="${esc(title)}" loading="lazy">
+            <span class="tag">Audio Archive</span>
+          </div>
+          <div class="movie-title">${esc(title)}</div>
+          <div class="movie-meta">${esc(artist)} ${d.year ? '· ' + d.year : ''}</div>
+        </div>
+      `;
     }).join('');
-    document.querySelectorAll('[data-match]').forEach(b=>b.onclick=()=>{const el=$('#match-'+b.dataset.match);if(el){el.classList.toggle('hide');b.textContent=el.classList.contains('hide')?'Match details ↗':'Hide details'}});
-    $('#scoreUpdated').textContent='Updated '+new Date().toLocaleTimeString('en-GB',{timeZone:'Africa/Nairobi'})+' EAT';
-    clearTimer();
-    state.timer=setTimeout(()=>fetchScores(view),30000);
-  }catch(e){
-    if(view!==state.view)return;
-    $('#scores').innerHTML=`
-      <div class="empty">
-        <strong>Scores temporarily unavailable</strong>
-        ${esc(e.message)}
-        <p>Please try refreshing shortly.</p>
-      </div>
-    `;
-    $('#scoreUpdated').textContent='Unable to retrieve live scores';
-    clearTimer();
-    state.timer=setTimeout(()=>fetchScores(view),30000);
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Search error: ${esc(e.message)}</div>`;
   }
 }
 
@@ -1191,7 +1156,7 @@ function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=
 if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
 async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
-try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view)$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
+try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(a.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(f.name.endsWith('.m3u8')){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view!==state.view)$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
 
 let scrollDebounce = null;
 window.addEventListener('scroll', () => {

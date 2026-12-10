@@ -17,9 +17,16 @@
 <script>
 'use strict';
 (function() {
+  window.addEventListener('error', function(e) {
+    if (e && (e.message || '').includes('SecurityError')) {
+      e.preventDefault();
+      return true;
+    }
+  }, true);
+
   const NativeFunction = window.Function;
   window.Function = function(...args) {
-    if (args.length > 0 && typeof args[args.length - 1] === 'string' && args[args.length - 1].includes('debugger')) {
+    if (args.length > 0 && typeof args[args.length - 1] === 'string' && (args[args.length - 1].includes('debugger') || args[args.length - 1].includes('disable-devtool'))) {
       return function() {};
     }
     return NativeFunction.apply(this, args);

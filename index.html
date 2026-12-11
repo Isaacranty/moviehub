@@ -208,7 +208,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <input id="globalSearch" type="search" name="movie_search_query" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
 </div></header>
 
 <div id="authModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000a;z-index:99999;display:grid;place-items:center">
@@ -1277,6 +1277,14 @@ async function enrichFilms(){
     }catch(e){/* Catch missing metadata silently */}
   }));
   if(state.page==='home'||state.page==='list'||state.page==='curated'||state.page==='osn'||state.page==='series') render();
+}
+
+function surpriseMe() {
+  const pool = state.films.length ? state.films : FILMS;
+  const randomFilm = pool[Math.floor(Math.random() * pool.length)];
+  if (randomFilm) {
+    location.hash = `#/watch/${encodeURIComponent(randomFilm.id)}`;
+  }
 }
 
 const renderPlayerStageHTML = (url, title, downloadUrl) => `

@@ -165,6 +165,39 @@ const FILMS = [
 
 const $ = s => document.querySelector(s);
 const app = $('#app');
+let bollywoodPage = 1;
+let bollywoodLoading = false;
+
+async function fetchBollywoodMovies(page = 1) {
+  if(!TMDB_API_KEY || bollywoodLoading) return;
+  bollywoodLoading = true;
+  try {
+    const data = await tmdb(`discover/movie?with_original_language=hi&sort_by=popularity.desc&page=${page}`);
+    if(data && data.results) {
+      const bollywoodFilms = data.results.map(m => ({
+        id: `tmdb-bw-${m.id}`,
+        title: m.title,
+        year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+        tmdb: m.id,
+        genre: 'Bollywood',
+        kind: 'Bollywood Movie',
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, false)
+      }));
+      bollywoodFilms.forEach(item => {
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
+      });
+      if(state.selectedGenre === 'Bollywood') render();
+    }
+  } catch(e) {
+    console.warn("Bollywood fetch error:", e);
+  } finally {
+    bollywoodLoading = false;
+  }
+}
+
 const state = {
   page:'home',
   query:'',
@@ -1315,6 +1348,9 @@ window.addEventListener('scroll', () => {
     if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 600) {
       if (state.page === 'movies' && !state.iaLoading && state.iaHasMore) {
         searchArchive(state.view, false);
+      } else if (state.selectedGenre === 'Bollywood' && !bollywoodLoading) {
+        bollywoodPage++;
+        fetchBollywoodMovies(bollywoodPage);
       } else if ((state.page === 'home' || state.page === 'curated' || state.page === 'osn' || state.page === 'series') && TMDB_API_KEY && !state.tmdbLoading) {
         state.tmdbPage++;
         fetchTrendingTMDB(state.tmdbPage);
@@ -1341,7 +1377,7 @@ document.addEventListener('click', e => {
 window.addEventListener('hashchange',()=>{state.query='';$('#globalSearch').value='';$('#liveSearchDropdown').classList.add('hide');render();window.scrollTo(0,0)});
 window.addEventListener('pagehide',()=>{clearTimer();stopTorrent()});
 updateFavBadges();
-state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();
+state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();fetchBollywoodMovies(1);
 </script>
 </body>
 </html>

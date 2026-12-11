@@ -1,7 +1,4 @@
-import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 import httpx
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,14 +7,14 @@ from sqlalchemy.orm import Session
 from typing import List
 from datetime import datetime
 
-from backend.database import engine, Base, get_db
-from backend.models import User, Profile, Favourite, WatchHistory, Review, Announcement
-from backend.schemas import (
+from .database import engine, Base, get_db
+from .models import User, Profile, Favourite, WatchHistory, Review, Announcement
+from .schemas import (
     UserCreate, UserLogin, Token, ProfileCreate, ProfileResponse,
     FavouriteCreate, FavouriteResponse, WatchHistoryUpdate, WatchHistoryResponse,
     ReviewCreate, ReviewResponse, AnnouncementCreate, AnnouncementResponse
 )
-from backend.auth import (
+from .auth import (
     get_password_hash, verify_password, create_access_token,
     get_current_user, get_current_admin
 )

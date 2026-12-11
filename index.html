@@ -306,7 +306,7 @@ function movieCard(f){
 }
 
 function genreChipsHtml(){
-  const genres = ['All', '⚽ Live Football', 'Sci-Fi', 'Action', 'Adventure', 'Drama', 'Animation', 'Fantasy', 'Horror', 'K-Drama', 'C-Drama', 'Anime', 'Thriller', 'Comedy', 'Romance'];
+  const genres = ['All', '⚽ Live Football', 'Bollywood', 'Sci-Fi', 'Action', 'Adventure', 'Drama', 'Animation', 'Fantasy', 'Horror', 'K-Drama', 'C-Drama', 'Anime', 'Thriller', 'Comedy', 'Romance'];
   return `<div class="chips">${genres.map(g => `<button class="chip ${state.selectedGenre===g?'active':''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
 }
 
@@ -336,7 +336,8 @@ function grid(title,items,desc=''){
   const filtered = g === 'All' ? items : state.films.filter(i =>
     (i.genre && i.genre.toLowerCase() === g.toLowerCase()) ||
     (i.kind && i.kind.toLowerCase().includes(g.toLowerCase())) ||
-    (i.plot && i.plot.toLowerCase().includes(g.toLowerCase()))
+    (i.plot && i.plot.toLowerCase().includes(g.toLowerCase())) ||
+    (g === 'Bollywood' && (i.genre === 'Bollywood' || i.kind?.includes('Bollywood')))
   );
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
   return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} Movies & Series`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No movies in this category yet</strong>Try selecting another genre chip above.</div>`}`;

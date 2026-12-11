@@ -385,14 +385,14 @@ function bindFavs(){
 
 function grid(title,items,desc=''){
   const g = state.selectedGenre;
-  const filtered = g === 'All' ? items : state.films.filter(i =>
+  const listToFilter = items && items.length ? items : state.films;
+  const filtered = g === 'All' ? listToFilter : listToFilter.filter(i =>
     (i.genre && i.genre.toLowerCase() === g.toLowerCase()) ||
     (i.kind && i.kind.toLowerCase().includes(g.toLowerCase())) ||
-    (i.plot && i.plot.toLowerCase().includes(g.toLowerCase())) ||
     (g === 'Bollywood' && (i.genre === 'Bollywood' || i.kind?.includes('Bollywood')))
   );
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
-  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} Movies & Series`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No movies in this category yet</strong>Try selecting another genre chip above.</div>`}`;
+  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found in this section for ${esc(g)}</strong>Try selecting another genre chip above.</div>`}`;
 }
 
 function home(){
@@ -1463,8 +1463,10 @@ async function adminPage(){
     </div>
   `;
 
+  const adminHeaders = {'Authorization': `Bearer ${localStorage.getItem('csh_token') || ''}`};
+
   try {
-    const statsRes = await fetch(`${BACKEND_URL}/api/admin/stats`);
+    const statsRes = await fetch(`${BACKEND_URL}/api/admin/stats`, {headers: adminHeaders});
     if(statsRes.ok) {
       const stats = await statsRes.json();
       if($('#statUsers')) $('#statUsers').textContent = stats.total_users || '1';
@@ -1478,7 +1480,7 @@ async function adminPage(){
   }
 
   try {
-    const usersRes = await fetch(`${BACKEND_URL}/api/admin/users`);
+    const usersRes = await fetch(`${BACKEND_URL}/api/admin/users`, {headers: adminHeaders});
     if(usersRes.ok) {
       const users = await usersRes.json();
       const listContainer = $('#adminUsersList');

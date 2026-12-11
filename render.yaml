@@ -19,5 +19,7 @@ services:
         generateValue: true
       - key: TMDB_API_KEY
         value: 0b534706b58a942991f39348489b67e7
+      - key: PYTHON_VERSION
+        value: 3.11.8
       - key: PYTHONPATH
         value: .

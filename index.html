@@ -48,6 +48,98 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 
 :focus-visible{outline:3px solid #ff8993;outline-offset:3px}
 .theatre-mode{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;background:#000!important;aspect-ratio:unset!important;border-radius:0!important;box-shadow:0 0 80px #3b82f6aa!important;padding:20px!important}.theatre-mode iframe{width:100%!important;height:100%!important}
+
+/* Responsive Hover Sleek Control Bar & Player Stage */
+.player-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.player-stage:hover {
+  border-color: #f0445288;
+  box-shadow: 0 10px 45px rgba(240, 68, 82, 0.25);
+}
+
+.sleek-bar {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: rgba(9, 11, 16, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  opacity: 0.15;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  pointer-events: auto;
+}
+
+.player-stage:hover .sleek-bar,
+.sleek-bar:hover {
+  opacity: 1;
+  transform: translateY(0);
+  border-color: rgba(240, 68, 82, 0.6);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+}
+
+.sleek-bar-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #f4f6fb;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.sleek-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sleek-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+.sleek-btn.primary {
+  background: var(--red);
+  color: #fff;
+}
+.sleek-btn.primary:hover {
+  background: #ff5966;
+  box-shadow: 0 0 12px rgba(240, 68, 82, 0.6);
+}
+.sleek-btn.blue {
+  background: #3b82f6;
+  color: #fff;
+}
+.sleek-btn.blue:hover {
+  background: #60a5fa;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
+}
 </style>
 </head>
 <body>
@@ -1043,17 +1135,26 @@ async function watch(id){
       Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
     </div>
 
-    <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
-    <div id="mediaContainer">
-      ${embeds.length ? `
-        <div style="position:relative">
-          <div style="position:absolute;top:10px;right:10px;z-index:20;display:flex;gap:8px">
-            <button class="btn" style="padding:6px 12px;font-size:11px;background:#3b82f6;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
-            <button class="btn" style="padding:6px 12px;font-size:11px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
-          </div>
-          <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
+  const renderPlayerStageHTML = (url, title) => `
+    <div class="player-stage">
+      <div class="sleek-bar" id="sleekControlBar">
+        <div class="sleek-bar-title">
+          <span style="color:#36d399">● STREAMING</span>
+          <span style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</span>
+          <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:9px">1080p HD</span>
         </div>
-      ` : `<div class="empty">Stream unavailable for this title.</div>`}
+        <div class="sleek-bar-actions">
+          <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
+          <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
+        </div>
+      </div>
+      <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(title)}"></iframe>
+    </div>
+  `;
+
+  <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
+    <div id="mediaContainer">
+      ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title) : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
 
     <!-- Direct Watch Links Fallback (Guaranteed to work without CORS/iframe blocks) -->
@@ -1101,14 +1202,7 @@ async function watch(id){
       if(directOne) directOne.href = (f.isTv && f.tmdb ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode) : embeds)[0] || '#';
       if(directTwo) directTwo.href = (f.isTv && f.tmdb ? getEmbedServers(f.tmdb, true, state.selectedSeason, state.selectedEpisode) : embeds)[1] || '#';
       const container = $('#mediaContainer');
-      container.innerHTML = `
-        <div style="position:relative">
-          <div style="position:absolute;top:10px;right:10px;z-index:20;display:flex;gap:8px">
-            <button class="btn" style="padding:6px 12px;font-size:11px;background:#3b82f6;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
-            <button class="btn" style="padding:6px 12px;font-size:11px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
-          </div>
-          <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
-        </div>`;
+      container.innerHTML = renderPlayerStageHTML(url, f.title);
     };
   });
 
@@ -1137,7 +1231,7 @@ async function watch(id){
       if(directOne) directOne.href = urls[0] || '#';
       if(directTwo) directTwo.href = urls[1] || '#';
       const container = $('#mediaContainer');
-      if(container && url) container.innerHTML = `<iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" referrerpolicy="no-referrer" title="${esc(f.title)}"></iframe>`;
+      if(container && url) container.innerHTML = renderPlayerStageHTML(url, f.title);
       if(prevBtn) prevBtn.disabled = Number(eSel.value) <= 1 && Number(sSel.value) <= (seasonMetadata[0]?.season_number || 1);
       if(nextBtn){
         const selectedSeason = seasonMetadata.find(season => season.season_number === Number(sSel.value));

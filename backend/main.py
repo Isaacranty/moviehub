@@ -176,11 +176,16 @@ def create_review(review_data: ReviewCreate, current_user: User = Depends(get_cu
 # --- TMDB SECURE PROXY ---
 @app.get("/api/proxy/tmdb/{path:path}")
 async def tmdb_proxy(path: str):
-    async with httpx.AsyncClient() as client:
-        url = f"https://api.themoviedb.org/3/{path}"
-        params = {"api_key": TMDB_API_KEY}
-        response = await client.get(url, params=params)
-        return response.json()
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            url = f"https://api.themoviedb.org/3/{path}"
+            params = {"api_key": TMDB_API_KEY}
+            response = await client.get(url, params=params)
+            if response.status_code == 404:
+                return {"results": []}
+            return response.json()
+    except Exception as e:
+        return {"error": str(e), "results": []}
 
 # --- ADMIN DASHBOARD ---
 @app.get("/api/admin/stats")

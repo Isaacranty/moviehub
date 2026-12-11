@@ -1850,15 +1850,46 @@ $('#globalSearch').addEventListener('focus', () => {
 
 window.addEventListener('keydown', e => {
   if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
-  if(e.key === 's' || e.key === 'S') {
+  const key = e.key.toLowerCase();
+
+  if(key === 's') {
     e.preventDefault();
     $('#globalSearch')?.focus();
-  } else if(e.key === 't' || e.key === 'T') {
+  } else if(key === 't') {
+    e.preventDefault();
     $('#mediaContainer')?.classList.toggle('theatre-mode');
-  } else if(e.key === 'm' || e.key === 'M') {
+  } else if(key === 'f') {
+    e.preventDefault();
+    const p = $('#embedPlayer') || $('#archivePlayer') || $('#torrentPlayer');
+    if(p) {
+      if(document.fullscreenElement) document.exitFullscreen?.();
+      else if(p.requestFullscreen) p.requestFullscreen();
+      else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen();
+    }
+  } else if(key === ' ' || key === 'k') {
+    e.preventDefault();
+    const vid = $('#archivePlayer') || $('#torrentPlayer') || $('video');
+    if(vid) {
+      if(vid.paused) vid.play();
+      else vid.pause();
+    } else {
+      const iframe = $('#embedPlayer');
+      if(iframe && iframe.contentWindow) {
+        try { iframe.contentWindow.postMessage('playPause', '*'); } catch(err) {}
+      }
+    }
+  } else if(key === 'n') {
+    e.preventDefault();
+    $('#nextEpBtn')?.click();
+  } else if(key === 'p') {
+    e.preventDefault();
+    $('#prevEpBtn')?.click();
+  } else if(key === 'm') {
+    e.preventDefault();
     location.hash = '#/music';
   } else if(e.key === '?') {
-    alert('CineSport Hub Hotkeys:\n• S: Focus Search\n• T: Toggle Theatre Mode\n• M: Open Music Hub\n• ?: Show Shortcuts');
+    e.preventDefault();
+    alert('🎬 CineSport Hub Hotkeys & Shortcuts:\n\n• Space / K: Play / Pause Video\n• F: Toggle Fullscreen\n• T: Toggle Theatre Mode\n• N / P: Next / Previous Episode\n• S: Focus Global Search\n• M: Open Music Hub\n• ?: Show This Help Dialog');
   }
 });
 

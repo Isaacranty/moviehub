@@ -1,7 +1,6 @@
 databases:
   - name: cinesport-db
     databaseName: cinesport_hub
-    user: postgres
     plan: free
 
 services:

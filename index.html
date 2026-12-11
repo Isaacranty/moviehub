@@ -709,17 +709,58 @@ async function loadUpcomingReleases(){
   }
 }
 
+async function fetchMoviesByEra(era) {
+  state.selectedReleaseFilter = era;
+  state.tmdbLoading = true;
+  let endpoint = 'discover/movie?sort_by=popularity.desc';
+
+  if (era === '2026') endpoint = 'discover/movie?primary_release_date.gte=2025-01-01&sort_by=popularity.desc';
+  else if (era === '2020s') endpoint = 'discover/movie?primary_release_date.gte=2020-01-01&primary_release_date.lte=2024-12-31&sort_by=popularity.desc';
+  else if (era === '2010s') endpoint = 'discover/movie?primary_release_date.gte=2010-01-01&primary_release_date.lte=2019-12-31&sort_by=popularity.desc';
+  else if (era === '2000s') endpoint = 'discover/movie?primary_release_date.gte=2000-01-01&primary_release_date.lte=2009-12-31&sort_by=popularity.desc';
+  else if (era === '1990s') endpoint = 'discover/movie?primary_release_date.gte=1990-01-01&primary_release_date.lte=1999-12-31&sort_by=popularity.desc';
+  else if (era === '1980s') endpoint = 'discover/movie?primary_release_date.gte=1980-01-01&primary_release_date.lte=1989-12-31&sort_by=popularity.desc';
+  else if (era === '1970s') endpoint = 'discover/movie?primary_release_date.gte=1970-01-01&primary_release_date.lte=1979-12-31&sort_by=popularity.desc';
+  else if (era === 'classics') endpoint = 'discover/movie?primary_release_date.lte=1969-12-31&sort_by=popularity.desc';
+
+  try {
+    const data = await tmdb(endpoint);
+    if(data && data.results) {
+      const eraFilms = data.results.map(m => ({
+        id: `tmdb-${m.id}`,
+        title: m.title,
+        year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+        tmdb: m.id,
+        kind: era.toUpperCase() + ' Era',
+        genre: GENRE_MAP[m.genre_ids?.[0]] || 'Masterpiece',
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, false)
+      }));
+      state.films = [...eraFilms, ...FILMS];
+    }
+  } catch(e) {
+    console.warn("Era fetch error:", e);
+  } finally {
+    state.tmdbLoading = false;
+    render();
+  }
+}
+
 function bindReleaseFilterEvents(){
   document.querySelectorAll('[data-release-filter]').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('[data-release-filter]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const filter = btn.dataset.releaseFilter;
-      if(filter === 'trending') location.hash = '#/movies';
-      else if(filter === 'premieres') state.selectedGenre = 'Adventure';
-      else if(filter === 'classics') state.selectedGenre = 'Drama';
-      else state.selectedGenre = 'All';
-      render();
+      const era = btn.dataset.releaseFilter;
+      if(era === 'all') {
+        state.selectedReleaseFilter = 'all';
+        state.films = FILMS.map(x=>({...x}));
+        fetchTrendingTMDB();
+      } else {
+        fetchMoviesByEra(era);
+      }
     };
   });
 }

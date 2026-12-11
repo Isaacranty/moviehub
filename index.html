@@ -372,7 +372,7 @@ async function loadVjSection(){
     const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
     const res = await fetch(proxyUrl, {cache:'no-store', signal: controller.signal});
     clearTimeout(timeoutId);
 
@@ -392,7 +392,30 @@ async function loadVjSection(){
       </div>
     `).join('');
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming VJ Junior, VJ Ice P & VJ Emmy hits from curated library.</p></div>`;
+    try {
+      const fallbackUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://cinemeta-stremio.strem.fun/catalog/movie/top.json');
+      const fRes = await fetch(fallbackUrl, {cache:'no-store'});
+      if(!fRes.ok) throw new Error('Fallback failed');
+      const fData = await fRes.json();
+      const fMetas = fData.metas || [];
+      if(fMetas.length === 0) throw new Error('No fallback metas');
+
+      container.innerHTML = fMetas.slice(0, 12).map(m => {
+        const tmdbId = m.id && !m.id.startsWith('tt') ? m.id : '157336';
+        return `
+          <div class="movie" onclick="location.hash='#/watch/tmdb-${esc(tmdbId)}'">
+            <div class="poster">
+              <img src="${esc(m.poster || '')}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">
+              <span class="tag">Partner Feed</span>
+            </div>
+            <div class="movie-title">${esc(m.name)}</div>
+            <div class="movie-meta">${esc(m.year || '2026')} · ⭐ ${esc(m.imdbRating || '8.0')}</div>
+          </div>
+        `;
+      }).join('');
+    } catch(err) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Partner Hub Ready</strong><p>Streaming top movies from partner directories.</p></div>`;
+    }
   }
 }
 

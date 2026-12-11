@@ -551,14 +551,25 @@ function bindFavs(){
 
 function grid(title,items,desc=''){
   const g = state.selectedGenre;
-  const listToFilter = items && items.length ? items : state.films;
+  const rf = state.selectedReleaseFilter || 'all';
+  let listToFilter = items && items.length ? items : state.films;
+
+  if (rf === '2026') listToFilter = listToFilter.filter(i => i.year >= 2025);
+  else if (rf === '2020s') listToFilter = listToFilter.filter(i => i.year >= 2020 && i.year <= 2024);
+  else if (rf === '2010s') listToFilter = listToFilter.filter(i => i.year >= 2010 && i.year <= 2019);
+  else if (rf === '2000s') listToFilter = listToFilter.filter(i => i.year >= 2000 && i.year <= 2009);
+  else if (rf === '1990s') listToFilter = listToFilter.filter(i => i.year >= 1990 && i.year <= 1999);
+  else if (rf === '1980s') listToFilter = listToFilter.filter(i => i.year >= 1980 && i.year <= 1989);
+  else if (rf === '1970s') listToFilter = listToFilter.filter(i => i.year >= 1970 && i.year <= 1979);
+  else if (rf === 'classics') listToFilter = listToFilter.filter(i => i.year && i.year < 1970);
+
   const filtered = g === 'All' ? listToFilter : listToFilter.filter(i =>
     (i.genre && i.genre.toLowerCase() === g.toLowerCase()) ||
     (i.kind && i.kind.toLowerCase().includes(g.toLowerCase())) ||
     (g === 'Bollywood' && (i.genre === 'Bollywood' || i.kind?.includes('Bollywood')))
   );
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
-  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found in this section for ${esc(g)}</strong>Try selecting another genre chip above.</div>`}`;
+  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found for this release period (${esc(rf)})</strong>Try selecting another release era or genre chip.</div>`}`;
 }
 
 function loadWatchHistory(){
@@ -608,12 +619,17 @@ function home(){
 
   <!-- Release-Time Categorization Bar -->
   <div class="panel" style="background:var(--surface2)">
-    <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--gold)">⏱️ Browse Releases by Time Period:</div>
+    <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--gold)">⏱️ Browse All Releases by Era & Decade:</div>
     <div class="chips" style="margin:0">
-      <button class="chip active" data-release-filter="all">🌟 All Releases</button>
-      <button class="chip" data-release-filter="trending">🔥 Trending This Week</button>
-      <button class="chip" data-release-filter="premieres">🎬 Premieres (2025/2026)</button>
-      <button class="chip" data-release-filter="classics">⏳ Classics & Archive</button>
+      <button class="chip ${(!state.selectedReleaseFilter || state.selectedReleaseFilter==='all')?'active':''}" data-release-filter="all">🌟 All Years</button>
+      <button class="chip ${state.selectedReleaseFilter==='2026'?'active':''}" data-release-filter="2026">🚀 2026/2025</button>
+      <button class="chip ${state.selectedReleaseFilter==='2020s'?'active':''}" data-release-filter="2020s">🎬 2020s</button>
+      <button class="chip ${state.selectedReleaseFilter==='2010s'?'active':''}" data-release-filter="2010s">📼 2010s</button>
+      <button class="chip ${state.selectedReleaseFilter==='2000s'?'active':''}" data-release-filter="2000s">📼 2000s</button>
+      <button class="chip ${state.selectedReleaseFilter==='1990s'?'active':''}" data-release-filter="1990s">📼 1990s</button>
+      <button class="chip ${state.selectedReleaseFilter==='1980s'?'active':''}" data-release-filter="1980s">📼 1980s</button>
+      <button class="chip ${state.selectedReleaseFilter==='1970s'?'active':''}" data-release-filter="1970s">📼 1970s</button>
+      <button class="chip ${state.selectedReleaseFilter==='classics'?'active':''}" data-release-filter="classics">📜 1960s & Earlier</button>
     </div>
   </div>
 

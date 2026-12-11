@@ -3,7 +3,8 @@ uvicorn
 sqlalchemy
 psycopg2-binary
 psycopg[binary]
-pydantic
+pydantic[email]
+email-validator
 python-jose[cryptography]
 passlib[bcrypt]
 python-multipart

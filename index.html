@@ -291,18 +291,19 @@ const GENRE_MAP = {
   10767:'Talk',10768:'War & Politics'
 };
 
-const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
+const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1, quality = 'auto') => {
   if (!tmdbId || isNaN(tmdbId)) return [];
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
+  const q = quality || state.selectedQuality || 'auto';
   return [
-    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://vidsrc.cc/v2/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://player.autoembed.cc/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`,
-    `https://vidsrc.pro/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`
+    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
+    `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?q=${q}`,
+    `https://vidsrc.cc/v2/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
+    `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?q=${q}`,
+    `https://player.autoembed.cc/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?s=${s}&e=${e}&quality=${q}` : `?quality=${q}`}`,
+    `https://vidsrc.pro/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
+    `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}&q=${q}`
   ];
 };
 
@@ -1399,8 +1400,23 @@ async function watch(id){
       document.querySelectorAll('[data-quality]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const q = btn.dataset.quality;
+      state.selectedQuality = q;
       const tag = document.querySelector('.sleek-bar .tag');
       if(tag) tag.textContent = q === '4k' ? '4K Ultra HD' : q === '1080p' ? '1080p Full HD' : q === '720p' ? '720p HD' : q === '480p' ? '480p SD' : q === '360p' ? '360p SD' : 'Auto HD';
+
+      const activeServerIndex = () => {
+        const chips = Array.from(document.querySelectorAll('[data-mode]'));
+        const active = chips.findIndex(chip => chip.classList.contains('active'));
+        return active < 0 ? 0 : active;
+      };
+      const season = state.selectedSeason || 1;
+      const episode = state.selectedEpisode || 1;
+      const urls = f.isTv && f.tmdb
+        ? getEmbedServers(f.tmdb, true, season, episode, q)
+        : getEmbedServers(f.tmdb, false, 1, 1, q);
+      const url = urls[activeServerIndex()] || urls[0];
+      const player = $('#embedPlayer');
+      if(player && url) player.src = url;
     };
   });
   loadReviewsForTitle(f.id);

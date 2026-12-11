@@ -741,22 +741,20 @@ const BACKEND_URL = (window.location.hostname === 'localhost' || window.location
 async function tmdb(path){
   try {
     const r = await fetch(`${BACKEND_URL}/api/proxy/tmdb/${path}`);
-    if (r.status === 404) return null;
-    if (r.ok) return await r.json();
+    if (r.ok) {
+      const data = await r.json();
+      if (data && !data.error) return data;
+    }
   } catch(e) {}
 
   if(!TMDB_API_KEY) return null;
-  // Fallback direct call if proxy fails (note: subject to browser CORS if not using proxy)
   try {
     const u = new URL('https://api.themoviedb.org/3/' + path);
     u.searchParams.set('api_key', TMDB_API_KEY);
     const r = await fetch(u);
-    if(r.status === 404) return null;
-    if(!r.ok) return null;
-    return r.json();
-  } catch(e) {
-    return null;
-  }
+    if(r.ok) return await r.json();
+  } catch(e) {}
+  return null;
 }
 
 let liveSearchRequest = 0;
@@ -766,7 +764,7 @@ async function performLiveSearch(query) {
 
   // Ignore autofilled email addresses or empty queries
   if (!query || (query.includes('@') && !query.includes(' '))) {
-    if (query.includes('@')) $('#globalSearch').value = '';
+    if (query && query.includes('@')) $('#globalSearch').value = '';
     drop.classList.add('hide');
     drop.innerHTML = '';
     return;
@@ -780,9 +778,18 @@ async function performLiveSearch(query) {
     (f.kind && f.kind.toLowerCase().includes(qLower))
   ).slice(0, 6);
 
+  if (results.length > 0) {
+    renderSearchDrop(results, drop);
+  } else {
+    drop.innerHTML = `<div class="small muted" style="padding:10px">🔍 Searching TMDB...</div>`;
+    drop.classList.remove('hide');
+  }
+
+  let searchError = false;
   try {
     const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
-    if(requestId === liveSearchRequest && data && data.results) {
+    if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
+    if(data && data.results) {
       const tmdbResults = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 8).map(m => {
         const isTv = m.media_type === 'tv';
         return {
@@ -807,9 +814,12 @@ async function performLiveSearch(query) {
           existingIds.add(tr.id);
         }
       });
+    } else if (!data) {
+      searchError = true;
     }
   } catch(e) {
-    console.warn("TMDB search fallback to local:", e);
+    searchError = true;
+    console.warn("TMDB search fallback:", e);
   }
 
   if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
@@ -821,20 +831,27 @@ async function performLiveSearch(query) {
   state.searchResults = results;
 
   if (results.length > 0) {
-    drop.innerHTML = results.map(r => `
-      <div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
-        ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222"></div>`}
-        <div>
-          <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
-          <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
-        </div>
-      </div>
-    `).join('');
+    renderSearchDrop(results, drop);
+  } else if (searchError) {
+    drop.innerHTML = `<div class="small muted" style="padding:10px;color:#ef4444">Unable to connect to search service</div>`;
     drop.classList.remove('hide');
   } else {
-    drop.innerHTML = `<div class="small muted" style="padding:10px">No movies or series found</div>`;
+    drop.innerHTML = `<div class="small muted" style="padding:10px">No movies or series found for "${esc(query)}"</div>`;
     drop.classList.remove('hide');
   }
+}
+
+function renderSearchDrop(results, drop) {
+  drop.innerHTML = results.map(r => `
+    <div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
+      ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222;display:grid;place-items:center;font-size:10px">🎬</div>`}
+      <div>
+        <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
+        <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
+      </div>
+    </div>
+  `).join('');
+  drop.classList.remove('hide');
 }
 
 async function fetchTrendingTMDB(page = 1){

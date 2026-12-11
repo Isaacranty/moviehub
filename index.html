@@ -826,14 +826,21 @@ async function fetchTrendingTMDB(page = 1){
 async function enrichFilms(){
   await Promise.all(state.films.filter(f=>f.tmdb).map(async f=>{
     try{
-      const endpoint = f.isTv ? 'tv/' : 'movie/';
-      const d=await tmdb(endpoint+f.tmdb);
+      let endpoint = f.isTv ? 'tv/' : 'movie/';
+      let d = null;
+      try {
+        d = await tmdb(endpoint + f.tmdb);
+      } catch(err) {
+        endpoint = f.isTv ? 'movie/' : 'tv/';
+        f.isTv = !f.isTv;
+        d = await tmdb(endpoint + f.tmdb);
+      }
       if(d){
-        f.poster=d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:'';
+        f.poster=d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:f.poster||'';
         f.plot=f.plot||d.overview||'';
         f.title=d.title||d.name||f.title;
         if(d.vote_average) f.imdbRating = d.vote_average.toFixed(1);
-        if(f.tmdb&&!f.embeds) f.embeds=getEmbedServers(f.tmdb, f.isTv);
+        if(f.tmdb&&(!f.embeds||!f.embeds.length)) f.embeds=getEmbedServers(f.tmdb, f.isTv);
       }
     }catch(e){/* Catch missing metadata silently */}
   }));

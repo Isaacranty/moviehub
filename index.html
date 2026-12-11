@@ -1933,6 +1933,7 @@ $('#globalSearch').addEventListener('focus', () => {
 
 window.addEventListener('keydown', e => {
   if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (!e.key || typeof e.key !== 'string') return;
   const key = e.key.toLowerCase();
 
   if(key === 's') {

@@ -752,6 +752,7 @@ async function tmdb(path){
   const u=new URL('https://api.themoviedb.org/3/'+path);
   u.searchParams.set('api_key',TMDB_API_KEY);
   const r=await fetch(u);
+  if(r.status === 404) return null;
   if(!r.ok)throw Error('TMDB request failed ('+r.status+')');
   return r.json();
 }

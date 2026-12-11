@@ -1777,8 +1777,91 @@ async function handleAuthRegister() {
 function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=hash.split('/');state.page=page||'home';state.view++;clearTimer();stopTorrent();document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
 if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='admin')adminPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
-async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
-try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(b.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(/\.m3u8$/i.test(f.name)){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view && $('#archiveStatus'))$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}
+async function archiveWatch(id){
+  const view = state.view;
+  app.innerHTML=`
+    <section class="panel">
+      <div class="eyebrow">Internet Archive · Multi-Format Player</div>
+      <h1 id="archiveTitle">Loading film formats…</h1>
+
+      <!-- Quality & Format Selector Toolbar -->
+      <div class="toolbar-row" id="archiveQualityToolbar" style="display:none">
+        <div class="toolbar-title">🎚️ Video Format & Quality:</div>
+        <div class="chips" id="archiveFormatsChips" style="margin:0"></div>
+      </div>
+
+      <video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video>
+      <p id="archiveStatus" class="status">Retrieving available video formats and streams…</p>
+      <p id="archiveDesc" class="muted"></p>
+      <div class="actions">
+        <a class="btn ghost" href="#/movies">← Back to movies</a>
+        <a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open Archive Source ↗</a>
+      </div>
+    </section>
+  `;
+
+  try {
+    const r = await fetch('https://archive.org/metadata/' + encodeURIComponent(id));
+    if(!r.ok) throw Error('Archive metadata unavailable');
+    const d = await r.json();
+    if(view !== state.view) return;
+
+    const m = d.metadata || {}, files = d.files || [];
+    const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));
+    videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(b.name)?2:3)||(+(b.size||0))-(+(a.size||0)));
+
+    $('#archiveTitle').textContent = Array.isArray(m.title) ? m.title[0] : m.title || id;
+    $('#archiveDesc').textContent = cleanText(Array.isArray(m.description) ? m.description[0] : m.description).slice(0, 900);
+
+    if(!videos.length) {
+      $('#archiveStatus').textContent = 'No compatible video file found. Open the source page to view available formats.';
+      return;
+    }
+
+    const player = $('#archivePlayer');
+    const toolbar = $('#archiveQualityToolbar');
+    const chipsContainer = $('#archiveFormatsChips');
+
+    if (videos.length > 1 && toolbar && chipsContainer) {
+      toolbar.style.display = 'flex';
+      chipsContainer.innerHTML = videos.map((v, idx) => {
+        const formatLabel = v.format || v.name.split('.').pop().toUpperCase();
+        const sizeMb = v.size ? ` (${(v.size / (1024*1024)).toFixed(1)} MB)` : '';
+        const videoSrc = `https://archive.org/download/${encodeURIComponent(id)}/${v.name.split('/').map(encodeURIComponent).join('/')}`;
+        return `<button class="chip ${idx===0?'active':''}" data-archive-src="${esc(videoSrc)}">${esc(formatLabel)}${esc(sizeMb)}</button>`;
+      }).join('');
+
+      chipsContainer.querySelectorAll('[data-archive-src]').forEach(btn => {
+        btn.onclick = () => {
+          chipsContainer.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          btn.classList.add('active');
+          const src = btn.getAttribute('data-archive-src');
+          if (/\.m3u8$/i.test(src)) {
+            attachHlsPlayer(player, src);
+          } else {
+            player.src = src;
+            player.play().catch(e => console.log("Play error:", e));
+          }
+          $('#archiveStatus').textContent = `Switched video format: ${btn.textContent}`;
+        };
+      });
+    }
+
+    const bestFile = videos[0];
+    const defaultUrl = 'https://archive.org/download/' + encodeURIComponent(id) + '/' + bestFile.name.split('/').map(encodeURIComponent).join('/');
+    if(/\.m3u8$/i.test(bestFile.name)){
+      attachHlsPlayer(player, defaultUrl);
+    } else {
+      player.src = defaultUrl;
+      player.play().catch(e=>console.log("Autoplay prevented:",e));
+    }
+    $('#archiveStatus').textContent = `Video ready (${bestFile.format || 'Standard HD'}). Enjoy watching!`;
+  } catch(e) {
+    if(view === state.view && $('#archiveStatus')) {
+      $('#archiveStatus').textContent = 'Could not load this archive film: ' + e.message;
+    }
+  }
+}
 
 let scrollDebounce = null;
 window.addEventListener('scroll', () => {

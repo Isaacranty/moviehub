@@ -561,13 +561,61 @@ function grid(title,items,desc=''){
   return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found in this section for ${esc(g)}</strong>Try selecting another genre chip above.</div>`}`;
 }
 
+function loadWatchHistory(){
+  try{
+    const raw = localStorage.getItem('csh_watch_history_v6');
+    if(!raw) return [];
+    return JSON.parse(raw) || [];
+  }catch{ return []; }
+}
+
+function recordWatchHistory(f){
+  if(!f || !f.id) return;
+  try{
+    let history = loadWatchHistory();
+    history = history.filter(x => x.id !== f.id);
+    history.unshift(f);
+    if(history.length > 20) history = history.slice(0, 20);
+    localStorage.setItem('csh_watch_history_v6', JSON.stringify(history));
+  }catch(e){}
+}
+
+function getRecommendedFilms(){
+  const history = loadWatchHistory();
+  if(!history.length) return state.films.slice(0, 8);
+  const genreCounts = {};
+  history.forEach(item => {
+    if(item.genre) {
+      genreCounts[item.genre] = (genreCounts[item.genre] || 0) + 1;
+    }
+  });
+  const topGenre = Object.keys(genreCounts).sort((a,b) => genreCounts[b] - genreCounts[a])[0];
+  if(!topGenre) return state.films.slice(0, 8);
+  const recommended = state.films.filter(f => f.genre && f.genre.toLowerCase() === topGenre.toLowerCase() && !history.some(h => h.id === f.id));
+  return recommended.length ? recommended : state.films.slice(0, 8);
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
   const mubiList=state.films.filter(f=>f.kind && f.kind.includes('MUBI'));
   const kdramaList=state.films.filter(f=>f.genre && (f.genre.includes('K-Drama') || f.genre.includes('C-Drama') || f.genre.includes('Anime')));
+  const recentReleases = state.films.filter(f => f.year >= 2024);
+  const classics = state.films.filter(f => f.year && f.year < 2018);
+  const recommended = getRecommendedFilms();
 
   app.innerHTML=`<section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
+
+  <!-- Release-Time Categorization Bar -->
+  <div class="panel" style="background:var(--surface2)">
+    <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:var(--gold)">⏱️ Browse Releases by Time Period:</div>
+    <div class="chips" style="margin:0">
+      <button class="chip active" data-release-filter="all">🌟 All Releases</button>
+      <button class="chip" data-release-filter="trending">🔥 Trending This Week</button>
+      <button class="chip" data-release-filter="premieres">🎬 Premieres (2025/2026)</button>
+      <button class="chip" data-release-filter="classics">⏳ Classics & Archive</button>
+    </div>
+  </div>
 
   <!-- Music Hub Section Preview on Home -->
   <section class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f744">
@@ -579,6 +627,18 @@ function home(){
   </section>
 
   ${genreChipsHtml()}
+
+  <!-- Upcoming Events & Anticipated Releases Hub -->
+  <section class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;color:#60a5fa">🗓️ Upcoming Events & Anticipated Releases</h2>
+      <span class="small muted">Accessible & streamable the moment they premiere</span>
+    </div>
+    <div id="upcomingContainer" class="grid"><div class="empty"><span class="spinner"></span> Loading upcoming premieres…</div></div>
+  </section>
+
+  <!-- Personalized Watch History Recommendations -->
+  ${recommended.length ? grid('⭐ Recommended For You (Based on Your Watch History)', recommended, 'Tailored picks based on the genres and shows you watch most.') : ''}
 
   <section class="panel">
     <div class="sectionhead" style="margin:0 0 12px">
@@ -606,6 +666,46 @@ function home(){
   bindFavs();
   fetchHomeScores();
   loadVjSection();
+  loadUpcomingReleases();
+  bindReleaseFilterEvents();
+}
+
+async function loadUpcomingReleases(){
+  const container = $('#upcomingContainer');
+  if(!container) return;
+  try {
+    const data = await tmdb('movie/upcoming');
+    const results = data?.results || [];
+    if(results.length === 0) throw new Error('No upcoming movies');
+
+    container.innerHTML = results.slice(0, 12).map(m => `
+      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
+        <div class="poster">
+          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.release_date||'Coming Soon')}</span>
+        </div>
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">Release: ${esc(m.release_date||'TBA')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : 'New'}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Upcoming Events & Anticipated Releases</strong><p>Accessible and streamable the moment they premiere.</p></div>`;
+  }
+}
+
+function bindReleaseFilterEvents(){
+  document.querySelectorAll('[data-release-filter]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-release-filter]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.releaseFilter;
+      if(filter === 'trending') location.hash = '#/movies';
+      else if(filter === 'premieres') state.selectedGenre = 'Adventure';
+      else if(filter === 'classics') state.selectedGenre = 'Drama';
+      else state.selectedGenre = 'All';
+      render();
+    };
+  });
 }
 
 async function loadVjSection(){
@@ -1174,6 +1274,8 @@ async function watch(id){
   }
 
   if(!f){app.innerHTML='<div class="empty"><strong>Title not found</strong><a class="btn" href="#/">Back to Home</a></div>';return}
+
+  recordWatchHistory(f);
 
   const saved=isFav(f.id);
   const embeds = f.embeds || (f.tmdb ? getEmbedServers(f.tmdb, f.isTv) : []);

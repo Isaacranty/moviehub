@@ -1121,6 +1121,24 @@ async function enrichFilms(){
   if(state.page==='home'||state.page==='list'||state.page==='curated'||state.page==='osn'||state.page==='series') render();
 }
 
+const renderPlayerStageHTML = (url, title, downloadUrl) => `
+  <div class="player-stage">
+    <div class="sleek-bar" id="sleekControlBar">
+      <div class="sleek-bar-title">
+        <span style="color:#36d399">● STREAMING</span>
+        <span style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</span>
+        <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:9px">1080p HD</span>
+      </div>
+      <div class="sleek-bar-actions">
+        <a class="sleek-btn green" target="_blank" rel="noopener noreferrer" href="${esc(downloadUrl || url)}" title="Download stream for offline viewing when internet is good">📥 Download Stream</a>
+        <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
+        <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
+      </div>
+    </div>
+    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
+  </div>
+`;
+
 async function watch(id){
   const watchView = state.view;
   let f = currentFilm(id);
@@ -1158,6 +1176,7 @@ async function watch(id){
 
   const saved=isFav(f.id);
   const embeds = f.embeds || (f.tmdb ? getEmbedServers(f.tmdb, f.isTv) : []);
+  const dlUrl = f.tmdb ? (f.isTv ? `https://vidsrc.me/embed/tv/${f.tmdb}/${state.selectedSeason}/${state.selectedEpisode}` : `https://vidsrc.me/embed/movie/${f.tmdb}`) : (embeds[0] || '#');
 
   app.innerHTML=`<div class="detailgrid"><div>${f.poster?`<img class="detailposter" src="${esc(f.poster)}" alt="${esc(f.title)} poster">`:`<div class="poster"><div class="fallback">${esc(f.title)}</div></div>`}</div><section class="detail"><div class="eyebrow">${esc(f.kind||f.genre||'Movie')}</div><h1>${esc(f.title)}</h1><div class="small">${esc(f.year||'')} · Multi-Server Player</div>
 
@@ -1209,34 +1228,18 @@ async function watch(id){
       Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
     </div>
 
-  const renderPlayerStageHTML = (url, title) => `
-    <div class="player-stage">
-      <div class="sleek-bar" id="sleekControlBar">
-        <div class="sleek-bar-title">
-          <span style="color:#36d399">● STREAMING</span>
-          <span style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</span>
-          <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:9px">1080p HD</span>
-        </div>
-        <div class="sleek-bar-actions">
-          <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
-          <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
-        </div>
-      </div>
-      <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(title)}"></iframe>
-    </div>
-  `;
-
-  <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
+    <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
     <div id="mediaContainer">
-      ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title) : `<div class="empty">Stream unavailable for this title.</div>`}
+      ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title, dlUrl) : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
 
     <!-- Direct Watch Links Fallback (Guaranteed to work without CORS/iframe blocks) -->
     <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
-      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Open Stream Provider Directly (If iframe blocks or fails):</div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Open Stream Provider or Download Directly:</div>
       <div class="actions">
         <a id="directServer1" class="btn" style="background:#a855f7;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[0]}">Open Server 1 Direct ↗</a>
         <a id="directServer2" class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[1]}">Open Server 2 Direct ↗</a>
+        <a id="directDownload" class="btn" style="background:#10b981;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${dlUrl}">📥 Direct High-Speed Download ↗</a>
         <a class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/${f.isTv ? 'tv' : 'movie'}/${f.tmdb}">TMDB Source ↗</a>
       </div>
     </div>

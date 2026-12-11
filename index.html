@@ -734,7 +734,9 @@ function listPage(){
   bindFavs();
 }
 
-const BACKEND_URL = 'https://cinesport-backend.onrender.com';
+const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:8000'
+  : 'https://cinesport-backend.onrender.com';
 
 async function tmdb(path){
   try {
@@ -744,12 +746,17 @@ async function tmdb(path){
   } catch(e) {}
 
   if(!TMDB_API_KEY) return null;
-  const u = new URL('https://api.themoviedb.org/3/' + path);
-  u.searchParams.set('api_key', TMDB_API_KEY);
-  const r = await fetch(u);
-  if(r.status === 404) return null;
-  if(!r.ok) return null;
-  return r.json();
+  // Fallback direct call if proxy fails (note: subject to browser CORS if not using proxy)
+  try {
+    const u = new URL('https://api.themoviedb.org/3/' + path);
+    u.searchParams.set('api_key', TMDB_API_KEY);
+    const r = await fetch(u);
+    if(r.status === 404) return null;
+    if(!r.ok) return null;
+    return r.json();
+  } catch(e) {
+    return null;
+  }
 }
 
 let liveSearchRequest = 0;
@@ -762,11 +769,18 @@ async function performLiveSearch(query) {
     return;
   }
 
+  const qLower = query.toLowerCase();
+  // 1. Instant local results matching title, genre, or kind
+  let results = state.films.filter(f =>
+    (f.title && f.title.toLowerCase().includes(qLower)) ||
+    (f.genre && f.genre.toLowerCase().includes(qLower)) ||
+    (f.kind && f.kind.toLowerCase().includes(qLower))
+  ).slice(0, 6);
+
   try {
     const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
-    if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
-    if(data && data.results) {
-      const results = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 7).map(m => {
+    if(requestId === liveSearchRequest && data && data.results) {
+      const tmdbResults = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 8).map(m => {
         const isTv = m.media_type === 'tv';
         return {
           id: isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
@@ -783,29 +797,40 @@ async function performLiveSearch(query) {
         };
       });
 
-      state.searchResults = results;
-      results.forEach(sr => {
-        if(!state.films.some(f => f.id === sr.id)) state.films.push(sr);
+      const existingIds = new Set(results.map(r => r.id));
+      tmdbResults.forEach(tr => {
+        if (!existingIds.has(tr.id)) {
+          results.push(tr);
+          existingIds.add(tr.id);
+        }
       });
-
-      if (results.length > 0) {
-        drop.innerHTML = results.map(r => `
-          <div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value='';">
-            ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222"></div>`}
-            <div>
-              <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
-              <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
-            </div>
-          </div>
-        `).join('');
-        drop.classList.remove('hide');
-      } else {
-        drop.innerHTML = `<div class="small muted" style="padding:10px">No movies or series found</div>`;
-        drop.classList.remove('hide');
-      }
     }
   } catch(e) {
-    if(requestId === liveSearchRequest) console.warn("Search drop error:", e);
+    console.warn("TMDB search fallback to local:", e);
+  }
+
+  if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
+
+  results = results.slice(0, 8);
+  results.forEach(sr => {
+    if(!state.films.some(f => f.id === sr.id)) state.films.push(sr);
+  });
+  state.searchResults = results;
+
+  if (results.length > 0) {
+    drop.innerHTML = results.map(r => `
+      <div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
+        ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222"></div>`}
+        <div>
+          <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
+          <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
+        </div>
+      </div>
+    `).join('');
+    drop.classList.remove('hide');
+  } else {
+    drop.innerHTML = `<div class="small muted" style="padding:10px">No movies or series found</div>`;
+    drop.classList.remove('hide');
   }
 }
 

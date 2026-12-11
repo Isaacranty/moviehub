@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cinesport_hub
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/cinesport_hub
+      - SECRET_KEY=cinesport_production_secret_key_2026
+      - TMDB_API_KEY=0b534706b58a942991f39348489b67e7
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

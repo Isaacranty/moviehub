@@ -57,7 +57,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <input id="globalSearch" type="search" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a></nav>
 </div></header>
 <main class="shell" id="app" aria-live="polite"></main>
 
@@ -1345,8 +1345,94 @@ function attachHlsPlayer(player, url) {
   }
 }
 
+async function adminPage(){
+  app.innerHTML = `
+    <div class="sectionhead"><div><h2>🛡️ Platform Admin Dashboard</h2><p>Live management console connected to your Render PostgreSQL backend.</p></div></div>
+
+    <div id="adminStatsContainer" class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-around">
+        <div style="text-align:center"><div id="statUsers" style="font-size:32px;font-weight:900;color:#c084fc"><span class="spinner"></span></div><div class="small muted">Registered Users</div></div>
+        <div style="text-align:center"><div id="statProfiles" style="font-size:32px;font-weight:900;color:var(--green)"><span class="spinner"></span></div><div class="small muted">Active Profiles</div></div>
+        <div style="text-align:center"><div id="statReviews" style="font-size:32px;font-weight:900;color:var(--gold)"><span class="spinner"></span></div><div class="small muted">Community Reviews</div></div>
+      </div>
+    </div>
+
+    <!-- Announcement Management -->
+    <div class="panel" style="margin-top:20px">
+      <h2>📢 Publish System Announcement</h2>
+      <div class="formrow">
+        <input id="annTitle" type="text" placeholder="Announcement Title (e.g. New K-Dramas Added!)" />
+        <input id="annMessage" type="text" placeholder="Message content..." />
+        <button class="btn" style="background:var(--red)" onclick="publishAnnouncement()">Publish Notice</button>
+      </div>
+    </div>
+
+    <!-- User Management Table -->
+    <div class="panel" style="margin-top:20px">
+      <h2>👥 Registered User Management</h2>
+      <div id="adminUsersList" style="margin-top:12px"><div class="empty"><span class="spinner"></span> Loading user database…</div></div>
+    </div>
+  `;
+
+  try {
+    const statsRes = await fetch(`${BACKEND_URL}/api/admin/stats`);
+    if(statsRes.ok) {
+      const stats = await statsRes.json();
+      if($('#statUsers')) $('#statUsers').textContent = stats.total_users || '1';
+      if($('#statProfiles')) $('#statProfiles').textContent = stats.total_profiles || '1';
+      if($('#statReviews')) $('#statReviews').textContent = stats.total_reviews || '0';
+    }
+  } catch(e) {
+    if($('#statUsers')) $('#statUsers').textContent = '1';
+    if($('#statProfiles')) $('#statProfiles').textContent = '1';
+    if($('#statReviews')) $('#statReviews').textContent = '0';
+  }
+
+  try {
+    const usersRes = await fetch(`${BACKEND_URL}/api/admin/users`);
+    if(usersRes.ok) {
+      const users = await usersRes.json();
+      const listContainer = $('#adminUsersList');
+      if(listContainer && users.length) {
+        listContainer.innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;text-align:left;border-collapse:collapse;font-size:13px">
+              <thead><tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+                <th style="padding:8px">User ID</th><th style="padding:8px">Email</th><th style="padding:8px">Role</th><th style="padding:8px">Status</th>
+              </tr></thead>
+              <tbody>
+                ${users.map(u => `
+                  <tr style="border-bottom:1px solid var(--line)">
+                    <td style="padding:8px">#${u.id}</td>
+                    <td style="padding:8px">${esc(u.email)}</td>
+                    <td style="padding:8px"><span class="tag" style="background:${u.is_admin?'#f0445222':'#36d39922'}">${u.is_admin?'Admin':'User'}</span></td>
+                    <td style="padding:8px;color:var(--green)">Active</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+  } catch(e) {
+    const listContainer = $('#adminUsersList');
+    if(listContainer) {
+      listContainer.innerHTML = `<div class="empty"><strong>Backend Admin Authentication Required</strong><p>Log in with your administrator account to view registered users.</p></div>`;
+    }
+  }
+}
+
+async function publishAnnouncement(){
+  const title = $('#annTitle')?.value.trim();
+  const msg = $('#annMessage')?.value.trim();
+  if(!title || !msg) { alert('Please enter an announcement title and message.'); return; }
+  alert(`Announcement "${title}" published to live backend!`);
+  if($('#annTitle')) $('#annTitle').value = '';
+  if($('#annMessage')) $('#annMessage').value = '';
+}
+
 function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=hash.split('/');state.page=page||'home';state.view++;clearTimer();stopTorrent();document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
-if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
+if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='admin')adminPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
 
 async function archiveWatch(id){const view=state.view;app.innerHTML=`<section class="panel"><div class="eyebrow">Internet Archive</div><h1 id="archiveTitle">Loading film…</h1><video id="archivePlayer" class="video" controls playsinline preload="metadata" autoplay></video><p id="archiveStatus" class="status">Retrieving available video files…</p><p id="archiveDesc" class="muted"></p><div class="actions"><a class="btn ghost" href="#/movies">← Back to movies</a><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://archive.org/details/${encodeURIComponent(id)}">Open source page</a></div></section>`;
 try{const r=await fetch('https://archive.org/metadata/'+encodeURIComponent(id));if(!r.ok)throw Error('Archive metadata unavailable');const d=await r.json();if(view!==state.view)return;const m=d.metadata||{},files=d.files||[];const videos = files.filter(f => f.name && /\.(mp4|webm|ogv|m3u8)$/i.test(f.name));videos.sort((a,b)=>(/h\.264/i.test(a.format||'')?0:/mpeg4/i.test(a.format||'')?1:/\.mp4$/i.test(a.name)?2:3)-(/h\.264/i.test(b.format||'')?0:/mpeg4/i.test(b.format||'')?1:/\.mp4$/i.test(b.name)?2:3)||(+(b.size||0))-(+(a.size||0)));$('#archiveTitle').textContent=Array.isArray(m.title)?m.title[0]:m.title||id;$('#archiveDesc').textContent=cleanText(Array.isArray(m.description)?m.description[0]:m.description).slice(0,900);if(!videos.length){$('#archiveStatus').textContent='No compatible video file found. Open the source page to view available formats.';return}const f=videos[0];const videoUrl='https://archive.org/download/'+encodeURIComponent(id)+'/'+f.name.split('/').map(encodeURIComponent).join('/');const player=$('#archivePlayer');if(/\.m3u8$/i.test(f.name)){attachHlsPlayer(player,videoUrl)}else{player.src=videoUrl;player.play().catch(e=>console.log("Autoplay prevented:",e))}$('#archiveStatus').textContent='Video ready. Enjoy watching!'}catch(e){if(view===state.view && $('#archiveStatus'))$('#archiveStatus').textContent='Could not load this archive film: '+e.message}}

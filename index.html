@@ -446,54 +446,22 @@ async function loadVjSection(){
   const container = $('#vjMoviesContainer');
   if(!container) return;
   try {
-    const targetUrl = 'https://s-u.in/catalog/movie/moviebay-popular-movies.json';
-    const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl);
+    const data = await tmdb('trending/movie/week');
+    const results = data?.results || [];
+    if(results.length === 0) throw new Error('No trending movies');
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
-    const res = await fetch(proxyUrl, {cache:'no-store', signal: controller.signal});
-    clearTimeout(timeoutId);
-
-    if(!res.ok) throw new Error('Catalog unavailable');
-    const data = await res.json();
-    const metas = data.metas || [];
-    if(metas.length === 0) throw new Error('No metas');
-
-    container.innerHTML = metas.slice(0, 12).map(m => `
-      <div class="movie">
+    container.innerHTML = results.slice(0, 12).map(m => `
+      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
         <div class="poster">
-          <img src="${esc(m.poster ? (/^https?:\/\//i.test(m.poster) ? m.poster : 'https://image.tmdb.org/t/p/w500' + (m.poster.startsWith('/') ? m.poster : '/' + m.poster)) : '')}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">
-          <span class="tag">VJ Luganda</span>
+          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          <span class="tag">VJ Hub</span>
         </div>
-        <div class="movie-title">${esc(m.name)}</div>
-        <div class="movie-meta">${esc(m.year || '2026')}</div>
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">${esc(m.release_date ? m.release_date.slice(0,4) : '2026')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '8.0'}</div>
       </div>
     `).join('');
   } catch(e) {
-    try {
-      const fallbackUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://cinemeta-stremio.strem.fun/catalog/movie/top.json');
-      const fRes = await fetch(fallbackUrl, {cache:'no-store'});
-      if(!fRes.ok) throw new Error('Fallback failed');
-      const fData = await fRes.json();
-      const fMetas = fData.metas || [];
-      if(fMetas.length === 0) throw new Error('No fallback metas');
-
-      container.innerHTML = fMetas.slice(0, 12).map(m => {
-        const tmdbId = m.id && !m.id.startsWith('tt') ? m.id : '157336';
-        return `
-          <div class="movie" onclick="location.hash='#/watch/tmdb-${esc(tmdbId)}'">
-            <div class="poster">
-              <img src="${esc(m.poster || '')}" alt="${esc(m.name)}" loading="lazy" onerror="this.remove()">
-              <span class="tag">Partner Feed</span>
-            </div>
-            <div class="movie-title">${esc(m.name)}</div>
-            <div class="movie-meta">${esc(m.year || '2026')} · ⭐ ${esc(m.imdbRating || '8.0')}</div>
-          </div>
-        `;
-      }).join('');
-    } catch(err) {
-      container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Partner Hub Ready</strong><p>Streaming top movies from partner directories.</p></div>`;
-    }
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming VJ Junior, VJ Ice P & VJ Emmy hits from curated library.</p></div>`;
   }
 }
 

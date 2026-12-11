@@ -58,7 +58,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <input id="globalSearch" type="search" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
 </div></header>
 
 <div id="authModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000a;z-index:99999;display:grid;place-items:center">
@@ -1671,7 +1671,31 @@ window.addEventListener('keydown', e => {
   }
 });
 
+function updateAuthUI() {
+  const btn = $('#authBtn');
+  const token = localStorage.getItem('csh_token');
+  const email = localStorage.getItem('csh_user_email');
+  if(!btn) return;
+  if(token && email) {
+    btn.textContent = `👤 ${email.split('@')[0]}`;
+    btn.title = `Signed in as ${email}. Click to sign out.`;
+    btn.onclick = () => {
+      if(confirm('Do you want to sign out?')) {
+        localStorage.removeItem('csh_token');
+        localStorage.removeItem('csh_user_email');
+        alert('Signed out successfully.');
+        updateAuthUI();
+      }
+    };
+  } else {
+    btn.textContent = '🔑 Sign In';
+    btn.title = 'Sign In';
+    btn.onclick = () => $('#authModal').classList.remove('hide');
+  }
+}
+
 updateFavBadges();
+updateAuthUI();
 state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();fetchBollywoodMovies(1);
 </script>
 </body>

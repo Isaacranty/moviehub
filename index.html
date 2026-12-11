@@ -12,6 +12,7 @@
 <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/webtorrent@1.9.7/webtorrent.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+<link rel="manifest" href="manifest.json">
 
 <!-- External embeds may open provider-controlled windows. Use the browser's popup blocker for unwanted popups. -->
 <!-- v6.4 Cache Bust -->
@@ -1377,6 +1378,53 @@ document.addEventListener('click', e => {
 
 window.addEventListener('hashchange',()=>{state.query='';$('#globalSearch').value='';$('#liveSearchDropdown').classList.add('hide');render();window.scrollTo(0,0)});
 window.addEventListener('pagehide',()=>{clearTimer();stopTorrent()});
+
+function loadRecentSearches(){
+  try{
+    const raw = localStorage.getItem('csh_recent_searches_v6');
+    if(!raw) return [];
+    return JSON.parse(raw) || [];
+  }catch{ return []; }
+}
+
+function saveRecentSearch(q){
+  if(!q) return;
+  try{
+    let list = loadRecentSearches();
+    list = list.filter(x => x.toLowerCase() !== q.toLowerCase());
+    list.unshift(q);
+    if(list.length > 5) list = list.slice(0, 5);
+    localStorage.setItem('csh_recent_searches_v6', JSON.stringify(list));
+  }catch(e){}
+}
+
+$('#globalSearch').addEventListener('focus', () => {
+  const recents = loadRecentSearches();
+  const drop = $('#liveSearchDropdown');
+  if(recents.length && !$('#globalSearch').value.trim() && drop) {
+    drop.innerHTML = `<div class="small muted" style="padding:6px 8px;font-weight:800">Recent Searches:</div>` + recents.map(r => `
+      <div class="search-drop-item" onclick="$('#globalSearch').value='${esc(r)}'; performLiveSearch('${esc(r)}')">
+        <div>🕒 ${esc(r)}</div>
+      </div>
+    `).join('');
+    drop.classList.remove('hide');
+  }
+});
+
+window.addEventListener('keydown', e => {
+  if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if(e.key === 's' || e.key === 'S') {
+    e.preventDefault();
+    $('#globalSearch')?.focus();
+  } else if(e.key === 't' || e.key === 'T') {
+    $('#mediaContainer')?.classList.toggle('theatre-mode');
+  } else if(e.key === 'm' || e.key === 'M') {
+    location.hash = '#/music';
+  } else if(e.key === '?') {
+    alert('CineSport Hub Hotkeys:\n• S: Focus Search\n• T: Toggle Theatre Mode\n• M: Open Music Hub\n• ?: Show Shortcuts');
+  }
+});
+
 updateFavBadges();
 state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();fetchBollywoodMovies(1);
 </script>

@@ -1,4 +1,4 @@
-const API_BASE = window.location.origin.includes('localhost') ? 'http://localhost:8000' : '';
+const API_BASE = window.location.origin.includes('localhost') ? 'http://localhost:8000' : 'https://cinesport-backend.onrender.com';
 
 class CineSportAPI {
   static getToken() {
@@ -25,7 +25,6 @@ class CineSportAPI {
     const res = await fetch(`${API_BASE}${endpoint}`, options);
     if(res.status === 401) {
       this.setToken(null);
-      // Optional: redirect to login
     }
     if(!res.ok) {
       const errData = await res.json().catch(() => ({}));

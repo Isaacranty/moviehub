@@ -748,13 +748,21 @@ function listPage(){
   bindFavs();
 }
 
+const BACKEND_URL = 'https://cinesport-backend.onrender.com';
+
 async function tmdb(path){
-  if(!TMDB_API_KEY)return null;
-  const u=new URL('https://api.themoviedb.org/3/'+path);
-  u.searchParams.set('api_key',TMDB_API_KEY);
-  const r=await fetch(u);
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/proxy/tmdb/${path}`);
+    if (r.status === 404) return null;
+    if (r.ok) return await r.json();
+  } catch(e) {}
+
+  if(!TMDB_API_KEY) return null;
+  const u = new URL('https://api.themoviedb.org/3/' + path);
+  u.searchParams.set('api_key', TMDB_API_KEY);
+  const r = await fetch(u);
   if(r.status === 404) return null;
-  if(!r.ok)throw Error('TMDB request failed ('+r.status+')');
+  if(!r.ok) return null;
   return r.json();
 }
 

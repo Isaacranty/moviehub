@@ -55,7 +55,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 <a class="brand" href="#/">CineSport<b>Hub</b></a>
 <div class="searchwrap">
   <span class="searchicon">⌕</span>
-  <input id="globalSearch" type="search" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
+  <input id="globalSearch" type="search" name="movie_search_query" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
 <nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
@@ -67,14 +67,14 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
       <h2 style="margin:0;font-size:18px">🔑 Sign In to CineSport Hub</h2>
       <button style="background:transparent;border:0;color:var(--muted);font-size:18px;cursor:pointer" onclick="$('#authModal').classList.add('hide')">✕</button>
     </div>
-    <div class="formrow" style="flex-direction:column;gap:10px">
-      <input id="authEmail" type="email" placeholder="Email address" required />
-      <input id="authPassword" type="password" placeholder="Password" required />
+    <form class="formrow" style="flex-direction:column;gap:10px" onsubmit="event.preventDefault();handleAuthLogin();" autocomplete="on">
+      <input id="authEmail" type="email" name="username" placeholder="Email address" autocomplete="username" required />
+      <input id="authPassword" type="password" name="password" placeholder="Password" autocomplete="current-password" required />
       <div style="display:flex;gap:10px;margin-top:10px">
-        <button class="btn" style="flex:1" onclick="handleAuthLogin()">Sign In</button>
-        <button class="btn secondary" style="flex:1" onclick="handleAuthRegister()">Register</button>
+        <button type="submit" class="btn" style="flex:1">Sign In</button>
+        <button type="button" class="btn secondary" style="flex:1" onclick="handleAuthRegister()">Register</button>
       </div>
-    </div>
+    </form>
   </div>
 </div>
 <main class="shell" id="app" aria-live="polite"></main>
@@ -763,7 +763,10 @@ let liveSearchRequest = 0;
 async function performLiveSearch(query) {
   const requestId = ++liveSearchRequest;
   const drop = $('#liveSearchDropdown');
-  if (!query) {
+
+  // Ignore autofilled email addresses or empty queries
+  if (!query || (query.includes('@') && !query.includes(' '))) {
+    if (query.includes('@')) $('#globalSearch').value = '';
     drop.classList.add('hide');
     drop.innerHTML = '';
     return;
@@ -1687,6 +1690,7 @@ function updateAuthUI() {
   }
 }
 
+if ($('#globalSearch')) $('#globalSearch').value = '';
 updateFavBadges();
 updateAuthUI();
 state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();fetchBollywoodMovies(1);

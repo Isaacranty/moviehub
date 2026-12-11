@@ -1228,6 +1228,19 @@ async function watch(id){
       Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
     </div>
 
+    <!-- Video Resolution & Quality Selector Toolbar -->
+    <div class="toolbar-row" style="margin:12px 0">
+      <div class="toolbar-title">🎚️ Resolution & Quality:</div>
+      <div class="chips" id="streamQualityChips" style="margin:0">
+        <button class="chip active" data-quality="auto">Auto (Adaptive)</button>
+        <button class="chip" data-quality="4k">4K Ultra HD</button>
+        <button class="chip" data-quality="1080p">1080p Full HD</button>
+        <button class="chip" data-quality="720p">720p HD</button>
+        <button class="chip" data-quality="480p">480p SD</button>
+        <button class="chip" data-quality="360p">360p Data Saver</button>
+      </div>
+    </div>
+
     <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
     <div id="mediaContainer">
       ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title, dlUrl) : `<div class="empty">Stream unavailable for this title.</div>`}
@@ -1381,6 +1394,15 @@ async function watch(id){
 
   $('#saveFilm').onclick=()=>toggleFav(f);
   $('#shareFilm').onclick=()=>share(`${f.title} — ${location.href}`);
+  document.querySelectorAll('[data-quality]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-quality]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const q = btn.dataset.quality;
+      const tag = document.querySelector('.sleek-bar .tag');
+      if(tag) tag.textContent = q === '4k' ? '4K Ultra HD' : q === '1080p' ? '1080p Full HD' : q === '720p' ? '720p HD' : q === '480p' ? '480p SD' : q === '360p' ? '360p SD' : 'Auto HD';
+    };
+  });
   loadReviewsForTitle(f.id);
 }
 

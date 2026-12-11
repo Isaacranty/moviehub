@@ -5,8 +5,8 @@ from passlib.context import CryptContext
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-from .database import get_db
-from .models import User
+from database import get_db
+from models import User
 
 SECRET_KEY = os.getenv("SECRET_KEY", "cinesport_super_secret_jwt_key_2026")
 ALGORITHM = "HS256"

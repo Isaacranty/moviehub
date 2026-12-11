@@ -3,7 +3,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import httpx
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -175,11 +175,13 @@ def create_review(review_data: ReviewCreate, current_user: User = Depends(get_cu
 
 # --- TMDB SECURE PROXY ---
 @app.get("/api/proxy/tmdb/{path:path}")
-async def tmdb_proxy(path: str):
+async def tmdb_proxy(path: str, request: Request):
     try:
+        # Collect client query parameters and attach TMDB_API_KEY
+        params = dict(request.query_params)
+        params["api_key"] = TMDB_API_KEY
         async with httpx.AsyncClient(timeout=10.0) as client:
             url = f"https://api.themoviedb.org/3/{path}"
-            params = {"api_key": TMDB_API_KEY}
             response = await client.get(url, params=params)
             if response.status_code == 404:
                 return {"results": []}

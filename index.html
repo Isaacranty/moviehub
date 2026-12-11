@@ -742,14 +742,19 @@ async function tmdb(path){
     const r = await fetch(`${BACKEND_URL}/api/proxy/tmdb/${path}`);
     if (r.ok) {
       const data = await r.json();
-      if (data && !data.error) return data;
+      if (data && !data.error && !data.status_message) return data;
     }
   } catch(e) {}
 
   if(!TMDB_API_KEY) return null;
   try {
-    const u = new URL('https://api.themoviedb.org/3/' + path);
+    const [routePath, queryString] = path.split('?');
+    const u = new URL('https://api.themoviedb.org/3/' + routePath);
     u.searchParams.set('api_key', TMDB_API_KEY);
+    if (queryString) {
+      const params = new URLSearchParams(queryString);
+      params.forEach((v, k) => u.searchParams.set(k, v));
+    }
     const r = await fetch(u);
     if(r.ok) return await r.json();
   } catch(e) {}

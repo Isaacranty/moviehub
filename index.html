@@ -140,6 +140,64 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   background: #60a5fa;
   box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
 }
+.sleek-btn.green {
+  background: #10b981;
+  color: #fff;
+}
+.sleek-btn.green:hover {
+  background: #34d399;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+}
+
+.movie {
+  position: relative;
+  min-width: 0;
+}
+.poster-preview-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(9, 11, 16, 0.95) 0%, rgba(9, 11, 16, 0.75) 50%, rgba(9, 11, 16, 0.15) 100%);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+  border-radius: 15px;
+  pointer-events: none;
+  z-index: 10;
+}
+.poster:hover .poster-preview-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+.preview-rating {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 850;
+  margin-bottom: 4px;
+}
+.preview-plot {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #e2e8f0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.preview-btn {
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 850;
+  align-self: flex-start;
+}
 </style>
 </head>
 <body>
@@ -445,7 +503,23 @@ function posterUrl(f){return f.poster||'';}
 function movieCard(f){
   const saved = isFav(f.id);
   const targetHash = f.archiveId ? `#/ia/${encodeURIComponent(f.archiveId)}` : `#/watch/${encodeURIComponent(f.id)}`;
-  return `<article class="movie"><a href="${targetHash}" aria-label="Open ${esc(f.title)}"><div class="poster">${posterUrl(f)?`<img loading="lazy" src="${esc(posterUrl(f))}" alt="${esc(f.title)} poster" onerror="this.remove()">`:`<div class="fallback">${esc(f.title)}</div>`}<span class="tag">${esc(f.kind||f.genre||'Film')}</span></div><div class="movie-title">${esc(f.title)}</div><div class="movie-meta">${esc(f.year||'Year unknown')} ${f.imdbRating?`· ⭐ ${esc(f.imdbRating)}`:''}</div></a><button class="chip ${saved?'active':''}" style="margin-top:8px" data-fav="${esc(f.id)}" aria-label="${saved?'Remove from':'Add to'} My List">${saved?'♥ Saved':'♡ Add to list'}</button></article>`;
+  const previewPlot = f.plot ? cleanText(f.plot).slice(0, 110) + '...' : 'Tap to stream in 1080p HD with multi-server options.';
+  return `<article class="movie">
+    <a href="${targetHash}" aria-label="Open ${esc(f.title)}">
+      <div class="poster">
+        ${posterUrl(f)?`<img loading="lazy" src="${esc(posterUrl(f))}" alt="${esc(f.title)} poster" onerror="this.remove()">`:`<div class="fallback">${esc(f.title)}</div>`}
+        <span class="tag">${esc(f.kind||f.genre||'Film')}</span>
+        <div class="poster-preview-overlay">
+          ${f.imdbRating?`<div class="preview-rating">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
+          <div class="preview-plot">${esc(previewPlot)}</div>
+          <span class="preview-btn">▶ Stream Now</span>
+        </div>
+      </div>
+      <div class="movie-title">${esc(f.title)}</div>
+      <div class="movie-meta">${esc(f.year||'Year unknown')} ${f.imdbRating?`· ⭐ ${esc(f.imdbRating)}`:''}</div>
+    </a>
+    <button class="chip ${saved?'active':''}" style="margin-top:8px" data-fav="${esc(f.id)}" aria-label="${saved?'Remove from':'Add to'} My List">${saved?'♥ Saved':'♡ Add to list'}</button>
+  </article>`;
 }
 
 function genreChipsHtml(){
@@ -1812,6 +1886,14 @@ if ($('#globalSearch')) $('#globalSearch').value = '';
 updateFavBadges();
 updateAuthUI();
 state.films=FILMS.map(x=>({...x}));render();enrichFilms();fetchTrendingTMDB();fetchBollywoodMovies(1);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('CineSport Hub PWA ServiceWorker registered: ', reg.scope))
+      .catch(err => console.log('ServiceWorker registration failed: ', err));
+  });
+}
 </script>
 </body>
 </html>

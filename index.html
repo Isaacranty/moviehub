@@ -307,9 +307,14 @@ function bindFavs(){
 }
 
 function grid(title,items,desc=''){
-  const filtered = state.selectedGenre === 'All' ? items : items.filter(i => (i.genre === state.selectedGenre) || (i.kind && i.kind.includes(state.selectedGenre)));
+  const g = state.selectedGenre;
+  const filtered = g === 'All' ? items : state.films.filter(i =>
+    (i.genre && i.genre.toLowerCase() === g.toLowerCase()) ||
+    (i.kind && i.kind.toLowerCase().includes(g.toLowerCase())) ||
+    (i.plot && i.plot.toLowerCase().includes(g.toLowerCase()))
+  );
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
-  return `<div class="sectionhead"><div><h2>${esc(title)}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No movies in this category yet</strong>Try selecting another genre chip above.</div>`}`;
+  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} Movies & Series`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No movies in this category yet</strong>Try selecting another genre chip above.</div>`}`;
 }
 
 function home(){

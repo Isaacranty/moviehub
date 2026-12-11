@@ -47,6 +47,7 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 @media(min-width:721px) and (max-width:980px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 :focus-visible{outline:3px solid #ff8993;outline-offset:3px}
+.theatre-mode{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;background:#000!important;aspect-ratio:unset!important;border-radius:0!important;box-shadow:0 0 80px #3b82f6aa!important;padding:20px!important}.theatre-mode iframe{width:100%!important;height:100%!important}
 </style>
 </head>
 <body>
@@ -1009,8 +1010,9 @@ async function watch(id){
     <div id="mediaContainer">
       ${embeds.length ? `
         <div style="position:relative">
-          <div style="position:absolute;top:10px;right:10px;z-index:20">
-            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          <div style="position:absolute;top:10px;right:10px;z-index:20;display:flex;gap:8px">
+            <button class="btn" style="padding:6px 12px;font-size:11px;background:#3b82f6;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
+            <button class="btn" style="padding:6px 12px;font-size:11px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
           </div>
           <iframe class="embed-frame" id="embedPlayer" src="${embeds[0]}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
         </div>
@@ -1045,8 +1047,9 @@ async function watch(id){
       const container = $('#mediaContainer');
       container.innerHTML = `
         <div style="position:relative">
-          <div style="position:absolute;top:10px;right:10px;z-index:20">
-            <button class="btn" style="padding:6px 14px;font-size:12px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Maximise / Fullscreen</button>
+          <div style="position:absolute;top:10px;right:10px;z-index:20;display:flex;gap:8px">
+            <button class="btn" style="padding:6px 12px;font-size:11px;background:#3b82f6;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
+            <button class="btn" style="padding:6px 12px;font-size:11px;background:#f04452;color:#fff;border-radius:8px;box-shadow:0 4px 15px #0008;cursor:pointer" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
           </div>
           <iframe class="embed-frame" id="embedPlayer" src="${url}" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" title="${esc(f.title)}"></iframe>
         </div>`;

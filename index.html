@@ -103,6 +103,16 @@ const ASIAN_DRAMA_SOURCES = [
   {name:'Rakuten Viki', badge:'Community Subtitles', desc:'Global destination for Korean dramas, Chinese dramas, Japanese anime and Asian shows.', url:'https://www.viki.com/?locale=en'}
 ];
 
+const PROFESSIONAL_PARTNER_DIRECTORIES = [
+  {name:'Reelgood', badge:'Streaming Search', desc:'Comprehensive streaming guide showing where to watch movies and TV shows across every service.', url:'https://reelgood.com/'},
+  {name:'Yidio', badge:'Streaming Aggregator', desc:'Movie and TV show guide finding where titles are streaming for free or subscription.', url:'https://www.yidio.com/'},
+  {name:'Watchmode', badge:'All-in-One Guide', desc:'Streaming search engine tracking availability, subscription sources, and free links worldwide.', url:'https://www.watchmode.com/'},
+  {name:'Apple TV Partner Directory', badge:'Preferred Encoding Houses', desc:'Official Apple directory of Preferred Plus & Preferred partners authorized for Apple TV content delivery (Bitmax, Deluxe, ODMedia, Vubiquity).', url:'https://partnerportal.apple.com/'},
+  {name:'Prime Video Direct', badge:'Amazon Distribution', desc:'Amazon\'s self-publishing and approved post-production partner directory for Prime Video distribution.', url:'https://videodirect.amazon.com/'},
+  {name:'Netflix NPFP', badge:'Preferred Fulfillment', desc:'Official Netflix directory of approved post-production, localization, and fulfillment vendors.', url:'https://partnerhelp.netflix.com/'},
+  {name:'YouTube Content Delivery', badge:'Google Partners', desc:'Authorized YouTube video delivery and enterprise content distribution partners.', url:'https://support.google.com/youtube/answer/6005997'}
+];
+
 const GENRE_MAP = {
   28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',
   99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',
@@ -616,6 +626,25 @@ function movies(){
             <p class="small muted" style="margin:4px 0 10px;line-height:1.4">${esc(s.desc)}</p>
           </div>
           <a class="btn ghost" style="padding:6px 10px;font-size:11px;align-self:start" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Stream on ${esc(s.name)} ↗</a>
+        </div>
+      `).join('')}
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:24px;background:linear-gradient(135deg,#131e2b,#11151e);border:1px solid #3b82f644">
+    <h2 style="color:#60a5fa;margin-bottom:6px">🎬 Professional Film & Streaming Partner Directories</h2>
+    <p class="small muted" style="margin-bottom:16px">Official directories, streaming search engines, aggregators, and preferred vendor networks (Apple TV, Prime Video Direct, Netflix NPFP, YouTube, Reelgood, Yidio, Watchmode).</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+      ${PROFESSIONAL_PARTNER_DIRECTORIES.map(s => `
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-weight:900;font-size:14px;color:var(--text)">${esc(s.name)}</span>
+              <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644;font-size:9px">${esc(s.badge)}</span>
+            </div>
+            <p class="small muted" style="margin:4px 0 10px;line-height:1.4">${esc(s.desc)}</p>
+          </div>
+          <a class="btn ghost" style="padding:6px 10px;font-size:11px;align-self:start" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open ${esc(s.name)} ↗</a>
         </div>
       `).join('')}
     </div>

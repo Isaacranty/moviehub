@@ -1139,6 +1139,20 @@ const BACKEND_URL = (window.location.hostname === 'localhost' || window.location
   : 'https://cinesport-backend.onrender.com';
 
 async function tmdb(path){
+  if(TMDB_API_KEY) {
+    try {
+      const [routePath, queryString] = path.split('?');
+      const u = new URL('https://api.themoviedb.org/3/' + routePath);
+      u.searchParams.set('api_key', TMDB_API_KEY);
+      if (queryString) {
+        const params = new URLSearchParams(queryString);
+        params.forEach((v, k) => u.searchParams.set(k, v));
+      }
+      const r = await fetch(u);
+      if(r.ok) return await r.json();
+    } catch(e) {}
+  }
+
   try {
     const r = await fetch(`${BACKEND_URL}/api/proxy/tmdb/${path}`);
     if (r.ok) {
@@ -1147,18 +1161,6 @@ async function tmdb(path){
     }
   } catch(e) {}
 
-  if(!TMDB_API_KEY) return null;
-  try {
-    const [routePath, queryString] = path.split('?');
-    const u = new URL('https://api.themoviedb.org/3/' + routePath);
-    u.searchParams.set('api_key', TMDB_API_KEY);
-    if (queryString) {
-      const params = new URLSearchParams(queryString);
-      params.forEach((v, k) => u.searchParams.set(k, v));
-    }
-    const r = await fetch(u);
-    if(r.ok) return await r.json();
-  } catch(e) {}
   return null;
 }
 
@@ -1378,7 +1380,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>
     </div>
-    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
+    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
   </div>
 `;
 

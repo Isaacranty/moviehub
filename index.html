@@ -1038,7 +1038,7 @@ function footballPage(){
     <div class="sectionhead">
       <div>
         <h2>⚽ MovieBay Sports Centre — Premier League & Global Football</h2>
-        <p>Live matches, HD streams, EAT kickoff schedules, and real-time scores.</p>
+        <p>Live matches, broadcast channels (beIN, TNT, DAZN), EAT schedules, and live scores.</p>
       </div>
     </div>
 
@@ -1046,13 +1046,17 @@ function footballPage(){
     <div id="sportsPlayerStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 MOVIEBAY LIVE SPORTS PLAYER</span>
+          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 MOVIEBAY LIVE SPORTS BROADCAST PLAYER</span>
           <h2 id="activeSportsTitle" style="margin:4px 0 0;font-size:18px">Premier League Live Broadcast Center</h2>
         </div>
-        <div style="display:flex;gap:8px">
-          <button class="tool-chip active" style="background:#00dc82;color:#000" onclick="switchSportsChannel(1)">Channel 1 (HD)</button>
-          <button class="tool-chip" onclick="switchSportsChannel(2)">Channel 2 (4K)</button>
-          <button class="tool-chip" onclick="switchSportsChannel(3)">Radio Commentary (EAT)</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="tool-chip active" data-sports-channel="beIN Sports" style="background:#00dc82;color:#000" onclick="switchSportsChannel('beIN Sports')">beIN SPORTS</button>
+          <button class="tool-chip" data-sports-channel="TNT Sports" onclick="switchSportsChannel('TNT Sports')">TNT Sports</button>
+          <button class="tool-chip" data-sports-channel="DAZN" onclick="switchSportsChannel('DAZN')">DAZN HD</button>
+          <button class="tool-chip" data-sports-channel="HesGoal" onclick="switchSportsChannel('HesGoal')">HesGoal</button>
+          <button class="tool-chip" data-sports-channel="Score808" onclick="switchSportsChannel('Score808')">Score808</button>
+          <button class="tool-chip" data-sports-channel="Sky Sports" onclick="switchSportsChannel('Sky Sports')">Sky Sports</button>
+          <a class="tool-chip" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/" style="background:#3b82f622;color:#60a5fa;border-color:#3b82f644">Where's The Match ↗</a>
         </div>
       </div>
       <div id="sportsFrameContainer" class="player-container" style="border:1px solid #00dc8233">
@@ -1060,17 +1064,41 @@ function footballPage(){
       </div>
     </div>
 
-    <!-- FREE LIVE SPORTS STREAMING SITES DIRECTORY -->
+    <!-- FREE LIVE SPORTS STREAMING SITES & BROADCAST DIRECTORY -->
     <div class="panel" style="background:var(--surface);border:1px solid var(--line)">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
-          <h2 style="margin:0;font-size:17px;color:#00dc82">🌐 Top Free Live Sports Streaming Sites</h2>
-          <p class="small muted" style="margin:2px 0 0">Verified external free sports platforms for live Premier League, Champions League, and global matches.</p>
+          <h2 style="margin:0;font-size:17px;color:#00dc82">🌐 Top Free Live Sports Streaming Sites & TV Guides</h2>
+          <p class="small muted" style="margin:2px 0 0">Verified platforms for Premier League, Champions League, HesGoal, Score808, and broadcast guides.</p>
         </div>
         <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244">Sports Index</span>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <strong style="font-size:14px;color:var(--gold)">HesGoal.com</strong>
+            <p class="small muted" style="margin:4px 0 10px">Legendary live football streaming portal for Premier League & UCL</p>
+          </div>
+          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://hesgoal.com/">Open HesGoal ↗</a>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <strong style="font-size:14px;color:var(--gold)">Score808</strong>
+            <p class="small muted" style="margin:4px 0 10px">HD live football match streaming portal with multi-audio commentary</p>
+          </div>
+          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://score808.com/">Open Score808 ↗</a>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <strong style="font-size:14px;color:#60a5fa">Where's The Match</strong>
+            <p class="small muted" style="margin:4px 0 10px">Official UK & global TV broadcast schedule for beIN, TNT, DAZN & Sky</p>
+          </div>
+          <a class="btn" style="padding:6px 10px;font-size:11px;background:#3b82f6;color:#fff;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/">Open TV Guide ↗</a>
+        </div>
+
         <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
           <div>
             <strong style="font-size:14px">VIPRow Sports</strong>
@@ -1093,30 +1121,6 @@ function footballPage(){
             <p class="small muted" style="margin:4px 0 10px">Live football, cricket & tennis feeds</p>
           </div>
           <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://cricfree.io/">Open Stream Site ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">LiveTV.sx</strong>
-            <p class="small muted" style="margin:4px 0 10px">Live sports streams & video match highlights</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://livetv.sx/">Open Stream Site ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">SportSurge</strong>
-            <p class="small muted" style="margin:4px 0 10px">MMA, Football, Racing & Basketball feeds</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://sportsurge.net/">Open Stream Site ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">BuffStreams</strong>
-            <p class="small muted" style="margin:4px 0 10px">HD Live Football & NBA match streams</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://buffstreams.sx/">Open Stream Site ↗</a>
         </div>
       </div>
     </div>
@@ -1147,12 +1151,32 @@ function watchSportsStream(matchTitle, leagueName) {
   stage.scrollIntoView({ behavior: 'smooth' });
 }
 
-function switchSportsChannel(channelNum) {
+function switchSportsChannel(channelName) {
   const iframe = $('#sportsIframe');
+  const title = $('#activeSportsTitle');
   if(!iframe) return;
-  if(channelNum === 1) iframe.src = "https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1";
-  else if(channelNum === 2) iframe.src = "https://www.youtube-nocookie.com/embed/live_stream?channel=UCpvmMaZ6UBWl5KD0T4L5LFA&autoplay=1";
-  else iframe.src = "https://www.youtube-nocookie.com/embed/09839DpTctU?autoplay=1";
+
+  document.querySelectorAll('[data-sports-channel]').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+  });
+
+  const activeBtn = document.querySelector(`[data-sports-channel="${channelName}"]`);
+  if(activeBtn) {
+    activeBtn.classList.add('active');
+    activeBtn.style.background = '#00dc82';
+    activeBtn.style.color = '#000';
+  }
+
+  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Channel Feed`;
+
+  if(channelName === 'beIN Sports') iframe.src = "https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1";
+  else if(channelName === 'TNT Sports') iframe.src = "https://www.youtube-nocookie.com/embed/live_stream?channel=UCpvmMaZ6UBWl5KD0T4L5LFA&autoplay=1";
+  else if(channelName === 'DAZN') iframe.src = "https://www.youtube-nocookie.com/embed/09839DpTctU?autoplay=1";
+  else if(channelName === 'HesGoal') iframe.src = "https://www.youtube-nocookie.com/embed/?listType=search&list=hesgoal+football+live+stream&autoplay=1";
+  else if(channelName === 'Score808') iframe.src = "https://www.youtube-nocookie.com/embed/?listType=search&list=score808+live+football+match&autoplay=1";
+  else if(channelName === 'Sky Sports') iframe.src = "https://www.youtube-nocookie.com/embed/1-q8C_c-O9E?autoplay=1";
 }
 
 function seriesPage(){

@@ -1053,14 +1053,14 @@ function footballPage(){
           <button class="tool-chip active" data-sports-channel="beIN Sports" style="background:#00dc82;color:#000" onclick="switchSportsChannel('beIN Sports')">beIN SPORTS</button>
           <button class="tool-chip" data-sports-channel="TNT Sports" onclick="switchSportsChannel('TNT Sports')">TNT Sports</button>
           <button class="tool-chip" data-sports-channel="DAZN" onclick="switchSportsChannel('DAZN')">DAZN HD</button>
-          <button class="tool-chip" data-sports-channel="HesGoal" onclick="switchSportsChannel('HesGoal')">HesGoal</button>
+          <button class="tool-chip" data-sports-channel="Live Soccer TV" onclick="switchSportsChannel('Live Soccer TV')">Live Soccer TV</button>
           <button class="tool-chip" data-sports-channel="Score808" onclick="switchSportsChannel('Score808')">Score808</button>
           <button class="tool-chip" data-sports-channel="Sky Sports" onclick="switchSportsChannel('Sky Sports')">Sky Sports</button>
           <a class="tool-chip" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/" style="background:#3b82f622;color:#60a5fa;border-color:#3b82f644">Where's The Match ↗</a>
         </div>
       </div>
       <div id="sportsFrameContainer" class="player-container" style="border:1px solid #00dc8233">
-        <iframe id="sportsIframe" class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="Live Sports Stream"></iframe>
+        <iframe id="sportsIframe" class="embed-frame" src="https://www.livesoccertv.com/" allow="fullscreen; autoplay; encrypted-media" title="Live Sports Stream"></iframe>
       </div>
     </div>
 
@@ -1069,7 +1069,7 @@ function footballPage(){
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
           <h2 style="margin:0;font-size:17px;color:#00dc82">🌐 Top Free Live Sports Streaming Sites & TV Guides</h2>
-          <p class="small muted" style="margin:2px 0 0">Verified platforms for Premier League, Champions League, HesGoal, Score808, and broadcast guides.</p>
+          <p class="small muted" style="margin:2px 0 0">Verified active platforms for Premier League, Champions League, Live Soccer TV, Score808, and broadcast guides.</p>
         </div>
         <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244">Sports Index</span>
       </div>
@@ -1077,26 +1077,26 @@ function footballPage(){
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
         <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
           <div>
-            <strong style="font-size:14px;color:var(--gold)">HesGoal.com</strong>
-            <p class="small muted" style="margin:4px 0 10px">Legendary live football streaming portal for Premier League & UCL</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://hesgoal.com/">Open HesGoal ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px;color:var(--gold)">Score808</strong>
-            <p class="small muted" style="margin:4px 0 10px">HD live football match streaming portal with multi-audio commentary</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://score808.com/">Open Score808 ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
             <strong style="font-size:14px;color:#60a5fa">Where's The Match</strong>
             <p class="small muted" style="margin:4px 0 10px">Official UK & global TV broadcast schedule for beIN, TNT, DAZN & Sky</p>
           </div>
           <a class="btn" style="padding:6px 10px;font-size:11px;background:#3b82f6;color:#fff;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/">Open TV Guide ↗</a>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <strong style="font-size:14px;color:var(--gold)">LiveSoccerTV</strong>
+            <p class="small muted" style="margin:4px 0 10px">Official live sports broadcasting schedule & streaming channels index</p>
+          </div>
+          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://www.livesoccertv.com/">Open Live Soccer TV ↗</a>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <strong style="font-size:14px;color:var(--gold)">Score808 Live</strong>
+            <p class="small muted" style="margin:4px 0 10px">Active mirror portal for HD live football match streams</p>
+          </div>
+          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://score808.app/">Open Score808 ↗</a>
         </div>
 
         <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
@@ -1142,12 +1142,12 @@ function footballPage(){
 }
 
 const SPORTS_CHANNELS = {
-  'beIN Sports': 'https://viprow.nu/embed/bein-sports-1-online-stream',
-  'TNT Sports': 'https://viprow.nu/embed/tnt-sports-1-online-stream',
-  'DAZN': 'https://viprow.nu/embed/dazn-1-online-stream',
-  'HesGoal': 'https://hesgoal.com/',
-  'Score808': 'https://score808.com/',
-  'Sky Sports': 'https://viprow.nu/embed/sky-sports-main-event-online-stream'
+  'beIN Sports': 'https://www.livesoccertv.com/channels/bein-sports-en/',
+  'TNT Sports': 'https://www.wheresthematch.com/tnt-sports/',
+  'DAZN': 'https://www.dazn.com/',
+  'Live Soccer TV': 'https://www.livesoccertv.com/',
+  'Score808': 'https://score808.app/',
+  'Sky Sports': 'https://www.skysports.com/football'
 };
 
 function watchSportsStream(matchTitle, leagueName) {
@@ -1155,8 +1155,8 @@ function watchSportsStream(matchTitle, leagueName) {
   const title = $('#activeSportsTitle');
   const iframe = $('#sportsIframe');
   if(!stage || !title || !iframe) return;
-  title.textContent = `🔴 LIVE: ${matchTitle} (${leagueName})`;
-  iframe.src = `https://viprow.nu/sports-football-online-stream`;
+  title.textContent = `🔴 LIVE FIXTURE: ${matchTitle} (${leagueName})`;
+  iframe.src = `https://www.livesoccertv.com/search/${encodeURIComponent(matchTitle)}`;
   stage.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -1177,6 +1177,13 @@ function switchSportsChannel(channelName) {
     activeBtn.style.background = '#00dc82';
     activeBtn.style.color = '#000';
   }
+
+  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Broadcast Schedule`;
+
+  if (SPORTS_CHANNELS[channelName]) {
+    iframe.src = SPORTS_CHANNELS[channelName];
+  }
+}
 
   if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Feed`;
 

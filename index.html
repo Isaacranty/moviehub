@@ -242,6 +242,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">⚽ Sports & Tools</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
     <a href="#/football" class="chip" onclick="toggleHamburgerMenu()">⚽ Football</a>
+    <a href="#/iptv" class="chip" onclick="toggleHamburgerMenu()">📺 Live IPTV</a>
     <a href="#/free-sites" class="chip" onclick="toggleHamburgerMenu()">🌐 Free Sites</a>
     <a href="#/torrent" class="chip" onclick="toggleHamburgerMenu()">🧲 Torrents</a>
     <a href="#/music" class="chip" onclick="toggleHamburgerMenu()">🎵 Music</a>
@@ -1258,6 +1259,168 @@ async function submitAiQuery(){
   } catch(e) {
     container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI connection unavailable. Try again later.</div>`;
   }
+}
+
+let currentIptvChannels = [];
+
+function iptvPage(){
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>📺 IPTV Live TV Player & Playlist Manager</h2>
+        <p>Stream live TV channels, sports, and news directly from your .m3u or .m3u8 IPTV playlists.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <label class="btn" style="padding:6px 12px;font-size:12px;cursor:pointer;background:#00dc82;color:#000;font-weight:900;margin:0">
+          📥 Upload .m3u Playlist <input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="handleIptvFileUpload(event)">
+        </label>
+      </div>
+    </div>
+
+    <!-- IPTV PLAYER STAGE -->
+    <div id="iptvStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 LIVE IPTV BROADCAST</span>
+          <h2 id="activeIptvChannelTitle" style="margin:4px 0 0;font-size:18px">Select an IPTV Channel below</h2>
+        </div>
+        <span id="iptvStatus" class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244">Ready</span>
+      </div>
+      <div class="player-container" style="border:1px solid #00dc8233">
+        <video id="iptvPlayer" class="video" controls playsinline autoplay></video>
+      </div>
+    </div>
+
+    <!-- M3U URL INPUT PANEL -->
+    <div class="panel">
+      <h3>🔗 Load IPTV Playlist from URL or Text</h3>
+      <div class="formrow" style="margin-top:10px">
+        <input id="iptvUrlInput" type="url" placeholder="Paste .m3u or .m3u8 playlist URL (e.g. https://example.com/playlist.m3u)" />
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="loadIptvFromUrl()">Load Playlist 🚀</button>
+      </div>
+    </div>
+
+    <!-- CHANNELS GRID -->
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <h3>📺 IPTV Channels (<span id="iptvCount">0</span> loaded)</h3>
+        <input id="iptvSearch" type="search" placeholder="Search channels..." style="padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" oninput="renderIptvChannels(this.value)">
+      </div>
+      <div id="iptvChannelsContainer" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+        <div class="empty" style="grid-column:1/-1">No IPTV channels loaded. Upload a .m3u file above or paste a playlist URL to start streaming!</div>
+      </div>
+    </div>
+  `;
+
+  if(currentIptvChannels.length) {
+    renderIptvChannels('');
+  }
+}
+
+function parseM3uPlaylist(text) {
+  const lines = text.split(/\r?\n/);
+  const channels = [];
+  let currentChannel = null;
+
+  lines.forEach(line => {
+    line = line.trim();
+    if (line.startsWith('#EXTINF:')) {
+      const nameMatch = line.match(/,(.+)$/);
+      const logoMatch = line.match(/tvg-logo="([^"]+)"/);
+      const groupMatch = line.match(/group-title="([^"]+)"/);
+      currentChannel = {
+        name: nameMatch ? nameMatch[1].trim() : 'Live Channel',
+        logo: logoMatch ? logoMatch[1] : '',
+        group: groupMatch ? groupMatch[1] : 'General',
+        url: ''
+      };
+    } else if (line && !line.startsWith('#') && currentChannel) {
+      currentChannel.url = line;
+      channels.push(currentChannel);
+      currentChannel = null;
+    }
+  });
+
+  return channels;
+}
+
+function handleIptvFileUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    currentIptvChannels = parseM3uPlaylist(text);
+    alert(`✅ Successfully parsed ${currentIptvChannels.length} IPTV channels from "${file.name}"!`);
+    renderIptvChannels('');
+  };
+  reader.readAsText(file);
+}
+
+async function loadIptvFromUrl() {
+  const url = $('#iptvUrlInput')?.value.trim();
+  if(!url) return alert('Please enter a valid .m3u playlist URL.');
+  try {
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Could not fetch playlist URL');
+    const text = await res.text();
+    currentIptvChannels = parseM3uPlaylist(text);
+    alert(`✅ Loaded ${currentIptvChannels.length} IPTV channels!`);
+    renderIptvChannels('');
+  } catch(e) {
+    alert('Failed to load IPTV playlist: ' + e.message);
+  }
+}
+
+function renderIptvChannels(searchQuery = '') {
+  const container = $('#iptvChannelsContainer');
+  const countEl = $('#iptvCount');
+  if(!container) return;
+
+  const q = searchQuery.toLowerCase();
+  const filtered = q ? currentIptvChannels.filter(c => c.name.toLowerCase().includes(q) || c.group.toLowerCase().includes(q)) : currentIptvChannels;
+
+  if(countEl) countEl.textContent = filtered.length;
+
+  if(!filtered.length) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No channels found matching "${esc(searchQuery)}".</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((c, idx) => `
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;display:flex;align-items:center;gap:10px" onclick="playIptvStream('${esc(c.url)}', '${esc(c.name)}')">
+      ${c.logo ? `<img src="${esc(c.logo)}" alt="" style="width:36px;height:36px;object-fit:contain;border-radius:6px" onerror="this.remove()">` : '<span style="font-size:24px">📺</span>'}
+      <div style="overflow:hidden">
+        <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+        <div style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.group)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function playIptvStream(url, channelName) {
+  const video = $('#iptvPlayer');
+  const title = $('#activeIptvChannelTitle');
+  const status = $('#iptvStatus');
+  if(!video) return;
+
+  if(title) title.textContent = `🔴 ${channelName}`;
+  if(status) status.textContent = 'Streaming Live';
+
+  if (typeof Hls !== 'undefined' && Hls.isSupported() && /\.m3u8$/i.test(url)) {
+    const hls = new Hls();
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url;
+    video.play().catch(() => {});
+  } else {
+    video.src = url;
+    video.play().catch(() => {});
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function triviaPage(){
@@ -2622,6 +2785,7 @@ function render(){
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
+  else if(state.page==='iptv')iptvPage();
   else if(state.page==='ai')aiPage();
   else if(state.page==='trivia')triviaPage();
   else if(state.page==='admin')adminPage();

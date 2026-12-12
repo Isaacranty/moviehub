@@ -677,9 +677,13 @@ function home(){
   const recentReleases = state.films.filter(f => f.year >= 2024);
   const classics = state.films.filter(f => f.year && f.year < 2018);
   const recommended = getRecommendedFilms();
+  const history = loadWatchHistory();
 
   app.innerHTML=`<div id="releaseAlertsBanner"></div>
   <section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
+
+  <!-- Continue Watching Shelf -->
+  ${history.length ? grid('▶ Continue Watching', history, 'Resume watching where you left off.') : ''}
 
   <!-- Release-Time Categorization Bar -->
   <div class="panel" style="background:var(--surface2)">
@@ -1175,8 +1179,53 @@ async function searchArchive(view, isFirstPage = false){
 function listPage(){
   const items = state.favs;
   const countLabel = items.length === 1 ? '1 title' : `${items.length} titles`;
-  app.innerHTML=`<div class="sectionhead"><div><h2>My List</h2><p>Your saved films are stored locally in this browser.</p></div><span class="small">${countLabel}</span></div>${items.length ? `<div class="grid">${items.map(movieCard).join('')}</div>` : `<div class="empty"><strong>Your watchlist is empty</strong>Click "♡ Add to list" on any movie or show to save it here.</div>`}`;
+  app.innerHTML=`
+    <div class="sectionhead">
+      <div>
+        <h2>My List</h2>
+        <p>Your saved films are stored locally in this browser.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="small">${countLabel}</span>
+        <button class="btn secondary" style="padding:6px 12px;font-size:11px" onclick="exportWatchlist()">📤 Export JSON</button>
+        <label class="btn secondary" style="padding:6px 12px;font-size:11px;cursor:pointer;margin:0">📥 Import JSON <input type="file" accept=".json" style="display:none" onchange="importWatchlist(event)"></label>
+      </div>
+    </div>
+    ${items.length ? `<div class="grid">${items.map(movieCard).join('')}</div>` : `<div class="empty"><strong>Your watchlist is empty</strong>Click "♡ Add to list" on any movie or show to save it here.</div>`}
+  `;
   bindFavs();
+}
+
+function exportWatchlist() {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.favs, null, 2));
+  const dlAnchor = document.createElement('a');
+  dlAnchor.setAttribute("href", dataStr);
+  dlAnchor.setAttribute("download", "cinesport_watchlist.json");
+  document.body.appendChild(dlAnchor);
+  dlAnchor.click();
+  dlAnchor.remove();
+}
+
+function importWatchlist(event) {
+  const fileReader = new FileReader();
+  if (event.target.files[0]) {
+    fileReader.readAsText(event.target.files[0], "UTF-8");
+    fileReader.onload = event => {
+      try {
+        const imported = JSON.parse(event.target.result);
+        if (Array.isArray(imported)) {
+          state.favs = imported;
+          saveFavs();
+          alert(`Successfully imported ${imported.length} titles to your watchlist!`);
+          render();
+        } else {
+          alert('Invalid watchlist JSON format.');
+        }
+      } catch(e) {
+        alert('Failed to parse JSON file: ' + e.message);
+      }
+    };
+  }
 }
 
 const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')

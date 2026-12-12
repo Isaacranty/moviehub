@@ -579,7 +579,7 @@ function grid(title,items,desc=''){
     (g === 'Bollywood' && (i.genre === 'Bollywood' || i.kind?.includes('Bollywood')))
   );
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
-  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><span class="small">${countLabel}</span></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found for this release period (${esc(rf)})</strong>Try selecting another release era or genre chip.</div>`}`;
+  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><div style="display:flex;align-items:center;gap:10px"><span class="small">${countLabel}</span><a class="btn ghost" style="padding:4px 10px;font-size:11px" href="#/movies">More →</a></div></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found for this release period (${esc(rf)})</strong>Try selecting another release era or genre chip.</div>`}`;
 }
 
 function loadWatchHistory(){
@@ -701,7 +701,7 @@ function home(){
   <section class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <h2 style="margin:0;color:#60a5fa">🗓️ Upcoming Events & Anticipated Releases</h2>
-      <span class="small muted">Accessible & streamable the moment they premiere</span>
+      <button class="btn ghost" style="padding:4px 10px;font-size:11px" onclick="loadAllUpcomingReleases()">More →</button>
     </div>
     <div id="upcomingContainer" class="grid"><div class="empty"><span class="spinner"></span> Loading upcoming premieres…</div></div>
   </section>
@@ -738,6 +738,30 @@ function home(){
   loadUpcomingReleases();
   checkReleaseAlerts();
   bindReleaseFilterEvents();
+}
+
+async function loadAllUpcomingReleases() {
+  const container = $('#upcomingContainer');
+  if(!container) return;
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading all anticipated releases...</div>`;
+  try {
+    const data = await tmdb('movie/upcoming?page=1');
+    const data2 = await tmdb('tv/on_the_air?page=1');
+    const results = [...(data?.results || []), ...(data2?.results || [])];
+    container.innerHTML = results.map(m => `
+      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
+        <div class="poster">
+          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title||m.name)}" loading="lazy" onerror="this.remove()">
+          <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.release_date||m.first_air_date||'Coming Soon')}</span>
+        </div>
+        <div class="movie-title">${esc(m.title||m.name)}</div>
+        <div class="movie-meta">Release: ${esc(m.release_date||m.first_air_date||'TBA')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : 'New'}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load additional anticipated releases.</div>`;
+  }
+}
 }
 
 async function loadUpcomingReleases(){

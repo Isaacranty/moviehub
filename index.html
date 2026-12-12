@@ -1184,6 +1184,7 @@ const BACKEND_URL = (window.location.hostname === 'localhost' || window.location
   : 'https://cinesport-backend.onrender.com';
 
 async function tmdb(path){
+  if (!path || path.includes('NaN')) return null;
   if(TMDB_API_KEY) {
     try {
       const [routePath, queryString] = path.split('?');
@@ -1438,27 +1439,29 @@ async function watch(id){
     app.innerHTML = `<div class="panel"><div class="empty"><span class="spinner"></span><p>Loading title details...</p></div></div>`;
     const isTv = id.includes('-tv-');
     const rawId = parseInt(id.replace('tmdb-tv-', '').replace('tmdb-', ''), 10);
-    try {
-      const d = await tmdb((isTv ? 'tv/' : 'movie/') + rawId);
-      if (watchView !== state.view) return;
-      if (d) {
-        f = {
-          id: id,
-          title: d.title || d.name,
-          year: (d.release_date || d.first_air_date) ? parseInt((d.release_date || d.first_air_date).slice(0, 4)) : 2024,
-          tmdb: rawId,
-          isTv: isTv,
-          kind: isTv ? 'TV Series' : 'Movie',
-          genre: d.genres?.[0]?.name || (isTv ? 'TV Series' : 'Movie'),
-          imdbRating: d.vote_average ? d.vote_average.toFixed(1) : '',
-          plot: d.overview || '',
-          poster: d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : '',
-          embeds: getEmbedServers(rawId, isTv)
-        };
-        state.films.push(f);
+    if (!isNaN(rawId)) {
+      try {
+        const d = await tmdb((isTv ? 'tv/' : 'movie/') + rawId);
+        if (watchView !== state.view) return;
+        if (d) {
+          f = {
+            id: id,
+            title: d.title || d.name,
+            year: (d.release_date || d.first_air_date) ? parseInt((d.release_date || d.first_air_date).slice(0, 4)) : 2024,
+            tmdb: rawId,
+            isTv: isTv,
+            kind: isTv ? 'TV Series' : 'Movie',
+            genre: d.genres?.[0]?.name || (isTv ? 'TV Series' : 'Movie'),
+            imdbRating: d.vote_average ? d.vote_average.toFixed(1) : '',
+            plot: d.overview || '',
+            poster: d.poster_path ? `https://image.tmdb.org/t/p/w500${d.poster_path}` : '',
+            embeds: getEmbedServers(rawId, isTv)
+          };
+          state.films.push(f);
+        }
+      } catch(e) {
+        console.warn("Refresh fetch error:", e);
       }
-    } catch(e) {
-      console.warn("Refresh fetch error:", e);
     }
   }
 

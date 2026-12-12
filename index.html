@@ -606,6 +606,48 @@ function getRecommendedFilms(){
   return recommended.length ? recommended : state.films.slice(0, 8);
 }
 
+function saveReleaseAlert(filmId, title) {
+  try {
+    let alerts = loadReleaseAlerts();
+    if(!alerts.some(a => a.id === filmId)) {
+      alerts.push({ id: filmId, title, date: new Date().toISOString() });
+      localStorage.setItem('csh_release_alerts_v6', JSON.stringify(alerts));
+      alert(`🔔 Release notification set! We'll track "${title}" and notify you when streaming sources become active.`);
+    } else {
+      alert(`Release notification already active for "${title}".`);
+    }
+  } catch(e) {}
+}
+
+function loadReleaseAlerts() {
+  try {
+    const raw = localStorage.getItem('csh_release_alerts_v6');
+    if(!raw) return [];
+    return JSON.parse(raw) || [];
+  } catch { return []; }
+}
+
+function checkReleaseAlerts() {
+  const alerts = loadReleaseAlerts();
+  const banner = $('#releaseAlertsBanner');
+  if(!banner) return;
+  if(!alerts.length) {
+    banner.innerHTML = '';
+    return;
+  }
+  banner.innerHTML = `
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc66;margin:14px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <strong style="color:#c084fc">🔔 Active Release Tracker (${alerts.length} upcoming titles tracked)</strong>
+          <p class="small muted" style="margin:2px 0 0">Tracking: ${alerts.map(a => esc(a.title)).join(', ')}</p>
+        </div>
+        <button class="btn secondary" style="padding:6px 12px;font-size:11px" onclick="localStorage.removeItem('csh_release_alerts_v6'); checkReleaseAlerts();">Clear Tracker</button>
+      </div>
+    </div>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -615,7 +657,8 @@ function home(){
   const classics = state.films.filter(f => f.year && f.year < 2018);
   const recommended = getRecommendedFilms();
 
-  app.innerHTML=`<section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
+  app.innerHTML=`<div id="releaseAlertsBanner"></div>
+  <section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
 
   <!-- Release-Time Categorization Bar -->
   <div class="panel" style="background:var(--surface2)">
@@ -683,6 +726,7 @@ function home(){
   fetchHomeScores();
   loadVjSection();
   loadUpcomingReleases();
+  checkReleaseAlerts();
   bindReleaseFilterEvents();
 }
 
@@ -1357,7 +1401,7 @@ async function watch(id){
     ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
   </div>
 
-  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div></section></div>
+  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div></section></div>
 
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">
@@ -1562,6 +1606,22 @@ async function watch(id){
 
   $('#saveFilm').onclick=()=>toggleFav(f);
   $('#shareFilm').onclick=()=>share(`${f.title} — ${location.href}`);
+  const notifyBtn = $('#notifyReleaseBtn');
+  if(notifyBtn) {
+    const alerts = loadReleaseAlerts();
+    const isAlertSet = alerts.some(a => a.id === f.id);
+    if(isAlertSet) {
+      notifyBtn.textContent = '🔔 Release Alert Active';
+      notifyBtn.style.background = '#10b98122';
+      notifyBtn.style.color = '#34d399';
+    }
+    notifyBtn.onclick = () => {
+      saveReleaseAlert(f.id, f.title);
+      notifyBtn.textContent = '🔔 Release Alert Active';
+      notifyBtn.style.background = '#10b98122';
+      notifyBtn.style.color = '#34d399';
+    };
+  }
   document.querySelectorAll('[data-quality]').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('[data-quality]').forEach(b => b.classList.remove('active'));

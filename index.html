@@ -985,7 +985,7 @@ function scoreCard(event, leagueName){
     <article class="match" style="margin:0;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px">
       <div class="matchtop" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
         <span class="${live?'live':''}" style="font-weight:800;color:${live?'#f04452':'var(--muted)'}">${esc(stateLabel)}</span>
-        <span style="font-size:11px;background:#00dc8222;color:#00dc82;padding:3px 8px;border-radius:999px;font-weight:800">${esc(leagueName)}</span>
+        <span style="font-size:11px;background:#3b82f622;color:#60a5fa;padding:3px 8px;border-radius:999px;font-weight:800">${esc(leagueName)}</span>
       </div>
       <div class="matchteams" style="margin:10px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
         <div style="display:flex;align-items:center;gap:8px">
@@ -1000,11 +1000,22 @@ function scoreCard(event, leagueName){
         <span class="score" style="font-weight:900;font-size:18px">${esc(awayScore)}</span>
       </div>
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-        <button class="btn" style="padding:6px 12px;font-size:11px;background:#00dc82;color:#000;font-weight:900" onclick="watchSportsStream('${esc(matchTitle)}', '${esc(leagueName)}')">▶ Watch Match Stream</button>
-        <span class="small muted">Luganda & English Audio</span>
+        <button class="btn" style="padding:6px 14px;font-size:11px;background:var(--red);color:#fff;font-weight:800" onclick="watchMatchHighlights('${esc(matchTitle)}')">🎥 Watch Match Highlights</button>
+        <a class="small muted" style="color:var(--muted);text-decoration:underline" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/">TV Guide ↗</a>
       </div>
     </article>
   `;
+}
+
+function watchMatchHighlights(matchTitle) {
+  const modal = $('#trailerModal');
+  const iframe = $('#trailerIframe');
+  const modalTitle = $('#trailerModalTitle');
+  if(!modal || !iframe) return;
+
+  modalTitle.textContent = `🎥 Official Match Highlights: ${matchTitle}`;
+  iframe.src = `https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(matchTitle + ' official match highlights')}&autoplay=1`;
+  modal.classList.remove('hide');
 }
 
 let footballRequestId = 0;
@@ -1037,91 +1048,8 @@ function footballPage(){
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>⚽ MovieBay Sports Centre — Premier League & Global Football</h2>
-        <p>Live matches, broadcast channels (beIN, TNT, DAZN), EAT schedules, and live scores.</p>
-      </div>
-    </div>
-
-    <!-- MOVIEBAY LIVE SPORTS STREAM PLAYER STAGE -->
-    <div id="sportsPlayerStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div>
-          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 MOVIEBAY LIVE SPORTS BROADCAST PLAYER</span>
-          <h2 id="activeSportsTitle" style="margin:4px 0 0;font-size:18px">Premier League Live Broadcast Center</h2>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="tool-chip active" data-sports-channel="beIN Sports" style="background:#00dc82;color:#000" onclick="switchSportsChannel('beIN Sports')">beIN SPORTS</button>
-          <button class="tool-chip" data-sports-channel="TNT Sports" onclick="switchSportsChannel('TNT Sports')">TNT Sports</button>
-          <button class="tool-chip" data-sports-channel="DAZN" onclick="switchSportsChannel('DAZN')">DAZN HD</button>
-          <button class="tool-chip" data-sports-channel="Live Soccer TV" onclick="switchSportsChannel('Live Soccer TV')">Live Soccer TV</button>
-          <button class="tool-chip" data-sports-channel="Score808" onclick="switchSportsChannel('Score808')">Score808</button>
-          <button class="tool-chip" data-sports-channel="Sky Sports" onclick="switchSportsChannel('Sky Sports')">Sky Sports</button>
-          <a class="tool-chip" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/" style="background:#3b82f622;color:#60a5fa;border-color:#3b82f644">Where's The Match ↗</a>
-        </div>
-      </div>
-      <div id="sportsFrameContainer" class="player-container" style="border:1px solid #00dc8233">
-        <iframe id="sportsIframe" class="embed-frame" src="https://www.livesoccertv.com/" allow="fullscreen; autoplay; encrypted-media" title="Live Sports Stream"></iframe>
-      </div>
-    </div>
-
-    <!-- FREE LIVE SPORTS STREAMING SITES & BROADCAST DIRECTORY -->
-    <div class="panel" style="background:var(--surface);border:1px solid var(--line)">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div>
-          <h2 style="margin:0;font-size:17px;color:#00dc82">🌐 Top Free Live Sports Streaming Sites & TV Guides</h2>
-          <p class="small muted" style="margin:2px 0 0">Verified active platforms for Premier League, Champions League, Live Soccer TV, Score808, and broadcast guides.</p>
-        </div>
-        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244">Sports Index</span>
-      </div>
-
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px;color:#60a5fa">Where's The Match</strong>
-            <p class="small muted" style="margin:4px 0 10px">Official UK & global TV broadcast schedule for beIN, TNT, DAZN & Sky</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#3b82f6;color:#fff;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/">Open TV Guide ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px;color:var(--gold)">LiveSoccerTV</strong>
-            <p class="small muted" style="margin:4px 0 10px">Official live sports broadcasting schedule & streaming channels index</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://www.livesoccertv.com/">Open Live Soccer TV ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px;color:var(--gold)">Score808 Live</strong>
-            <p class="small muted" style="margin:4px 0 10px">Active mirror portal for HD live football match streams</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://score808.app/">Open Score808 ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">VIPRow Sports</strong>
-            <p class="small muted" style="margin:4px 0 10px">Live Premier League, NBA, NFL & F1 HD streams</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://viprow.nu/">Open Stream Site ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">Stream2Watch</strong>
-            <p class="small muted" style="margin:4px 0 10px">Global live sports TV channel streams</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://stream2watch.la/">Open Stream Site ↗</a>
-        </div>
-
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <strong style="font-size:14px">CricFree</strong>
-            <p class="small muted" style="margin:4px 0 10px">Live football, cricket & tennis feeds</p>
-          </div>
-          <a class="btn" style="padding:6px 10px;font-size:11px;background:#00dc82;color:#000;font-weight:900" target="_blank" rel="noopener noreferrer" href="https://cricfree.io/">Open Stream Site ↗</a>
-        </div>
+        <h2>⚽ Football Centre — Premier League & Global Fixtures</h2>
+        <p>Live scores, match results, video highlights, and competition standings.</p>
       </div>
     </div>
 
@@ -1129,7 +1057,7 @@ function footballPage(){
       <div class="formrow">
         <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Select Competition:</label>
         <select id="footballLeague">${options}</select>
-        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" id="refreshFootball">Refresh Scores</button>
+        <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
       </div>
       <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading fixtures…</div></div>
     </div>

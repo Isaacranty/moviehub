@@ -1846,6 +1846,23 @@ async function explorePerson(personId, personName) {
   }
 }
 
+function loadMovieSoundtrack(title) {
+  const container = $('#movieSoundtrackContainer');
+  if(!container || !title) return;
+  const matched = MUSIC_ITEMS.find(m => title.toLowerCase().includes(m.title.toLowerCase().split(' ')[0])) || MUSIC_ITEMS[0];
+  container.innerHTML = `
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f744;margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <strong style="color:#c084fc">🎶 Official Movie Soundtrack: ${esc(matched.title)}</strong>
+          <p class="small muted" style="margin:2px 0 0">Artist: ${esc(matched.artist)} · ${matched.year}</p>
+        </div>
+        <button class="btn" style="background:#a855f7;padding:6px 12px;font-size:12px" onclick="playTrack('${esc(matched.url)}', '${esc(matched.title)}', '${esc(matched.artist)}', '${esc(matched.cover)}')">▶ Play Soundtrack Score</button>
+      </div>
+    </div>
+  `;
+}
+
 const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   ? 'http://localhost:8000'
   : 'https://cinesport-backend.onrender.com';

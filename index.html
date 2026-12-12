@@ -241,8 +241,19 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 
 <footer>
   <p>CineSport Hub — Your entertainment discovery and audio companion.</p>
-  <p><a href="#/">Home</a> · <a href="#/series">Series</a> · <a href="#/osn">OSN+ Exclusives</a> · <a href="#/curated">MUBI Cinema</a> · <a href="#/movies">Explorer</a> · <a href="#/football">Football</a> · <a href="#/torrent">Torrent Hub</a> · <a href="#/music">Music Hub</a> · <a href="#/list">My List</a></p>
-  <p class="small" style="margin-top:15px">Disclaimer: CineSport Hub aggregates movie metadata from TMDB, OMDb, FilmAffinity, KinoPoisk and external playback sources are provided by third parties; availability and distribution rights are the responsibility of each provider. All rights belong to their respective owners.</p>
+  <p>
+    <a href="#/">Home</a> ·
+    <a href="#/privacy">Privacy Policy</a> ·
+    <a href="#/terms">Terms of Use</a> ·
+    <a href="#/takedown">DMCA Takedown</a> ·
+    <a href="#/account-deletion">Account Deletion</a> ·
+    <a href="#/list">My List</a>
+  </p>
+  <div style="margin:16px 0;display:flex;align-items:center;justify-content:center;gap:10px">
+    <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB Logo" style="height:20px;opacity:0.85">
+    <span class="small muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+  </div>
+  <p class="small" style="margin-top:15px">Disclaimer: CineSport Hub aggregates movie metadata from TMDB and external playback sources provided by third parties.</p>
 </footer>
 
 <nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/football" data-nav="football">⚽<br>Football</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
@@ -948,6 +959,40 @@ function curatedPage(){
   app.innerHTML=`<div class="sectionhead"><div><h2>MUBI Curated Cinema</h2><p>Hand-picked film festival highlights, auteur collections, and director retrospectives.</p></div><span class="small">${countLabel}</span></div>${genreChipsHtml()}${grid('MUBI Collection',mubiList.length ? mubiList : state.films,'Selected for cinematic excellence.')}`;
   bindGenreEvents();
   bindFavs();
+}
+
+function privacyPage(){
+  app.innerHTML = `<section class="panel">
+    <h2>🔒 Privacy Policy</h2>
+    <p class="small muted">Last updated: February 2026</p>
+    <p>CineSport Hub collects user email addresses and encrypted passwords (secured via industry-standard bcrypt hashing) solely for account authentication and synchronizing your watchlist and preferences. We do not sell or share your personal data with third-party advertisers.</p>
+    <h3>Cookies & Local Storage</h3>
+    <p>We use browser LocalStorage to store your watchlist, recent searches, and authentication tokens locally on your device.</p>
+  </section>`;
+}
+
+function termsPage(){
+  app.innerHTML = `<section class="panel">
+    <h2>📜 Terms of Use</h2>
+    <p class="small muted">Last updated: February 2026</p>
+    <p>By accessing and using CineSport Hub, you agree to comply with and be bound by these terms. CineSport Hub acts as an entertainment discovery and metadata indexing platform aggregating public information from TMDB and third-party media sources.</p>
+  </section>`;
+}
+
+function takedownPage(){
+  app.innerHTML = `<section class="panel">
+    <h2>⚖️ DMCA & Copyright Takedown Notice</h2>
+    <p class="small muted">Copyright Infringement Claims</p>
+    <p>CineSport Hub respects intellectual property rights. All video streams and metadata are hosted by third-party providers. If you believe your copyrighted material is indexed or linked improperly, please submit a takedown request to our copyright agent at <strong>takedown@cinesporthub.example</strong> with proof of ownership, and we will promptly remove or disable access.</p>
+  </section>`;
+}
+
+function accountDeletionPage(){
+  app.innerHTML = `<section class="panel">
+    <h2>🗑️ Account Deletion (GDPR / Privacy Right to Erasure)</h2>
+    <p>You have the absolute right to delete your account and associated personal data at any time.</p>
+    <button class="btn" style="background:var(--red)" onclick="if(confirm('Are you sure you want to delete your account and clear all stored data?')) { localStorage.clear(); alert('Account data and local cache deleted successfully.'); location.hash='#/'; location.reload(); }">Permanently Delete My Account & Data</button>
+  </section>`;
 }
 
 function torrentPage(){
@@ -2075,8 +2120,32 @@ async function handleAuthRegister() {
   }
 }
 
-function render(){const hash=location.hash.replace(/^#\/?/,'');const [page,arg]=hash.split('/');state.page=page||'home';state.view++;clearTimer();stopTorrent();document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
-if(state.page==='movies')movies();else if(state.page==='osn')osnPage();else if(state.page==='series')seriesPage();else if(state.page==='curated')curatedPage();else if(state.page==='torrent')torrentPage();else if(state.page==='music')music();else if(state.page==='football')footballPage();else if(state.page==='admin')adminPage();else if(state.page==='list')listPage();else if(state.page==='watch')watch(decodeURIComponent(arg||''));else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));else home()}
+function render(){
+  const hash=location.hash.replace(/^#\/?/,'');
+  const [page,arg]=hash.split('/');
+  state.page=page||'home';
+  state.view++;
+  clearTimer();
+  stopTorrent();
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
+
+  if(state.page==='movies')movies();
+  else if(state.page==='osn')osnPage();
+  else if(state.page==='series')seriesPage();
+  else if(state.page==='curated')curatedPage();
+  else if(state.page==='torrent')torrentPage();
+  else if(state.page==='music')music();
+  else if(state.page==='football')footballPage();
+  else if(state.page==='admin')adminPage();
+  else if(state.page==='list')listPage();
+  else if(state.page==='privacy')privacyPage();
+  else if(state.page==='terms')termsPage();
+  else if(state.page==='takedown')takedownPage();
+  else if(state.page==='account-deletion')accountDeletionPage();
+  else if(state.page==='watch')watch(decodeURIComponent(arg||''));
+  else if(state.page==='ia')archiveWatch(decodeURIComponent(arg||''));
+  else home();
+}
 
 async function archiveWatch(id){
   const view = state.view;

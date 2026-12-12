@@ -191,7 +191,7 @@ async def tmdb_proxy(path: str, request: Request):
 
 # --- ADMIN DASHBOARD ---
 @app.get("/api/admin/stats")
-def admin_stats(db: Session = Depends(get_db)):
+def admin_stats(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
     total_users = db.query(User).count()
     total_profiles = db.query(Profile).count()
     total_reviews = db.query(Review).count()
@@ -202,12 +202,12 @@ def admin_stats(db: Session = Depends(get_db)):
     }
 
 @app.get("/api/admin/users")
-def admin_get_users(db: Session = Depends(get_db)):
+def admin_get_users(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
     users = db.query(User).all()
     return [{"id": u.id, "email": u.email, "is_admin": u.is_admin, "created_at": u.created_at} for u in users]
 
 @app.post("/api/admin/announcements", response_model=AnnouncementResponse)
-def create_announcement(ann: AnnouncementCreate, db: Session = Depends(get_db)):
+def create_announcement(ann: AnnouncementCreate, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
     new_ann = Announcement(**ann.dict())
     db.add(new_ann)
     db.commit()

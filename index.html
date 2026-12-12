@@ -1185,13 +1185,6 @@ function switchSportsChannel(channelName) {
   }
 }
 
-  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Feed`;
-
-  if (SPORTS_CHANNELS[channelName]) {
-    iframe.src = SPORTS_CHANNELS[channelName];
-  }
-}
-
 function seriesPage(){
   const seriesList = state.films.filter(f => f.isTv || (f.genre && (f.genre.includes('Drama') || f.genre.includes('Anime') || f.genre.includes('K-Drama') || f.genre.includes('C-Drama'))));
   const countLabel = seriesList.length === 1 ? '1 title' : `${seriesList.length} titles`;

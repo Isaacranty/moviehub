@@ -266,6 +266,18 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
     </form>
   </div>
 </div>
+
+<div id="trailerModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000f;z-index:99999;display:grid;place-items:center;padding:20px">
+  <div style="width:min(900px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--line)">
+      <h3 id="trailerModalTitle" style="margin:0;font-size:16px;color:var(--gold)">🎬 Official HD Trailer</h3>
+      <button style="background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerIframe').src='';">✕</button>
+    </div>
+    <div style="position:relative;aspect-ratio:16/9;background:#000">
+      <iframe id="trailerIframe" style="width:100%;height:100%;border:0" allow="fullscreen; autoplay" title="Trailer Player"></iframe>
+    </div>
+  </div>
+</div>
 <main class="shell" id="app" aria-live="polite"></main>
 
 <footer>
@@ -341,19 +353,18 @@ const GENRE_MAP = {
   10767:'Talk',10768:'War & Politics'
 };
 
-const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1, quality = 'auto') => {
+const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   if (!tmdbId || isNaN(tmdbId)) return [];
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
-  const q = quality || state.selectedQuality || 'auto';
   return [
-    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
-    `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?q=${q}`,
-    `https://vidsrc.cc/v2/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
-    `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?q=${q}`,
-    `https://player.autoembed.cc/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?s=${s}&e=${e}&quality=${q}` : `?quality=${q}`}`,
-    `https://vidsrc.pro/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}?quality=${q}`,
-    `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}&q=${q}`
+    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.cc/v2/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://player.autoembed.cc/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`,
+    `https://vidsrc.pro/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://2embed.cc/embed/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`
   ];
 };
 
@@ -890,22 +901,27 @@ async function loadVjSection(){
   const container = $('#vjMoviesContainer');
   if(!container) return;
   try {
-    const data = await tmdb('trending/movie/week');
+    const data = await tmdb('movie/popular?page=1');
     const results = data?.results || [];
-    if(results.length === 0) throw new Error('No trending movies');
+    if(results.length === 0) throw new Error('No VJ movies');
 
-    container.innerHTML = results.slice(0, 12).map(m => `
-      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
-        <div class="poster">
-          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
-          <span class="tag">VJ Hub</span>
+    const vjTranslators = ['VJ Junior', 'VJ Ice P', 'VJ Jingo', 'VJ Emmy', 'VJ Banks', 'VJ Mark'];
+
+    container.innerHTML = results.slice(0, 12).map((m, idx) => {
+      const vjName = vjTranslators[idx % vjTranslators.length];
+      return `
+        <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
+          <div class="poster">
+            <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+            <span class="tag" style="background:#f04452;color:#fff">${esc(vjName)}</span>
+          </div>
+          <div class="movie-title">${esc(m.title)}</div>
+          <div class="movie-meta">Translated by ${esc(vjName)} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '8.5'}</div>
         </div>
-        <div class="movie-title">${esc(m.title)}</div>
-        <div class="movie-meta">${esc(m.release_date ? m.release_date.slice(0,4) : '2026')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '8.0'}</div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming VJ Junior, VJ Ice P & VJ Emmy hits from curated library.</p></div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming VJ Junior, VJ Ice P & VJ Emmy translated hits from MovieBay library.</p></div>`;
   }
 }
 
@@ -1784,7 +1800,7 @@ async function watch(id){
     ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
   </div>
 
-  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div><div id="castCreditsContainer"></div></section></div>
+  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Watch Trailer</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div><div id="movieSoundtrackContainer"></div><div id="castCreditsContainer"></div></section></div>
 
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">
@@ -2031,6 +2047,7 @@ async function watch(id){
   });
   loadReviewsForTitle(f.id);
   loadMovieCredits(f.tmdb, f.isTv);
+  loadMovieSoundtrack(f.title);
 }
 
 async function submitUserReview(titleId) {

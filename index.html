@@ -1034,9 +1034,41 @@ async function loadFootballScores(league, container, limit = 20){
       return;
     }
     container.innerHTML = events.slice(0, limit).map(event => scoreCard(event, LEAGUES[league] || league)).join('');
+    loadAutoMatchHighlights(events, LEAGUES[league] || league);
   }catch(error){
     if(requestId === footballRequestId) container.innerHTML = `<div class="empty"><strong>Could not load football scores</strong>${esc(error.message)}. Try again shortly.</div>`;
   }
+}
+
+function loadAutoMatchHighlights(events, leagueName) {
+  const container = $('#autoHighlightsContainer');
+  if(!container) return;
+  const matches = (events || []).slice(0, 4);
+  if(!matches.length) { container.innerHTML = ''; return; }
+
+  container.innerHTML = matches.map(e => {
+    const comp = e.competitions?.[0];
+    const teams = comp?.competitors || [];
+    const home = teams.find(t => t.homeAway === 'home') || teams[0];
+    const away = teams.find(t => t.homeAway === 'away') || teams[1];
+    const title = `${home?.team?.displayName || 'Home'} vs ${away?.team?.displayName || 'Away'}`;
+    const score = `${home?.score ?? '0'} - ${away?.score ?? '0'}`;
+
+    return `
+      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;overflow:hidden">
+        <div style="position:relative;aspect-ratio:16/9;background:#000">
+          <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(title + ' official match highlights')}" title="${esc(title)} highlights"></iframe>
+        </div>
+        <div style="padding:10px 12px">
+          <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11px;color:var(--muted)">
+            <span>FT: ${esc(score)}</span>
+            <span style="color:var(--gold);font-weight:800">🎥 Auto Highlights</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function fetchHomeScores(){
@@ -1049,8 +1081,14 @@ function footballPage(){
     <div class="sectionhead">
       <div>
         <h2>⚽ Football Centre — Premier League & Global Fixtures</h2>
-        <p>Live scores, match results, video highlights, and competition standings.</p>
+        <p>Automatic match highlights, live scores, and competition standings.</p>
       </div>
+    </div>
+
+    <!-- AUTOMATIC MATCH HIGHLIGHTS VIDEO HUB -->
+    <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
+      <h3 style="margin:0 0 12px;color:#60a5fa;font-size:16px">🎥 Automatic Match Video Highlights</h3>
+      <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading automatic match highlights…</div></div>
     </div>
 
     <div class="panel">

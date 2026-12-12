@@ -1141,13 +1141,22 @@ function footballPage(){
   refresh();
 }
 
+const SPORTS_CHANNELS = {
+  'beIN Sports': 'https://viprow.nu/embed/bein-sports-1-online-stream',
+  'TNT Sports': 'https://viprow.nu/embed/tnt-sports-1-online-stream',
+  'DAZN': 'https://viprow.nu/embed/dazn-1-online-stream',
+  'HesGoal': 'https://hesgoal.com/',
+  'Score808': 'https://score808.com/',
+  'Sky Sports': 'https://viprow.nu/embed/sky-sports-main-event-online-stream'
+};
+
 function watchSportsStream(matchTitle, leagueName) {
   const stage = $('#sportsPlayerStage');
   const title = $('#activeSportsTitle');
   const iframe = $('#sportsIframe');
   if(!stage || !title || !iframe) return;
   title.textContent = `🔴 LIVE: ${matchTitle} (${leagueName})`;
-  iframe.src = `https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(matchTitle + ' live stream highlights')}&autoplay=1`;
+  iframe.src = `https://viprow.nu/sports-football-online-stream`;
   stage.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -1169,14 +1178,11 @@ function switchSportsChannel(channelName) {
     activeBtn.style.color = '#000';
   }
 
-  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Channel Feed`;
+  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Feed`;
 
-  if(channelName === 'beIN Sports') iframe.src = "https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1";
-  else if(channelName === 'TNT Sports') iframe.src = "https://www.youtube-nocookie.com/embed/live_stream?channel=UCpvmMaZ6UBWl5KD0T4L5LFA&autoplay=1";
-  else if(channelName === 'DAZN') iframe.src = "https://www.youtube-nocookie.com/embed/09839DpTctU?autoplay=1";
-  else if(channelName === 'HesGoal') iframe.src = "https://www.youtube-nocookie.com/embed/?listType=search&list=hesgoal+football+live+stream&autoplay=1";
-  else if(channelName === 'Score808') iframe.src = "https://www.youtube-nocookie.com/embed/?listType=search&list=score808+live+football+match&autoplay=1";
-  else if(channelName === 'Sky Sports') iframe.src = "https://www.youtube-nocookie.com/embed/1-q8C_c-O9E?autoplay=1";
+  if (SPORTS_CHANNELS[channelName]) {
+    iframe.src = SPORTS_CHANNELS[channelName];
+  }
 }
 
 function seriesPage(){

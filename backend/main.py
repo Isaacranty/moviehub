@@ -192,18 +192,19 @@ async def tmdb_proxy(path: str, request: Request):
 
 # --- STREAM CORS PROXY ---
 @app.get("/api/proxy/stream")
-async def stream_proxy(url: str):
+async def stream_proxy(url: str, request: Request):
     try:
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
             res = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
             content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
             content = res.content
 
-            # If it's an m3u8 playlist, rewrite relative URLs to go through proxy
+            # If it's an m3u8 playlist, rewrite relative URLs to go through absolute backend proxy
             if ".m3u" in url or "m3u" in content_type or b"#EXTM3U" in content:
                 parsed_base = urllib.parse.urlparse(url)
                 base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
                 path_dir = os.path.dirname(parsed_base.path)
+                backend_base = str(request.base_url).rstrip("/")
 
                 lines = content.decode("utf-8", errors="ignore").splitlines()
                 new_lines = []
@@ -217,7 +218,7 @@ async def stream_proxy(url: str):
                                 absolute_url = f"{base_prefix}{path_dir}/{line_str}"
                         else:
                             absolute_url = line_str
-                        proxied_url = f"/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
+                        proxied_url = f"{backend_base}/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
                         new_lines.append(proxied_url)
                     else:
                         new_lines.append(line)

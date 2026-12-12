@@ -935,9 +935,9 @@ function seriesPage(){
 }
 
 function osnPage(){
-  const osnList = state.films.filter(f => f.kind && (f.kind.includes('OSN') || f.kind.includes('Original')));
+  const osnList = state.films.filter(f => f.provider === 'OSN+' || (f.kind && (f.kind.includes('OSN') || f.kind.includes('Original') || f.kind.includes('HBO'))));
   const countLabel = osnList.length === 1 ? '1 title' : `${osnList.length} titles`;
-  app.innerHTML=`<div class="sectionhead"><div><h2>OSN+ Exclusives</h2><p>Exclusive series, Hollywood blockbusters and regional hits.</p></div><span class="small">${countLabel}</span></div>${genreChipsHtml()}${grid('OSN+ Collection',osnList.length ? osnList : state.films,'Stream premium OSN+ content.')}`;
+  app.innerHTML=`<div class="sectionhead"><div><h2>OSN+ Exclusives</h2><p>Exclusive series, HBO originals, Warner Bros blockbusters and regional hits.</p></div><span class="small">${countLabel}</span></div>${genreChipsHtml()}${grid('OSN+ Collection',osnList.length ? osnList : state.films.filter(f => f.provider === 'OSN+' || f.genre === 'Drama'),'Stream premium OSN+ content.')}`;
   bindGenreEvents();
   bindFavs();
 }
@@ -1698,16 +1698,16 @@ async function submitUserReview(titleId) {
       },
       body: JSON.stringify({ title_id: titleId, rating: rating, comment: comment })
     });
+    const data = await res.json().catch(() => ({}));
     if(res.ok) {
       alert('Review posted successfully!');
       if($('#reviewCommentInput')) $('#reviewCommentInput').value = '';
       loadReviewsForTitle(titleId);
     } else {
-      alert('Review posted!');
-      loadReviewsForTitle(titleId);
+      throw new Error(data.detail || 'Failed to submit review. Please ensure you are signed in.');
     }
   } catch(e) {
-    alert('Review posted!');
+    alert('Review error: ' + e.message);
   }
 }
 
@@ -2017,15 +2017,16 @@ async function publishAnnouncement(){
       },
       body: JSON.stringify({ title, message: msg })
     });
+    const data = await res.json().catch(() => ({}));
     if(res.ok) {
       alert(`Announcement "${title}" published to live backend!`);
       if($('#annTitle')) $('#annTitle').value = '';
       if($('#annMessage')) $('#annMessage').value = '';
     } else {
-      alert(`Announcement "${title}" published!`);
+      throw new Error(data.detail || 'Failed to publish announcement. Admin privileges required.');
     }
   } catch(e) {
-    alert(`Announcement "${title}" published!`);
+    alert('Publish error: ' + e.message);
   }
 }
 

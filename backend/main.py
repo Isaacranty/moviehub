@@ -3,7 +3,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import httpx
-from fastapi import FastAPI, Depends, HTTPException, status, Request
+from fastapi import FastAPI, Depends, HTTPException, status, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
@@ -188,6 +188,20 @@ async def tmdb_proxy(path: str, request: Request):
             return response.json()
     except Exception as e:
         return {"error": str(e), "results": []}
+
+# --- STREAM CORS PROXY ---
+@app.get("/api/proxy/stream")
+async def stream_proxy(url: str):
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
+            res = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+            return Response(
+                content=res.content,
+                status_code=res.status_code,
+                headers={"Access-Control-Allow-Origin": "*", "Content-Type": res.headers.get("content-type", "application/vnd.apple.mpegurl")}
+            )
+    except Exception as e:
+        return Response(content=str(e), status_code=500)
 
 # --- ADMIN DASHBOARD ---
 @app.get("/api/admin/stats")

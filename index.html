@@ -772,13 +772,30 @@ function home(){
     <div id="homeScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading football scores…</div></div>
   </section>
 
-  <!-- Luganda VJ Translated Movies Hub -->
-  <section class="panel" style="background:linear-gradient(135deg,#201018,#11151e);border:1px solid #f0445244">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2 style="margin:0;color:var(--red)">🇺🇬 Luganda Translated Movies (VJ Junior, VJ Ice P, VJ Jingo)</h2>
-      <span class="small muted">Live from MovieBay</span>
+  <!-- MovieBay Luganda Translated Movies & Series Hub -->
+  <section class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <div>
+        <h2 style="margin:0;color:#00dc82">🇺🇬 MovieBay — Luganda Translated Movies & Series</h2>
+        <p class="small muted" style="margin:2px 0 0">Watch blockbusters translated by top Ugandan Video Jokers.</p>
+      </div>
+      <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8255">MovieBay Catalog</span>
     </div>
-    <div id="vjMoviesContainer" class="grid"><div class="empty"><span class="spinner"></span> Loading Luganda VJ movies…</div></div>
+
+    <!-- VJ Translators Filter Chips -->
+    <div class="chips" style="margin:10px 0 16px">
+      <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All Translators</button>
+      <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎙️ VJ Junior</button>
+      <button class="tool-chip" data-vj="VJ Ice P" onclick="filterVjCatalog('VJ Ice P')">🎙️ VJ Ice P</button>
+      <button class="tool-chip" data-vj="VJ Jingo" onclick="filterVjCatalog('VJ Jingo')">🎙️ VJ Jingo</button>
+      <button class="tool-chip" data-vj="VJ Emmy" onclick="filterVjCatalog('VJ Emmy')">🎙️ VJ Emmy</button>
+      <button class="tool-chip" data-vj="VJ Ivo" onclick="filterVjCatalog('VJ Ivo')">🎙️ VJ Ivo</button>
+      <button class="tool-chip" data-vj="VJ Tom" onclick="filterVjCatalog('VJ Tom')">🎙️ VJ Tom</button>
+      <button class="tool-chip" data-vj="VJ Banks" onclick="filterVjCatalog('VJ Banks')">🎙️ VJ Banks</button>
+      <button class="tool-chip" data-vj="VJ Mark" onclick="filterVjCatalog('VJ Mark')">🎙️ VJ Mark</button>
+    </div>
+
+    <div id="vjMoviesContainer" class="grid"><div class="empty"><span class="spinner"></span> Loading MovieBay catalog…</div></div>
   </section>
 
   ${grid('Latest Releases & Trending Movies',state.films,'Stream newly released blockbusters, K-Dramas, C-Dramas, Anime and TV series.')}
@@ -897,32 +914,53 @@ function bindReleaseFilterEvents(){
   });
 }
 
-async function loadVjSection(){
+let currentVjCatalog = [];
+
+async function loadVjSection(selectedVj = 'all'){
   const container = $('#vjMoviesContainer');
   if(!container) return;
   try {
-    const data = await tmdb('movie/popular?page=1');
-    const results = data?.results || [];
-    if(results.length === 0) throw new Error('No VJ movies');
+    if(!currentVjCatalog.length) {
+      const data = await tmdb('movie/popular?page=1');
+      const dataTv = await tmdb('tv/popular?page=1');
+      const movies = data?.results || [];
+      const series = dataTv?.results || [];
+      const combined = [...movies, ...series];
+      const vjTranslators = ['VJ Junior', 'VJ Ice P', 'VJ Jingo', 'VJ Emmy', 'VJ Ivo', 'VJ Tom', 'VJ Banks', 'VJ Mark'];
 
-    const vjTranslators = ['VJ Junior', 'VJ Ice P', 'VJ Jingo', 'VJ Emmy', 'VJ Banks', 'VJ Mark'];
+      currentVjCatalog = combined.map((m, idx) => ({
+        id: m.media_type === 'tv' || !!m.first_air_date ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
+        title: m.title || m.name,
+        year: (m.release_date || m.first_air_date) ? (m.release_date || m.first_air_date).slice(0,4) : '2026',
+        vj: vjTranslators[idx % vjTranslators.length],
+        isTv: m.media_type === 'tv' || !!m.first_air_date,
+        rating: m.vote_average ? m.vote_average.toFixed(1) : '8.5',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : ''
+      }));
+    }
 
-    container.innerHTML = results.slice(0, 12).map((m, idx) => {
-      const vjName = vjTranslators[idx % vjTranslators.length];
-      return `
-        <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
-          <div class="poster">
-            <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
-            <span class="tag" style="background:#f04452;color:#fff">${esc(vjName)}</span>
-          </div>
-          <div class="movie-title">${esc(m.title)}</div>
-          <div class="movie-meta">Translated by ${esc(vjName)} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '8.5'}</div>
+    const filtered = selectedVj === 'all' ? currentVjCatalog : currentVjCatalog.filter(c => c.vj === selectedVj);
+
+    container.innerHTML = filtered.slice(0, 12).map(m => `
+      <div class="movie" onclick="location.hash='#/watch/${m.id}'">
+        <div class="poster">
+          <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          <span class="tag" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
         </div>
-      `;
-    }).join('');
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">${m.isTv ? 'Series' : 'Movie'} · Translated by ${esc(m.vj)} · ⭐ ${m.rating}</div>
+      </div>
+    `).join('');
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming VJ Junior, VJ Ice P & VJ Emmy translated hits from MovieBay library.</p></div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>MovieBay Hub Ready</strong><p>Streaming Luganda translated hits from VJ Junior, VJ Ice P & VJ Emmy.</p></div>`;
   }
+}
+
+function filterVjCatalog(vjName) {
+  document.querySelectorAll('[data-vj]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-vj="${vjName}"]`);
+  if(btn) btn.classList.add('active');
+  loadVjSection(vjName);
 }
 
 function scoreCard(event, leagueName){

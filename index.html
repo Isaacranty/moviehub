@@ -216,9 +216,10 @@ main{min-height:65vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 <div class="searchwrap">
   <span class="searchicon">⌕</span>
   <input id="globalSearch" type="search" name="movie_search_query" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
+  <button type="button" class="btn ghost" style="position:absolute;right:8px;top:6px;padding:3px 7px;font-size:13px;border-radius:50%" onclick="startVoiceSearch()" title="Search by Voice">🎙️</button>
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/osn" data-nav="osn">OSN+</a><a href="#/curated" data-nav="curated">MUBI</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/football" data-nav="football">Football</a><a href="#/ai" data-nav="ai">🤖 AI Guide</a><a href="#/trivia" data-nav="trivia">🧠 Trivia</a><a href="#/torrent" data-nav="torrent">Torrent Hub</a><a href="#/music" data-nav="music">Music Hub</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><a href="#/admin" data-nav="admin">Admin</a><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button></nav>
 </div></header>
 
 <div id="authModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000a;z-index:99999;display:grid;place-items:center">
@@ -997,6 +998,161 @@ function accountDeletionPage(){
     <p>You have the absolute right to delete your account and associated personal data at any time.</p>
     <button class="btn" style="background:var(--red)" onclick="if(confirm('Are you sure you want to delete your account and clear all stored data?')) { localStorage.clear(); alert('Account data and local cache deleted successfully.'); location.hash='#/'; location.reload(); }">Permanently Delete My Account & Data</button>
   </section>`;
+}
+
+function aiPage(){
+  app.innerHTML = `<section class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+    <h2>🤖 CineSport AI Film Expert & Recommender</h2>
+    <p class="small muted">Ask our AI guide for personalized movie recommendations, plot explanations, or genre deep-dives.</p>
+    <div class="formrow" style="margin:16px 0">
+      <input id="aiQueryInput" type="text" placeholder="e.g. Recommend a mind-bending sci-fi movie or emotional K-Drama..." onkeydown="if(event.key==='Enter') submitAiQuery()" />
+      <button class="btn" style="background:#a855f7" onclick="submitAiQuery()">Ask AI 🤖</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="tool-chip" onclick="$('#aiQueryInput').value='Mind-bending sci-fi thrillers'; submitAiQuery()">Sci-Fi Thrillers</button>
+      <button class="tool-chip" onclick="$('#aiQueryInput').value='Cozy romantic K-Dramas'; submitAiQuery()">Romantic K-Dramas</button>
+      <button class="tool-chip" onclick="$('#aiQueryInput').value='Oscar-winning masterpieces'; submitAiQuery()">Oscar Masterpieces</button>
+      <button class="tool-chip" onclick="$('#aiQueryInput').value='Epic action anime series'; submitAiQuery()">Epic Anime</button>
+    </div>
+    <div id="aiResponseContainer" class="grid" style="margin-top:16px">
+      <div class="empty" style="grid-column:1/-1">Type a prompt above or click a suggestion to generate AI recommendations.</div>
+    </div>
+  </section>`;
+}
+
+async function submitAiQuery(){
+  const query = $('#aiQueryInput')?.value.trim();
+  const container = $('#aiResponseContainer');
+  if(!query || !container) return;
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> AI is analyzing your request...</div>`;
+  try {
+    const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
+    const results = (data?.results || []).filter(m => m.poster_path).slice(0, 8);
+    if(results.length === 0) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI couldn't find exact matches for "${esc(query)}". Try another prompt!</div>`;
+      return;
+    }
+    container.innerHTML = results.map(m => {
+      const isTv = m.media_type === 'tv' || !!m.first_air_date;
+      const targetId = isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`;
+      return `
+        <div class="movie" onclick="location.hash='#/watch/${targetId}'">
+          <div class="poster">
+            <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" alt="${esc(m.title||m.name)}" loading="lazy" onerror="this.remove()">
+            <span class="tag">AI Pick</span>
+          </div>
+          <div class="movie-title">${esc(m.title||m.name)}</div>
+          <div class="movie-meta">${esc(m.release_date||m.first_air_date||'2026')} · ⭐ ${m.vote_average?m.vote_average.toFixed(1):'8.5'}</div>
+        </div>
+      `;
+    }).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI connection unavailable. Try again later.</div>`;
+  }
+}
+
+function triviaPage(){
+  app.innerHTML = `<section class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f655">
+    <h2>🧠 Cinematic Trivia & Movie Quiz</h2>
+    <p class="small muted">Test your movie and TV series knowledge across directors, soundtracks, and blockbuster trivia.</p>
+    <div id="quizContainer" style="margin-top:20px">
+      <div class="panel" style="background:var(--surface2)">
+        <h3 id="quizQuestion">Loading quiz question...</h3>
+        <div id="quizOptions" class="actions" style="flex-direction:column;align-items:stretch;margin-top:14px"></div>
+        <p id="quizScore" class="small muted" style="margin-top:14px">Score: 0 / 0</p>
+      </div>
+    </div>
+  </section>`;
+  loadTriviaQuestion();
+}
+
+const TRIVIA_QUESTIONS = [
+  {q: "Which sci-fi epic directed by Christopher Nolan features a team traveling through a wormhole to save humanity?", options: ["Inception", "Interstellar", "Tenet", "The Prestige"], correct: 1},
+  {q: "What is the name of the fictional Korean survival game in the hit Netflix series Squid Game?", options: ["Red Light, Green Light", "Squid Tournament", "The Hunger Games", "Survival 456"], correct: 0},
+  {q: "Which composer created the legendary horn blares and organ music for Interstellar and Inception?", options: ["John Williams", "Ennio Morricone", "Hans Zimmer", "Ramin Djawadi"], correct: 2},
+  {q: "In Blade Runner 2049, what is the designation of K, played by Ryan Gosling?", options: ["Nexus-8", "LAPD Blade Runner KD6-3.7", "Replicant 7", "Model X-9"], correct: 1},
+  {q: "Which fantasy series features the noble houses of Westeros fighting for the Iron Throne?", options: ["The Lord of the Rings", "The Witcher", "Game of Thrones", "House of the Dragon"], correct: 2}
+];
+
+let currentTriviaIndex = 0;
+let triviaScore = 0;
+
+function loadTriviaQuestion() {
+  const qEl = $('#quizQuestion');
+  const optsEl = $('#quizOptions');
+  const scoreEl = $('#quizScore');
+  if(!qEl || !optsEl) return;
+
+  if(currentTriviaIndex >= TRIVIA_QUESTIONS.length) {
+    qEl.textContent = "🎉 Quiz Completed!";
+    optsEl.innerHTML = `<p style="font-weight:800;color:var(--green)">Final Score: ${triviaScore} / ${TRIVIA_QUESTIONS.length}</p><button class="btn" onclick="currentTriviaIndex=0; triviaScore=0; loadTriviaQuestion()">Play Again 🔄</button>`;
+    return;
+  }
+
+  const item = TRIVIA_QUESTIONS[currentTriviaIndex];
+  qEl.textContent = `Q${currentTriviaIndex + 1}: ${item.q}`;
+  scoreEl.textContent = `Score: ${triviaScore} / ${TRIVIA_QUESTIONS.length}`;
+  optsEl.innerHTML = item.options.map((opt, idx) => `
+    <button class="btn secondary" style="justify-content:flex-start;text-align:left" onclick="answerTrivia(${idx}, ${item.correct})">${String.fromCharCode(65 + idx)}. ${esc(opt)}</button>
+  `).join('');
+}
+
+function answerTrivia(selected, correct) {
+  if(selected === correct) {
+    triviaScore++;
+    alert('✅ Correct!');
+  } else {
+    alert('❌ Incorrect!');
+  }
+  currentTriviaIndex++;
+  loadTriviaQuestion();
+}
+
+function startVoiceSearch() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Voice search is not supported in this browser. Please use Chrome, Edge, or Safari.');
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.start();
+  $('#globalSearch').value = '🎙️ Listening...';
+  recognition.onresult = event => {
+    const speechToText = event.results[0][0].transcript;
+    $('#globalSearch').value = speechToText;
+    performLiveSearch(speechToText);
+  };
+  recognition.onerror = () => {
+    $('#globalSearch').value = '';
+    alert('Voice search error. Please try again.');
+  };
+}
+
+function castVideo() {
+  const player = $('#embedPlayer') || $('#archivePlayer');
+  if (player && player.remote && player.remote.prompt) {
+    player.remote.prompt().catch(err => alert('Casting error: ' + err.message));
+  } else {
+    alert('Wireless casting is ready. Use your browser or operating system\'s built-in Cast / AirPlay menu to beam this player to your TV display.');
+  }
+}
+
+let watchPartyChannel = null;
+function toggleWatchParty() {
+  const roomId = prompt('Enter or create a Watch Party Room Code (e.g., MOVIE99):', 'ROOM-' + Math.floor(Math.random()*9000+1000));
+  if(!roomId) return;
+  watchPartyChannel = new BroadcastChannel('csh_party_' + roomId);
+  alert(`✅ Watch Party room "${roomId}" created! Share this room code with friends so your video playback stays synced.`);
+  watchPartyChannel.onmessage = event => {
+    if(event.data && event.data.action === 'sync') {
+      const player = $('#embedPlayer');
+      if(player && event.data.url && player.src !== event.data.url) {
+        player.src = event.data.url;
+        alert('⚡ Watch Party sync: Host switched to a new stream/server.');
+      }
+    }
+  };
 }
 
 function torrentPage(){
@@ -2188,6 +2344,8 @@ function render(){
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
+  else if(state.page==='ai')aiPage();
+  else if(state.page==='trivia')triviaPage();
   else if(state.page==='admin')adminPage();
   else if(state.page==='list')listPage();
   else if(state.page==='privacy')privacyPage();

@@ -1384,6 +1384,62 @@ function importWatchlist(event) {
   }
 }
 
+async function loadMovieCredits(tmdbId, isTv) {
+  const container = $('#castCreditsContainer');
+  if(!container || !tmdbId) return;
+  try {
+    const data = await tmdb(`${isTv ? 'tv' : 'movie'}/${tmdbId}/credits`);
+    const cast = (data?.cast || []).slice(0, 12);
+    if(!cast.length) { container.innerHTML = ''; return; }
+    container.innerHTML = `
+      <h3 style="margin:16px 0 10px;font-size:15px;color:var(--text)">🎭 Top Cast & Crew</h3>
+      <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:10px">
+        ${cast.map(c => `
+          <div style="flex-shrink:0;width:95px;text-align:center;cursor:pointer" onclick="explorePerson(${c.id}, '${esc(c.name)}')">
+            <img src="${c.profile_path ? 'https://image.tmdb.org/t/p/w185' + c.profile_path : 'https://via.placeholder.com/95x140?text=No+Photo'}" alt="${esc(c.name)}" style="width:95px;height:135px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
+            <div style="font-weight:800;font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+            <div style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.character)}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } catch(e) {}
+}
+
+async function explorePerson(personId, personName) {
+  app.innerHTML = `<div class="panel"><div class="empty"><span class="spinner"></span><p>Loading filmography for ${esc(personName)}...</p></div></div>`;
+  try {
+    const data = await tmdb(`person/${personId}/movie_credits`);
+    const movies = (data?.cast || []).sort((a,b) => (b.vote_count || 0) - (a.vote_count || 0));
+    const list = movies.map(m => ({
+      id: `tmdb-${m.id}`,
+      title: m.title,
+      year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+      tmdb: m.id,
+      kind: 'Filmography',
+      genre: GENRE_MAP[m.genre_ids?.[0]] || 'Film',
+      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+      plot: m.overview || '',
+      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+      embeds: getEmbedServers(m.id, false)
+    }));
+    app.innerHTML = `
+      <div class="sectionhead">
+        <div>
+          <h2>🎬 Filmography: ${esc(personName)}</h2>
+          <p>Movies and series starring ${esc(personName)}.</p>
+        </div>
+        <a class="btn ghost" href="#/">← Back to Home</a>
+      </div>
+      <div class="grid">${list.map(movieCard).join('')}</div>
+    `;
+    bindFavs();
+  } catch(e) {
+    alert('Could not load filmography.');
+    location.hash = '#/';
+  }
+}
+
 const BACKEND_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
   ? 'http://localhost:8000'
   : 'https://cinesport-backend.onrender.com';
@@ -1689,7 +1745,7 @@ async function watch(id){
     ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
   </div>
 
-  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div></section></div>
+  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div><div id="castCreditsContainer"></div></section></div>
 
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">
@@ -1935,6 +1991,7 @@ async function watch(id){
     };
   });
   loadReviewsForTitle(f.id);
+  loadMovieCredits(f.tmdb, f.isTv);
 }
 
 async function submitUserReview(titleId) {

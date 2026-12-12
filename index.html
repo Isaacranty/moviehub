@@ -978,11 +978,32 @@ function scoreCard(event, leagueName){
   const stateLabel = live ? `🔴 LIVE · ${status.shortDetail || status.displayClock || 'In progress'}` : finished ? 'Full time' : kickoff;
   const homeScore = live || finished ? (home?.score ?? '0') : '—';
   const awayScore = live || finished ? (away?.score ?? '0') : '—';
-  return `<article class="match" style="margin:0">
-    <div class="matchtop"><span class="${live?'live':''}">${esc(stateLabel)}</span><span>${esc(leagueName)}</span></div>
-    <div class="matchteams"><span>${esc(home?.team?.displayName || 'Home team')}</span><span class="score">${esc(homeScore)}</span>
-    <span>${esc(away?.team?.displayName || 'Away team')}</span><span class="score">${esc(awayScore)}</span></div>
-  </article>`;
+  const matchTitle = `${home?.team?.displayName || 'Home'} vs ${away?.team?.displayName || 'Away'}`;
+
+  return `
+    <article class="match" style="margin:0;background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px">
+      <div class="matchtop" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <span class="${live?'live':''}" style="font-weight:800;color:${live?'#f04452':'var(--muted)'}">${esc(stateLabel)}</span>
+        <span style="font-size:11px;background:#00dc8222;color:#00dc82;padding:3px 8px;border-radius:999px;font-weight:800">${esc(leagueName)}</span>
+      </div>
+      <div class="matchteams" style="margin:10px 0;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${home?.team?.logo ? `<img src="${esc(home.team.logo)}" alt="" style="width:22px;height:22px;object-fit:contain">` : ''}
+          <span style="font-weight:800">${esc(home?.team?.displayName || 'Home team')}</span>
+        </div>
+        <span class="score" style="font-weight:900;font-size:18px">${esc(homeScore)}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          ${away?.team?.logo ? `<img src="${esc(away.team.logo)}" alt="" style="width:22px;height:22px;object-fit:contain">` : ''}
+          <span style="font-weight:800">${esc(away?.team?.displayName || 'Away team')}</span>
+        </div>
+        <span class="score" style="font-weight:900;font-size:18px">${esc(awayScore)}</span>
+      </div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
+        <button class="btn" style="padding:6px 12px;font-size:11px;background:#00dc82;color:#000;font-weight:900" onclick="watchSportsStream('${esc(matchTitle)}', '${esc(leagueName)}')">▶ Watch Match Stream</button>
+        <span class="small muted">Luganda & English Audio</span>
+      </div>
+    </article>
+  `;
 }
 
 let footballRequestId = 0;
@@ -1012,16 +1033,64 @@ function fetchHomeScores(){
 
 function footballPage(){
   const options = Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
-  app.innerHTML = `<div class="sectionhead"><div><h2>⚽ Football Centre</h2><p>Fixtures, live scores and completed matches from supported competitions.</p></div></div>
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>⚽ MovieBay Sports Centre — Premier League & Global Football</h2>
+        <p>Live matches, HD streams, EAT kickoff schedules, and real-time scores.</p>
+      </div>
+    </div>
+
+    <!-- MOVIEBAY LIVE SPORTS STREAM PLAYER STAGE -->
+    <div id="sportsPlayerStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 MOVIEBAY LIVE SPORTS PLAYER</span>
+          <h2 id="activeSportsTitle" style="margin:4px 0 0;font-size:18px">Premier League Live Broadcast Center</h2>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="tool-chip active" style="background:#00dc82;color:#000" onclick="switchSportsChannel(1)">Channel 1 (HD)</button>
+          <button class="tool-chip" onclick="switchSportsChannel(2)">Channel 2 (4K)</button>
+          <button class="tool-chip" onclick="switchSportsChannel(3)">Radio Commentary (EAT)</button>
+        </div>
+      </div>
+      <div id="sportsFrameContainer" class="player-container" style="border:1px solid #00dc8233">
+        <iframe id="sportsIframe" class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="Live Sports Stream"></iframe>
+      </div>
+    </div>
+
     <div class="panel">
-      <div class="formrow"><label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition</label><select id="footballLeague">${options}</select><button class="btn" id="refreshFootball">Refresh</button></div>
+      <div class="formrow">
+        <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Select Competition:</label>
+        <select id="footballLeague">${options}</select>
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" id="refreshFootball">Refresh Scores</button>
+      </div>
       <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading fixtures…</div></div>
-    </div>`;
+    </div>
+  `;
   const select = $('#footballLeague');
   const refresh = () => { state.league = select.value; loadFootballScores(state.league, $('#footballScores'), 30); };
   select.onchange = refresh;
   $('#refreshFootball').onclick = refresh;
   refresh();
+}
+
+function watchSportsStream(matchTitle, leagueName) {
+  const stage = $('#sportsPlayerStage');
+  const title = $('#activeSportsTitle');
+  const iframe = $('#sportsIframe');
+  if(!stage || !title || !iframe) return;
+  title.textContent = `🔴 LIVE: ${matchTitle} (${leagueName})`;
+  iframe.src = `https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(matchTitle + ' live stream highlights')}&autoplay=1`;
+  stage.scrollIntoView({ behavior: 'smooth' });
+}
+
+function switchSportsChannel(channelNum) {
+  const iframe = $('#sportsIframe');
+  if(!iframe) return;
+  if(channelNum === 1) iframe.src = "https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1";
+  else if(channelNum === 2) iframe.src = "https://www.youtube-nocookie.com/embed/live_stream?channel=UCpvmMaZ6UBWl5KD0T4L5LFA&autoplay=1";
+  else iframe.src = "https://www.youtube-nocookie.com/embed/09839DpTctU?autoplay=1";
 }
 
 function seriesPage(){

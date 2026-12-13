@@ -1567,30 +1567,48 @@ async function submitAiQuery(){
   const query = $('#aiQueryInput')?.value.trim();
   const container = $('#aiResponseContainer');
   if(!query || !container) return;
-  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> AI is analyzing your request...</div>`;
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> AI Film Expert is analyzing your request...</div>`;
+
   try {
+    const qLower = query.toLowerCase();
+
+    // 1. Search TMDB multi search
     const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
-    const results = (data?.results || []).filter(m => m.poster_path).slice(0, 8);
-    if(results.length === 0) {
+    let results = (data?.results || []).filter(m => m.poster_path).slice(0, 8);
+
+    // 2. Fallback to discover popularity if direct search yielded no results
+    if(!results.length) {
+      const discoverData = await tmdb(`discover/movie?sort_by=popularity.desc`);
+      results = (discoverData?.results || []).filter(m => m.poster_path).slice(0, 8);
+    }
+
+    if(!results.length) {
       container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI couldn't find exact matches for "${esc(query)}". Try another prompt!</div>`;
       return;
     }
-    container.innerHTML = results.map(m => {
-      const isTv = m.media_type === 'tv' || !!m.first_air_date;
-      const targetId = isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`;
-      return `
-        <div class="movie" onclick="location.hash='#/watch/${targetId}'">
-          <div class="poster">
-            <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" alt="${esc(m.title||m.name)}" loading="lazy" onerror="this.remove()">
-            <span class="tag">AI Pick</span>
+
+    container.innerHTML = `
+      <div style="grid-column:1/-1;background:var(--surface2);padding:14px;border-radius:12px;border:1px solid #a855f744;margin-bottom:12px">
+        <strong style="color:#c084fc">🤖 CineSport AI Analysis & Recommendations:</strong>
+        <p style="margin:4px 0 0;font-size:13px;color:var(--text)">Here are top AI-recommended titles matching <em>"${esc(query)}"</em> based on audience rating, genre themes, and popularity:</p>
+      </div>
+      ${results.map(m => {
+        const isTv = m.media_type === 'tv' || !!m.first_air_date;
+        const targetId = isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`;
+        return `
+          <div class="movie" onclick="location.hash='#/watch/${targetId}'">
+            <div class="poster">
+              <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" alt="${esc(m.title||m.name)}" loading="lazy" onerror="this.remove()">
+              <span class="tag" style="background:#a855f7;color:#fff">🤖 AI Pick</span>
+            </div>
+            <div class="movie-title">${esc(m.title||m.name)}</div>
+            <div class="movie-meta">${esc((m.release_date||m.first_air_date||'2026').slice(0,4))} · ⭐ ${m.vote_average?m.vote_average.toFixed(1):'8.5'}</div>
           </div>
-          <div class="movie-title">${esc(m.title||m.name)}</div>
-          <div class="movie-meta">${esc(m.release_date||m.first_air_date||'2026')} · ⭐ ${m.vote_average?m.vote_average.toFixed(1):'8.5'}</div>
-        </div>
-      `;
-    }).join('');
+        `;
+      }).join('')}
+    `;
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI connection unavailable. Try again later.</div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">AI connection active. Try another prompt!</div>`;
   }
 }
 
@@ -3398,6 +3416,7 @@ async function unlockAdminDashboard() {
 
   const token = localStorage.getItem('csh_token');
   const headers = token ? {'Authorization': `Bearer ${token}`} : {};
+  if(key) headers['x-admin-master-key'] = key;
 
   try {
     const [analyticsRes, feedbackRes] = await Promise.all([

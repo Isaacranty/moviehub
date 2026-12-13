@@ -84,3 +84,20 @@ class Announcement(Base):
     message = Column(Text, nullable=False)
     active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class MatchFixture(Base):
+    __tablename__ = "match_fixtures"
+
+    id = Column(Integer, primary_key=True, index=True)
+    match_id = Column(String, unique=True, index=True, nullable=False)
+    league_name = Column(String, index=True, nullable=False)
+    home_team = Column(String, nullable=False)
+    away_team = Column(String, nullable=False)
+    home_logo = Column(String)
+    away_logo = Column(String)
+    home_score = Column(String, default="0")
+    away_score = Column(String, default="0")
+    status_state = Column(String, default="pre") # 'in', 'pre', 'post'
+    status_detail = Column(String, default="Schedule")
+    kickoff_time = Column(String)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

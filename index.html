@@ -1312,46 +1312,123 @@ function fetchHomeScores(){
   loadFootballScores('all', $('#homeScores'), 3);
 }
 
+let currentSportsCategory = 'football';
+
+function filterSportsCategory(cat) {
+  currentSportsCategory = cat;
+  document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-sports-cat="${cat}"]`);
+  if(btn) btn.classList.add('active');
+
+  const mainPanel = $('#sportsMainContentPanel');
+  if(!mainPanel) return;
+
+  if(cat === 'basketball') {
+    mainPanel.innerHTML = `
+      <h3>🏀 NBA & Global Basketball Scores</h3>
+      <p class="small muted">Live NBA games, scores, team standings, and highlights.</p>
+      <div id="basketballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading NBA fixtures…</div></div>
+    `;
+    loadGenericSportsScores('basketball/nba', $('#basketballScores'));
+  } else if(cat === 'f1') {
+    mainPanel.innerHTML = `
+      <h3>🏎️ Formula 1 Grand Prix Calendar</h3>
+      <p class="small muted">F1 race calendar, qualifying times, and driver standings.</p>
+      <div id="f1Scores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading F1 races…</div></div>
+    `;
+    loadGenericSportsScores('racing/f1', $('#f1Scores'));
+  } else if(cat === 'tennis') {
+    mainPanel.innerHTML = `
+      <h3>🎾 ATP & WTA Tennis Tournaments</h3>
+      <p class="small muted">Grand Slam matches, tournament draws, and live scores.</p>
+      <div id="tennisScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading Tennis scores…</div></div>
+    `;
+    loadGenericSportsScores('tennis/atp', $('#tennisScores'));
+  } else if(cat === 'cricket') {
+    mainPanel.innerHTML = `
+      <h3>🏏 ICC & T20 International Cricket</h3>
+      <p class="small muted">Test matches, ODI, T20 leagues, and live cricket scores.</p>
+      <div id="cricketScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading Cricket scores…</div></div>
+    `;
+    loadGenericSportsScores('cricket/icc', $('#cricketScores'));
+  } else if(cat === 'tv') {
+    location.hash = '#/iptv';
+  } else {
+    footballPage();
+  }
+}
+
+async function loadGenericSportsScores(sportPath, container) {
+  if(!container) return;
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${sportPath}/scoreboard`);
+    if(!res.ok) throw new Error('Sports fetch failed');
+    const data = await res.json();
+    const events = data.events || [];
+    if(!events.length) {
+      container.innerHTML = `<div class="empty">No live ${sportPath.split('/')[0]} events right now. Check back during match hours!</div>`;
+      return;
+    }
+    container.innerHTML = events.slice(0, 15).map(e => scoreCard(e, sportPath.split('/')[0].toUpperCase())).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty">Could not load ${sportPath.split('/')[0]} scores.</div>`;
+  }
+}
+
 function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   const leagueOptions = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues</option>` + Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
 
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>⚽ Football Centre — Worldwide Live, Finished & Upcoming</h2>
-        <p>Global football match scores, real-time live updates, and automatic video highlights.</p>
+        <h2>🏆 CineSport Sports Centre — Global Sports Hub</h2>
+        <p>Live scores, fixtures, standings, and IPTV streams across global sports.</p>
       </div>
     </div>
 
-    <!-- MOVIEBAY SPORTS FILTER TABS -->
-    <div class="panel" style="background:var(--surface2)">
-      <div class="chips" style="margin:0 0 14px">
-        <button class="tool-chip ${currentFootballFilter==='all'?'active':''}" data-football-tab="all" onclick="filterFootballTab('all')">🌟 All Matches</button>
-        <button class="tool-chip ${currentFootballFilter==='live'?'active':''}" data-football-tab="live" onclick="filterFootballTab('live')">🔴 Live Now</button>
-        <button class="tool-chip ${currentFootballFilter==='upcoming'?'active':''}" data-football-tab="upcoming" onclick="filterFootballTab('upcoming')">🚀 Upcoming</button>
-        <button class="tool-chip ${currentFootballFilter==='finished'?'active':''}" data-football-tab="finished" onclick="filterFootballTab('finished')">✅ Finished / Results</button>
-      </div>
-      <div class="formrow" style="margin:0">
-        <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition:</label>
-        <select id="footballLeague">${leagueOptions}</select>
-        <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
+    <!-- CINESPORT SPORTS CENTRE CATEGORY NAV TABS -->
+    <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
+      <div class="chips" style="margin:0">
+        <button class="tool-chip ${currentSportsCategory==='football'?'active':''}" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football</button>
+        <button class="tool-chip ${currentSportsCategory==='basketball'?'active':''}" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
+        <button class="tool-chip ${currentSportsCategory==='f1'?'active':''}" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>
+        <button class="tool-chip ${currentSportsCategory==='tennis'?'active':''}" data-sports-cat="tennis" onclick="filterSportsCategory('tennis')">🎾 Tennis</button>
+        <button class="tool-chip ${currentSportsCategory==='cricket'?'active':''}" data-sports-cat="cricket" onclick="filterSportsCategory('cricket')">🏏 Cricket</button>
+        <button class="tool-chip" data-sports-cat="tv" onclick="filterSportsCategory('tv')">📺 Sports TV Directory</button>
       </div>
     </div>
 
-    <!-- AUTOMATIC MATCH HIGHLIGHTS VIDEO HUB -->
-    <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
-      <h3 style="margin:0 0 12px;color:#60a5fa;font-size:16px">🎥 Automatic Match Video Highlights</h3>
-      <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading automatic match highlights…</div></div>
-    </div>
+    <div id="sportsMainContentPanel">
+      <!-- FOOTBALL STATUS FILTER TABS -->
+      <div class="panel" style="background:var(--surface2)">
+        <div class="chips" style="margin:0 0 14px">
+          <button class="tool-chip ${currentFootballFilter==='all'?'active':''}" data-football-tab="all" onclick="filterFootballTab('all')">🌟 All Matches</button>
+          <button class="tool-chip ${currentFootballFilter==='live'?'active':''}" data-football-tab="live" onclick="filterFootballTab('live')">🔴 Live Now</button>
+          <button class="tool-chip ${currentFootballFilter==='upcoming'?'active':''}" data-football-tab="upcoming" onclick="filterFootballTab('upcoming')">🚀 Upcoming</button>
+          <button class="tool-chip ${currentFootballFilter==='finished'?'active':''}" data-football-tab="finished" onclick="filterFootballTab('finished')">✅ Finished / Results</button>
+        </div>
+        <div class="formrow" style="margin:0">
+          <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition:</label>
+          <select id="footballLeague">${leagueOptions}</select>
+          <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
+        </div>
+      </div>
 
-    <div class="panel">
-      <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading worldwide fixtures…</div></div>
+      <!-- AUTOMATIC MATCH HIGHLIGHTS VIDEO HUB -->
+      <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
+        <h3 style="margin:0 0 12px;color:#60a5fa;font-size:16px">🎥 Automatic Match Video Highlights</h3>
+        <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading automatic match highlights…</div></div>
+      </div>
+
+      <div class="panel">
+        <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading worldwide fixtures…</div></div>
+      </div>
     </div>
   `;
   const select = $('#footballLeague');
   const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
-  select.onchange = refresh;
-  $('#refreshFootball').onclick = refresh;
+  if(select) select.onchange = refresh;
+  if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
   refresh();
 }
 
@@ -1518,20 +1595,40 @@ async function submitAiQuery(){
 
 const PRELOADED_SPORTS_CHANNELS = [
   {name: 'beIN SPORTS XTRA (1080p)', logo: 'https://i.ibb.co/HT49GPmB/XTRA-2.png', group: 'beIN Sports', url: 'https://bein-xtra-bein.amagi.tv/playlist.m3u8'},
-  {name: 'CBS Sports Golazo Network', logo: 'https://i.imgur.com/eMjutHS.png', group: 'Sports', url: 'https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8'},
-  {name: 'CBS Sports HQ (720p)', logo: 'https://i.imgur.com/q8BENJg.png', group: 'Sports', url: 'https://jmp2.uk/plu-5e9f2c05172a0f0007db4786.m3u8'},
+  {name: 'beIN Sports 1 France (720p)', logo: 'https://i.imgur.com/Vtk2cGI.png', group: 'beIN Sports', url: 'http://92.118.39.47:8081/bein1fr/index.m3u8'},
+  {name: 'beIN Sports MENA (720p)', logo: 'https://i.imgur.com/RLrMBlm.png', group: 'beIN Sports', url: 'http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/index.m3u8'},
+  {name: 'beIN Sports English 1 (576p)', logo: 'https://i.imgur.com/uqVwDrB.png', group: 'beIN Sports', url: 'http://27.124.71.27/beIN_Sports_1/index.m3u8'},
+  {name: 'beIN Sports English 2 (576p)', logo: 'https://i.imgur.com/dWNbCyx.png', group: 'beIN Sports', url: 'http://27.124.71.27/beIN_Sports_2/index.m3u8'},
+  {name: 'beIN Sports USA (576p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/BeIN_Sports_logo_%28vertical_version%29.svg/500px-BeIN_Sports_logo_%28vertical_version%29.svg.png', group: 'beIN Sports', url: 'https://tvsen6.aynaott.com/beinsports/index.m3u8'},
+  {name: 'CBS Sports Golazo Network', logo: 'https://i.imgur.com/eMjutHS.png', group: 'CBS Sports', url: 'https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8'},
+  {name: 'CBS Sports HQ (720p)', logo: 'https://i.imgur.com/q8BENJg.png', group: 'CBS Sports', url: 'https://jmp2.uk/plu-5e9f2c05172a0f0007db4786.m3u8'},
   {name: 'DAZN Combat (684p)', logo: 'https://i.postimg.cc/VsW3Jsrz/logo-DAZN-Combat.png', group: 'DAZN', url: 'https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8'},
-  {name: 'FIFA+ English (1080p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png', group: 'FIFA', url: 'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8'},
-  {name: 'FIFA+ Women (720p)', logo: 'https://i.imgur.com/xy9ZxVO.png', group: 'FIFA', url: 'https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8'},
+  {name: 'DAZN Darts x Pluto TV', logo: 'https://images.pluto.tv/channels/64b67f0424ade50008a3be17/colorLogoPNG.png', group: 'DAZN', url: 'https://jmp2.uk/plu-64b67f0424ade50008a3be17.m3u8'},
   {name: 'Eurosport 1 France (1080p)', logo: 'https://i.imgur.com/olQJgm7.png', group: 'Eurosport', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.m3u8'},
   {name: 'Eurosport 2 France (1080p)', logo: 'https://i.imgur.com/f56dHgR.png', group: 'Eurosport', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2/live.livx/playlist.m3u8'},
+  {name: 'Eurosport 1 UK (720p)', logo: 'https://i.imgur.com/olQJgm7.png', group: 'Eurosport', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_en/live.livx/playlist.m3u8'},
+  {name: 'Eurosport 2 UK (540p)', logo: 'https://i.imgur.com/f56dHgR.png', group: 'Eurosport', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_en/live.livx/playlist.m3u8'},
+  {name: 'FIFA+ English (1080p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png', group: 'FIFA', url: 'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8'},
+  {name: 'FIFA+ Women (720p)', logo: 'https://i.imgur.com/xy9ZxVO.png', group: 'FIFA', url: 'https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8'},
   {name: 'Fox Deportes (720p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/FOX_Deportes_logo.png/960px-FOX_Deportes_logo.png', group: 'FOX Sports', url: 'https://live-manifest.production-public.tubi.io/live/d906efca-1302-4e29-b0d9-9a1d7a305d69/playlist.m3u8'},
+  {name: 'Fox Sports 1 (720p)', logo: 'https://i.imgur.com/O9BapV9.png', group: 'FOX Sports', url: 'http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8'},
   {name: 'Fox Sports News (1080p)', logo: 'https://i.imgur.com/FhMQrJk.png', group: 'FOX Sports', url: 'https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8'},
   {name: 'Fubo Sports Network (1080p)', logo: 'https://i.imgur.com/qFNRJLb.png', group: 'Fubo Sports', url: 'https://dnf08l6u6uxnz.cloudfront.net/master.m3u8'},
   {name: 'FUEL TV EMEA (1080p)', logo: 'https://i.imgur.com/I8mviBy.png', group: 'Sports', url: 'https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8'},
   {name: '5Sport 4K (1080p)', logo: 'https://i.imgur.com/Msfhpqd.png', group: '5Sport', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_4k_avc/live.livx/playlist.m3u8'},
   {name: '5Live (1080p)', logo: 'https://i.imgur.com/0yr3yvd.png', group: '5Sport', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_live/live.livx/playlist.m3u8'},
   {name: '5Gold (1080p)', logo: 'https://i.imgur.com/zFLRfXh.png', group: '5Sport', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8'},
+  {name: 'Eleven Sports 1', logo: 'https://i.imgur.com/AOu4FXH.png', group: 'Eleven Sports', url: 'http://92.114.85.87:8002/play/a00e/index.m3u8'},
+  {name: 'Eleven Sports 2 (1080p)', logo: 'https://i.imgur.com/bTIRgqG.png', group: 'Eleven Sports', url: 'http://92.114.85.87:8002/play/a00f/index.m3u8'},
+  {name: 'ESPN (United States) HD (720p)', logo: 'https://imgx.fubo.tv/station_logos/espn-hd_c.png', group: 'ESPN', url: 'http://85.237.89.160:9590/usa-s/ESPN-HD/index.m3u8'},
+  {name: 'ESPN 2 HD (720p)', logo: 'https://i.imgur.com/00tsvjE.png', group: 'ESPN', url: 'http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8'},
+  {name: 'ESPN Premium HD (1080p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/ESPN_Premium_logo.svg/960px-ESPN_Premium_logo.svg.png', group: 'ESPN', url: 'http://158.172.155.130:8000/play/a0ao/index.m3u8'},
+  {name: 'MUTV (720p)', logo: 'https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1834.png', group: 'Premier League', url: 'https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/playlist-hls.m3u8'},
+  {name: 'Real Madrid TV (1080p)', logo: 'https://i.imgur.com/5pMo7dL.png', group: 'La Liga', url: 'http://90.163.85.113:8093/stream/26/index.m3u8'},
+  {name: 'Sky Sports Football', logo: 'https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb3838.png', group: 'Sky Sports', url: 'https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts'},
+  {name: 'Sky Sports News (576p)', logo: 'https://d2n0069hmnqmmx.cloudfront.net/epgdata/1.0/newchanlogos/512/512/skychb1314.png', group: 'Sky Sports', url: 'https://cdn.stmify.com/out/v1/SKY_SPORTS_PREMIER_LEAGUE/index.m3u8'},
+  {name: 'TNT Sports Argentina HD', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/TNT_Sports_2021_logo.svg/960px-TNT_Sports_2021_logo.svg.png', group: 'TNT Sports', url: 'http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8'},
+  {name: 'TNT Sports Chile HD', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/TNT_Sports_2021_logo.svg/960px-TNT_Sports_2021_logo.svg.png', group: 'TNT Sports', url: 'https://play-fulltv.com.ar/playtvpre/tntsportschile.m3u8'},
   {name: 'ACC Digital Network (1080p)', logo: 'https://i.imgur.com/V6Kaqha.png', group: 'Sports', url: 'https://raycom-accdn-firetv.amagi.tv/playlist.m3u8'},
   {name: 'DD Sports HD (1080p)', logo: 'https://dtil.tmsimg.com/assets/s158255_ld_h15_aa.png?lock=720x540', group: 'Sports', url: 'https://cdn.pishow.tv/ott/live/1161/master.m3u8'},
   {name: 'Bellator MMA', logo: 'https://i.imgur.com/VBKoLHk.png', group: 'Combat', url: 'https://jmp2.uk/plu-5ebc8688f3697d00072f7cf8.m3u8'},

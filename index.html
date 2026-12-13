@@ -1860,6 +1860,50 @@ const PRELOADED_SPORTS_CHANNELS = [
   {name: 'Cricket Gold (1080p)', logo: 'https://resources.cricket-australia.pulselive.com/cricket-australia/photo/2025/07/25/836eddae-4329-4542-ad17-dcd37e9d951a/Cricket-Gold-1920x1080_noBG.png', group: 'Cricket', url: 'https://streams2.sofast.tv/ptnr-yupptv/title-cricketgold/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/b2048bb8-1686-4432-aa50-647245383e0c/manifest.m3u8'}
 ];
 
+const OFFICIAL_PLAYLIST_PRESETS = [
+  { name: '🔴 Redbox TV (~5.5k)', url: 'https://www.apsattv.com/redbox.m3u' },
+  { name: '📺 Tubi TV Live (~5.5k)', url: 'https://www.apsattv.com/tubi.m3u' },
+  { name: '🎬 Rakuten TV (~3.6k)', url: 'https://www.apsattv.com/rakuten.m3u' },
+  { name: '📡 Klowd TV (~2.0k)', url: 'https://www.apsattv.com/klowd.m3u' },
+  { name: '📺 LG Channels (~4.6k)', url: 'https://www.apsattv.com/lg.m3u' },
+  { name: '📺 Vizio TV (~3.0k)', url: 'https://www.apsattv.com/vizio.m3u' },
+  { name: '⚡ SuperSport Action', url: 'https://iptv-org.github.io/channels/za/SuperSportAction.m3u8' }
+];
+
+async function loadPresetPlaylist(url, name) {
+  const container = $('#iptvChannelsContainer');
+  if(container) container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading ${esc(name)} playlist (with EPG Guide)...</div>`;
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(url)}`);
+    if(!res.ok) throw new Error('Playlist load failed');
+    const text = await res.text();
+    const parsed = parseM3uPlaylist(text);
+    if(parsed.length) {
+      currentIptvChannels = [...parsed, ...currentIptvChannels];
+      renderIptvChannels('');
+      alert(`Successfully loaded ${parsed.length} channels from ${name} with EPG guide support!`);
+    } else {
+      alert('Playlist loaded but no valid channels found.');
+    }
+  } catch(e) {
+    try {
+      const res2 = await fetch(url);
+      const text2 = await res2.text();
+      const parsed2 = parseM3uPlaylist(text2);
+      if(parsed2.length) {
+        currentIptvChannels = [...parsed2, ...currentIptvChannels];
+        renderIptvChannels('');
+        alert(`Successfully loaded ${parsed2.length} channels from ${name}!`);
+      } else {
+        alert('Could not parse playlist.');
+      }
+    } catch(err) {
+      alert('Failed to fetch playlist: ' + err.message);
+    }
+  }
+}
+
 let currentIptvChannels = [...PRELOADED_SPORTS_CHANNELS];
 
 function iptvPage(){
@@ -1873,6 +1917,19 @@ function iptvPage(){
         <label class="btn" style="padding:6px 12px;font-size:12px;cursor:pointer;background:#00dc82;color:#000;font-weight:900;margin:0">
           📥 Upload .m3u Playlist <input type="file" accept=".m3u,.m3u8,.txt" style="display:none" onchange="handleIptvFileUpload(event)">
         </label>
+      </div>
+    </div>
+
+    <!-- OFFICIAL PLAYLIST PRESETS -->
+    <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244">
+      <h3 style="margin:0 0 6px;color:#00dc82">⚡ 1-Click Official Free TV & Sports Playlists</h3>
+      <p class="small muted" style="margin:0 0 14px">Instantly load massive official playlists (Redbox, Tubi, Rakuten, LG, Vizio, SuperSport Action) & EPG guide support (<a href="https://epg.kanya.io/us/guide.xml.gz" target="_blank" style="color:var(--gold)">EPG XML Guide</a>).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${OFFICIAL_PLAYLIST_PRESETS.map(p => `
+          <button class="btn" style="background:var(--surface2);border:1px solid var(--line);color:var(--text);font-weight:800;font-size:12px;padding:8px 14px" onclick="loadPresetPlaylist('${esc(p.url)}', '${esc(p.name)}')">
+            ${esc(p.name)}
+          </button>
+        `).join('')}
       </div>
     </div>
 
@@ -1906,8 +1963,9 @@ function iptvPage(){
         <input id="iptvSearch" type="search" placeholder="Search channels..." style="padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" oninput="renderIptvChannels(this.value)">
       </div>
       <div id="iptvChannelsContainer" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-        <div class="empty" style="grid-column:1/-1">No IPTV channels loaded. Upload a .m3u file above or paste a playlist URL to start streaming!</div>
+        <div class="empty" style="grid-column:1/-1">No IPTV channels loaded. Upload a .m3u file above or click an official preset playlist to start streaming!</div>
       </div>
+    </div>
     </div>
   `;
 

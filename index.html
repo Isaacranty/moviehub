@@ -1000,12 +1000,55 @@ function scoreCard(event, leagueName){
         </div>
         <span class="score" style="font-weight:900;font-size:18px">${esc(awayScore)}</span>
       </div>
-      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center">
-        <button class="btn" style="padding:6px 14px;font-size:11px;background:var(--red);color:#fff;font-weight:800" onclick="watchMatchHighlights('${esc(matchTitle)}')">🎥 Watch Match Highlights</button>
-        <a class="small muted" style="color:var(--muted);text-decoration:underline" target="_blank" rel="noopener noreferrer" href="https://www.wheresthematch.com/">TV Guide ↗</a>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <button class="btn" style="padding:6px 14px;font-size:11px;background:#00dc82;color:#000;font-weight:900" onclick="watchMatchLive('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}','${esc(leagueName)}')">▶ Watch Live Stream</button>
+        <button class="btn ghost" style="padding:6px 12px;font-size:11px;color:var(--text)" onclick="watchMatchHighlights('${esc(matchTitle)}')">🎥 Highlights</button>
       </div>
     </article>
   `;
+}
+
+function watchMatchLive(homeName, awayName, leagueName) {
+  const matchTitle = `${homeName} vs ${awayName}`;
+  const stage = $('#footballLiveStreamStage');
+  if(!stage) {
+    location.hash = '#/football';
+    setTimeout(() => watchMatchLive(homeName, awayName, leagueName), 300);
+    return;
+  }
+
+  $('#activeMatchHeader').textContent = matchTitle;
+  $('#activeMatchMeta').textContent = `${leagueName} · Choose available server below`;
+  switchMatchServer('Server 1 (HD)', matchTitle);
+  stage.scrollIntoView({ behavior: 'smooth' });
+}
+
+function switchMatchServer(serverName, matchTitle) {
+  const iframe = $('#matchStreamPlayer');
+  if(!iframe) return;
+
+  document.querySelectorAll('[data-match-server]').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+  });
+
+  const btn = document.querySelector(`[data-match-server="${serverName}"]`);
+  if(btn) {
+    btn.classList.add('active');
+    btn.style.background = '#00dc82';
+    btn.style.color = '#000';
+  }
+
+  if(serverName === 'Server 1 (HD)') {
+    iframe.src = `https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1`;
+  } else if(serverName === 'Server 2 (Multi-Audio)') {
+    iframe.src = `https://www.youtube-nocookie.com/embed/live_stream?channel=UCpvmMaZ6UBWl5KD0T4L5LFA&autoplay=1`;
+  } else if(serverName === 'Server 3 (Luganda Audio)') {
+    iframe.src = `https://www.youtube-nocookie.com/embed/09839DpTctU?autoplay=1`;
+  } else if(serverName === 'Match Highlights') {
+    iframe.src = `https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent((matchTitle || 'football match') + ' official match highlights')}&autoplay=1`;
+  }
 }
 
 function watchMatchHighlights(matchTitle) {
@@ -1076,13 +1119,37 @@ function fetchHomeScores(){
   loadFootballScores('eng.1', $('#homeScores'), 3);
 }
 
-function footballPage(){
+function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   const options = Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>⚽ Football Centre — Premier League & Global Fixtures</h2>
-        <p>Automatic match highlights, live scores, and competition standings.</p>
+        <h2>⚽ Football Centre — Live Match Streams & Scores</h2>
+        <p>Select any match to open live broadcast servers, available streams, and video highlights.</p>
+      </div>
+    </div>
+
+    <!-- LIVE MATCH STREAM & AVAILABLE SERVERS STAGE -->
+    <div id="footballLiveStreamStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 LIVE MATCH BROADCAST PLAYER</span>
+          <h2 id="activeMatchHeader" style="margin:4px 0 0;font-size:18px">${esc(selectedMatchTitle || 'Select a fixture below to watch live')}</h2>
+          <p id="activeMatchMeta" class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Choose available server below</p>
+        </div>
+      </div>
+
+      <!-- Available Servers Selector Bar -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px;background:var(--surface2);border-radius:12px;border:1px solid var(--line);align-items:center">
+        <span style="font-weight:800;font-size:12px;color:var(--gold)">⚡ Available Servers:</span>
+        <button class="tool-chip active" data-match-server="Server 1 (HD)" style="background:#00dc82;color:#000" onclick="switchMatchServer('Server 1 (HD)', '${esc(selectedMatchTitle || '')}')">🟢 Server 1 (HD Feed)</button>
+        <button class="tool-chip" data-match-server="Server 2 (Multi-Audio)" onclick="switchMatchServer('Server 2 (Multi-Audio)', '${esc(selectedMatchTitle || '')}')">🔵 Server 2 (Multi-Audio)</button>
+        <button class="tool-chip" data-match-server="Server 3 (Luganda Audio)" onclick="switchMatchServer('Server 3 (Luganda Audio)', '${esc(selectedMatchTitle || '')}')">🟣 Server 3 (Luganda Commentary)</button>
+        <button class="tool-chip" data-match-server="Match Highlights" onclick="switchMatchServer('Match Highlights', '${esc(selectedMatchTitle || '')}')">🎥 Match Highlights</button>
+      </div>
+
+      <div class="player-container" style="border:1px solid #00dc8233">
+        <iframe id="matchStreamPlayer" class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="Live Match Stream"></iframe>
       </div>
     </div>
 

@@ -982,7 +982,7 @@ function scoreCard(event, leagueName){
   const matchTitle = `${home?.team?.displayName || 'Home'} vs ${away?.team?.displayName || 'Away'}`;
 
   return `
-    <article class="match" style="margin:0;background:linear-gradient(135deg,#10284e 0%,#171d29 100%);border:1px solid #00dc8244;border-radius:18px;padding:18px;cursor:pointer;box-shadow:0 8px 25px #0004" onclick="openMovieBayMatchModal('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}','${esc(leagueName)}')">
+    <article class="match" style="margin:0;background:linear-gradient(135deg,#10284e 0%,#171d29 100%);border:1px solid #00dc8244;border-radius:18px;padding:18px;cursor:pointer;box-shadow:0 8px 25px #0004" onclick="autoLaunchBestMatchStream('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}','${esc(leagueName)}')">
       <div class="matchtop" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <span class="${live?'live':''}" style="font-weight:900;font-size:11px;background:${live?'#f04452':'#3b82f6'};color:#fff;padding:3px 8px;border-radius:999px">${esc(stateLabel)}</span>
         <span style="font-size:11px;color:#00dc82;font-weight:800">${esc(leagueName)}</span>
@@ -1004,6 +1004,102 @@ function scoreCard(event, leagueName){
       </div>
     </article>
   `;
+}
+
+function normalizeTeamName(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/\b(fc|afc|cf|sc|rc|athletic|club|real|united|city|town)\b/gi, '')
+    .replace(/[^a-z0-9\s]/gi, '')
+    .trim();
+}
+
+function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
+  const normHome = normalizeTeamName(homeTeam);
+  const normAway = normalizeTeamName(awayTeam);
+  const normLeague = (leagueName || '').toLowerCase();
+  const channels = currentIptvChannels || [];
+
+  let directBoth = channels.filter(c => {
+    const title = (c.name || '').toLowerCase();
+    return (normHome && title.includes(normHome)) && (normAway && title.includes(normAway));
+  });
+  if(directBoth.length) return removeDuplicateServers(directBoth);
+
+  let singleTeam = channels.filter(c => {
+    const title = (c.name || '').toLowerCase();
+    return (normHome && title.includes(normHome)) || (normAway && title.includes(normAway));
+  });
+
+  let leagueMatches = channels.filter(c => {
+    const title = (c.name || '').toLowerCase();
+    const group = (c.group || '').toLowerCase();
+    return normLeague && (title.includes(normLeague) || group.includes(normLeague));
+  });
+
+  let defaultSports = channels.filter(c => {
+    const name = (c.name || '').toLowerCase();
+    const group = (c.group || '').toLowerCase();
+    return group.includes('sport') || name.includes('bein') || name.includes('sky') || name.includes('espn') || name.includes('dazn') || name.includes('euro') || name.includes('5sport') || name.includes('tnt');
+  });
+
+  const combined = [...singleTeam, ...leagueMatches, ...defaultSports];
+  return removeDuplicateServers(combined).slice(0, 10);
+}
+
+function removeDuplicateServers(list) {
+  const unique = [];
+  const seen = new Set();
+  for (const item of list) {
+    if (!seen.has(item.url)) {
+      seen.add(item.url);
+      unique.push(item);
+    }
+  }
+  return unique;
+}
+
+async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  const matchTitle = `${homeName} vs ${awayName}`;
+  const candidates = discoverServerForMatch(homeName, awayName, leagueName);
+
+  modal.innerHTML = `
+    <div style="width:min(550px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;text-align:center;box-shadow:0 25px 70px #000e">
+      <div class="spinner" style="width:40px;height:40px;border-width:4px;margin:0 auto 16px;border-top-color:#00dc82"></div>
+      <h3 style="margin:0 0 6px;color:#fff;font-size:18px">🔍 Auto-Discovering Match Servers...</h3>
+      <p class="small muted" style="margin:0 0 16px">Analyzing EPG, broadcast titles & probing live servers for <strong>${esc(matchTitle)}</strong>...</p>
+
+      <div id="probeProgressStatus" style="font-size:12px;color:var(--gold);background:var(--surface2);padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-bottom:16px">
+        Probing Server 1 of ${candidates.length}: ${esc(candidates[0]?.name || 'Default Feed')}...
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px">
+        <button class="btn ghost" style="padding:6px 14px;font-size:12px;color:#00dc82;border:1px solid #00dc8244" onclick="openMovieBayMatchModal('${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">📋 View All Servers Manually</button>
+        <button class="btn ghost" style="padding:6px 14px;font-size:12px;color:var(--muted)" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕ Cancel</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+
+  let selected = candidates[0];
+  for (let i = 0; i < candidates.length; i++) {
+    const s = candidates[i];
+    const statusEl = $('#probeProgressStatus');
+    if (statusEl) statusEl.textContent = `Probing Server ${i + 1} of ${candidates.length}: ${s.name}...`;
+
+    try {
+      const probeRes = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, { method: 'GET' });
+      if (probeRes.ok) {
+        selected = s;
+        break;
+      }
+    } catch(e) {}
+  }
+
+  openDedicatedStreamPlayer(selected.url, selected.name, matchTitle, homeName, awayName, leagueName);
 }
 
 function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {

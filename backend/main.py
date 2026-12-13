@@ -198,8 +198,21 @@ async def tmdb_proxy(path: str, request: Request):
 @app.get("/api/proxy/stream")
 async def stream_proxy(url: str, request: Request):
     try:
+        parsed_base = urllib.parse.urlparse(url)
+        base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
+        path_dir = os.path.dirname(parsed_base.path)
+        if path_dir == "/":
+            path_dir = ""
+
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Referer": f"{base_prefix}/",
+            "Origin": base_prefix,
+            "Accept": "*/*"
+        }
+
         client = httpx.AsyncClient(timeout=15.0, follow_redirects=True)
-        req = client.build_request("GET", url, headers={"User-Agent": "Mozilla/5.0"})
+        req = client.build_request("GET", url, headers=headers)
         res = await client.send(req, stream=True)
         content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
 
@@ -209,9 +222,6 @@ async def stream_proxy(url: str, request: Request):
             await res.aclose()
             await client.aclose()
 
-            parsed_base = urllib.parse.urlparse(url)
-            base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
-            path_dir = os.path.dirname(parsed_base.path)
             backend_base = str(request.base_url).rstrip("/")
 
             lines = content.decode("utf-8", errors="ignore").splitlines()
@@ -261,6 +271,8 @@ async def stream_proxy(url: str, request: Request):
                     "Content-Type": content_type
                 }
             )
+    except Exception as e:
+        return Response(content=str(e), status_code=500)
     except Exception as e:
         return Response(content=str(e), status_code=500)
 

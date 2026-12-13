@@ -2876,11 +2876,61 @@ function playTrack(url, title, artist, cover) {
   if($('#audioPlayerBar')) $('#audioPlayerBar').classList.remove('hide');
 }
 
+const PRELOADED_MUSIC_CHANNELS = [
+  {name: 'Trace Urban (1080p)', logo: 'https://i.imgur.com/DLIbUMx.png', group: 'Trace', url: 'https://lightning-traceurban-samsungau.amagi.tv/playlist.m3u8'},
+  {name: 'Trace Africa (1080p)', logo: 'https://i.imgur.com/kPUkoS7.png', group: 'Trace', url: 'https://channels.trace.plus/Traceprod/AFRICA_FR_hd/index.m3u8'},
+  {name: 'Trace Gospel (1080p)', logo: 'https://i.imgur.com/X0UmU3K.png', group: 'Trace', url: 'https://channels.trace.plus/Traceprod/GOSPEL_FR_hd/index.m3u8'},
+  {name: 'Trace Latina (1080p)', logo: 'https://i.imgur.com/CUVAi4u.png', group: 'Trace', url: 'https://channels.trace.plus/Traceprod/LATINA_hd/index.m3u8'},
+  {name: 'Trace UK (1080p)', logo: 'https://a.jsrdn.com/hls/23073/trace-uk/logo_20240627_183320_70.png', group: 'Trace', url: 'https://channels.trace.plus/Traceprod/UK_FAST_hd/index.m3u8'},
+  {name: 'MTV Biggest Pop (1080p)', logo: 'https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoPNG.png', group: 'MTV', url: 'https://jmp2.uk/plu-5d14fd1a252d35decbc4080c.m3u8'},
+  {name: 'MTV Flow Latino (720p)', logo: 'https://images.pluto.tv/channels/62b218fc511d4b00070ddc0c/colorLogoPNG.png', group: 'MTV', url: 'https://jmp2.uk/plu-5d3609cd6a6c78d7672f2a81.m3u8'},
+  {name: 'MTV Spankin\' New (1080p)', logo: 'https://images.pluto.tv/channels/6541010f770cf1000866be98/colorLogoPNG.png', group: 'MTV', url: 'https://jmp2.uk/plu-5d14fdb8ca91eedee1633117.m3u8'},
+  {name: 'VH1 (1080p)', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/VH1_logonew.svg/960px-VH1_logonew.svg.png', group: 'MTV', url: 'http://23.237.104.106:8080/USA_VH1/index.m3u8'},
+  {name: 'Vevo Pop (1080p)', logo: 'https://i.imgur.com/dZHktKR.png', group: 'Vevo', url: 'https://amg00056-amg00056c9-rakuten-fr-3243.playouts.now.amagi.tv/playlist/amg00056-vevotvfast-vevopopfr-rakutenfr/playlist.m3u8'},
+  {name: 'Vevo Hip Hop (1080p)', logo: 'https://i.imgur.com/Lbc9cYw.png', group: 'Vevo', url: 'https://d3vgs3ro3x6v8a.cloudfront.net/Vevo_Hip_Hop.m3u8'},
+  {name: 'Vevo Latino (1080p)', logo: 'https://i.imgur.com/D7SwmuB.png', group: 'Vevo', url: 'https://amg00056-amg00056c13-rakuten-es-3246.playouts.now.amagi.tv/playlist.m3u8'},
+  {name: 'Vevo \'80s (1080p)', logo: 'https://images.pluto.tv/channels/5fd7b8bf927e090007685853/featuredImage.jpg', group: 'Vevo', url: 'https://d3svsvgc81yfe1.cloudfront.net/Vevo_80s.m3u8'},
+  {name: 'Vevo \'90s (1080p)', logo: 'https://images.pluto.tv/channels/5fd7bb1f86d94a000796e2c2/featuredImage.jpg', group: 'Vevo', url: 'https://d29u7uq3k6xqk0.cloudfront.net/Vevo_90s.m3u8'},
+  {name: '4Fun Dance', logo: 'https://i.imgur.com/ZEWHe1B.png', group: 'Dance', url: 'http://92.114.85.87:8018/play/a00k/index.m3u8'},
+  {name: 'Deluxe Music (720p)', logo: 'https://i.imgur.com/HimuPPb.png', group: 'Dance', url: 'https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/13456_264_live.m3u8'},
+  {name: 'Dance Television (1080p)', logo: 'https://pbs.twimg.com/profile_images/1268129322730127364/OJlQBZpS_400x400.jpg', group: 'Dance', url: 'https://m1b2.worldcast.tv/dancetelevisionone/2/dancetelevisionone.m3u8'},
+  {name: 'Stingray Hit List (1080p)', logo: 'https://i.imgur.com/lgpIwId.png', group: 'Stingray', url: 'https://lotus.stingray.com/manifest/ose-107ads-montreal/samsungtvplus/master.m3u8'},
+  {name: 'Stingray Classic Rock (1080p)', logo: 'https://i.imgur.com/FBgu8yB.png', group: 'Stingray', url: 'https://lotus.stingray.com/manifest/ose-101ads-montreal/samsungtvplus/master.m3u8'},
+  {name: 'Stingray Smooth Jazz (1080p)', logo: 'https://i.imgur.com/h1DsOzH.png', group: 'Stingray', url: 'https://lotus.stingray.com/manifest/ose-140ads-montreal/samsungtvplus/master.m3u8'},
+  {name: 'Stingray TikTok Radio (1080p)', logo: 'https://www.stingray.com/wp-content/uploads/2024/12/tiktok-radio_logo-new2.svg', group: 'Stingray', url: 'https://d3f4oii5n0oeqi.cloudfront.net/11701/88814594/hls/master.m3u8?ads.xumo_channelId=88814594'},
+  {name: 'Galaxy TV (Uganda)', logo: 'https://i.imgur.com/P5OABe5.png', group: 'African Music', url: 'https://stream.castr.com/6463248048d6cd3e143655b2/live_43351ad0f3b411ed81c78fcc31887c54/index.fmp4.m3u8'},
+  {name: 'ACW UG TV (480p)', logo: 'https://i.imgur.com/8pzEmcJ.jpeg', group: 'African Music', url: 'https://live.acwugtv.com/hls/stream.m3u8'},
+  {name: '9XM (1080p)', logo: 'https://xstreamcp-assets-msp.streamready.in/assets/LIVETV/LIVECHANNEL/LIVETV_LIVETVCHANNEL_9XM/images/LOGO_HD/image.png', group: 'Bollywood', url: 'https://wiselp.wiseplayout.com/9XM/master.m3u8'},
+  {name: 'B4U Music (576p)', logo: 'https://dtil.tmsimg.com/assets/s158141_ld_h15_aa.png?lock=720x540', group: 'Bollywood', url: 'http://163.61.226.31:9981/stream/channelid/494430938?profile=pass'}
+];
+
 function music(){
   if(!state.musicGenre) state.musicGenre = 'all';
   const filtered = state.musicGenre === 'all' ? MUSIC_ITEMS : MUSIC_ITEMS.filter(m => m.genre === state.musicGenre);
 
-  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub & Video Player</h2><p>Stream YouTube music videos, live concerts, movie soundtracks, classical pieces, and Internet Archive audio.</p></div></div>
+  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub & Video Player</h2><p>Stream live Music TV channels, YouTube music videos, live concerts, and movie soundtracks.</p></div></div>
+
+  <!-- LIVE MUSIC TV CHANNELS HUB -->
+  <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244;margin-bottom:25px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h2 style="margin:0;color:#00dc82">📺 Live Music TV Channels (${PRELOADED_MUSIC_CHANNELS.length} Channels)</h2>
+      <span class="small muted">Direct Live .m3u Music TV Broadcasting</span>
+    </div>
+    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px">
+      <iframe id="liveMusicTvFrame" style="width:100%;height:100%;border:0" src="${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(PRELOADED_MUSIC_CHANNELS[0].url)}" allow="fullscreen; autoplay; encrypted-media" title="Live Music TV"></iframe>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+      ${PRELOADED_MUSIC_CHANNELS.map(c => `
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="$('#liveMusicTvFrame').src='${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(c.url)}'">
+          <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}">
+          <div style="overflow:hidden">
+            <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+            <div style="font-size:10px;color:var(--muted)">${esc(c.group)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>
 
   <!-- YOUTUBE VIDEO PLAYER PANEL -->
   <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">

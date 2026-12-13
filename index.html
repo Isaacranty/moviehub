@@ -1115,26 +1115,68 @@ function watchMatchHighlights(matchTitle) {
   modal.classList.remove('hide');
 }
 
+let allFootballEvents = [];
+let currentFootballFilter = 'all';
+
 let footballRequestId = 0;
-async function loadFootballScores(league, container, limit = 20){
+async function loadFootballScores(league, container, limit = 50){
   if(!container) return;
   const requestId = ++footballRequestId;
-  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${esc(LEAGUES[league] || 'football')} scores…</div>`;
+  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading worldwide football fixtures & live scores…</div>`;
   try{
-    const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(league)}/scoreboard`, {cache:'no-store'});
-    if(!response.ok) throw new Error(`Score service returned ${response.status}`);
-    const data = await response.json();
+    let leaguesToFetch = (!league || league === 'all') ? Object.keys(LEAGUES) : [league];
+    let allEvents = [];
+
+    await Promise.all(leaguesToFetch.map(async l => {
+      try {
+        const response = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(l)}/scoreboard`, {cache:'no-store'});
+        if(response.ok) {
+          const data = await response.json();
+          const leagueName = LEAGUES[l] || l;
+          const evs = (data.events || []).map(ev => ({ ...ev, _leagueName: leagueName }));
+          allEvents.push(...evs);
+        }
+      } catch(err) {}
+    }));
+
     if(requestId !== footballRequestId) return;
-    const events = data.events || [];
-    if(!events.length){
-      container.innerHTML = `<div class="empty"><strong>No fixtures available</strong>The provider has not returned matches for this competition right now.</div>`;
-      return;
+    allFootballEvents = allEvents;
+    renderFootballFilteredEvents();
+    if(allEvents.length) {
+      loadAutoMatchHighlights(allEvents, 'Global');
     }
-    container.innerHTML = events.slice(0, limit).map(event => scoreCard(event, LEAGUES[league] || league)).join('');
-    loadAutoMatchHighlights(events, LEAGUES[league] || league);
   }catch(error){
     if(requestId === footballRequestId) container.innerHTML = `<div class="empty"><strong>Could not load football scores</strong>${esc(error.message)}. Try again shortly.</div>`;
   }
+}
+
+function renderFootballFilteredEvents() {
+  const container = $('#footballScores');
+  if(!container) return;
+
+  let events = allFootballEvents;
+  if(currentFootballFilter === 'live') {
+    events = events.filter(e => e.status?.type?.state === 'in');
+  } else if(currentFootballFilter === 'upcoming') {
+    events = events.filter(e => e.status?.type?.state === 'pre');
+  } else if(currentFootballFilter === 'finished') {
+    events = events.filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed);
+  }
+
+  if(!events.length) {
+    container.innerHTML = `<div class="empty"><strong>No matches found</strong>Try selecting a different filter or competition tab.</div>`;
+    return;
+  }
+
+  container.innerHTML = events.map(event => scoreCard(event, event._leagueName || 'Football')).join('');
+}
+
+function filterFootballTab(filterName) {
+  currentFootballFilter = filterName;
+  document.querySelectorAll('[data-football-tab]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-football-tab="${filterName}"]`);
+  if(btn) btn.classList.add('active');
+  renderFootballFilteredEvents();
 }
 
 function loadAutoMatchHighlights(events, leagueName) {
@@ -1169,37 +1211,32 @@ function loadAutoMatchHighlights(events, leagueName) {
 }
 
 function fetchHomeScores(){
-  loadFootballScores('eng.1', $('#homeScores'), 3);
+  loadFootballScores('all', $('#homeScores'), 3);
 }
 
 function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
-  const options = Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
+  const leagueOptions = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues</option>` + Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
+
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>⚽ Football Centre — Live Match Streams & .m3u IPTV Feeds</h2>
-        <p>Select any match to instantly stream from your loaded .m3u IPTV sports channels.</p>
+        <h2>⚽ Football Centre — Worldwide Live, Finished & Upcoming</h2>
+        <p>Global football match scores, real-time live updates, and automatic video highlights.</p>
       </div>
     </div>
 
-    <!-- LIVE MATCH STREAM & AVAILABLE M3U IPTV SERVERS STAGE -->
-    <div id="footballLiveStreamStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px;margin-bottom:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-        <div>
-          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 .m3u IPTV LIVE MATCH BROADCAST</span>
-          <h2 id="activeMatchHeader" style="margin:4px 0 0;font-size:18px">${esc(selectedMatchTitle || 'Select a fixture below to watch live')}</h2>
-          <p id="activeMatchMeta" class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Powered by IPTV Playlist</p>
-        </div>
+    <!-- MOVIEBAY SPORTS FILTER TABS -->
+    <div class="panel" style="background:var(--surface2)">
+      <div class="chips" style="margin:0 0 14px">
+        <button class="tool-chip ${currentFootballFilter==='all'?'active':''}" data-football-tab="all" onclick="filterFootballTab('all')">🌟 All Matches</button>
+        <button class="tool-chip ${currentFootballFilter==='live'?'active':''}" data-football-tab="live" onclick="filterFootballTab('live')">🔴 Live Now</button>
+        <button class="tool-chip ${currentFootballFilter==='upcoming'?'active':''}" data-football-tab="upcoming" onclick="filterFootballTab('upcoming')">🚀 Upcoming</button>
+        <button class="tool-chip ${currentFootballFilter==='finished'?'active':''}" data-football-tab="finished" onclick="filterFootballTab('finished')">✅ Finished / Results</button>
       </div>
-
-      <!-- Available .m3u Servers Selector Bar -->
-      <div id="matchServersBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px;background:var(--surface2);border-radius:12px;border:1px solid var(--line);align-items:center">
-        <span style="font-weight:800;font-size:12px;color:var(--gold)">⚡ Available .m3u IPTV Feeds:</span>
-        <button class="tool-chip active" data-match-server="Server 1 (HD)" style="background:#00dc82;color:#000" onclick="switchMatchServer('Server 1 (HD)', '${esc(selectedMatchTitle || '')}')">🟢 Default HD Stream</button>
-      </div>
-
-      <div class="player-container" style="border:1px solid #00dc8233">
-        <iframe id="matchStreamPlayer" class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="Live Match Stream"></iframe>
+      <div class="formrow" style="margin:0">
+        <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition:</label>
+        <select id="footballLeague">${leagueOptions}</select>
+        <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
       </div>
     </div>
 
@@ -1210,16 +1247,11 @@ function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
     </div>
 
     <div class="panel">
-      <div class="formrow">
-        <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Select Competition:</label>
-        <select id="footballLeague">${options}</select>
-        <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
-      </div>
-      <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading fixtures…</div></div>
+      <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading worldwide fixtures…</div></div>
     </div>
   `;
   const select = $('#footballLeague');
-  const refresh = () => { state.league = select.value; loadFootballScores(state.league, $('#footballScores'), 30); };
+  const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
   select.onchange = refresh;
   $('#refreshFootball').onclick = refresh;
   refresh();

@@ -1033,35 +1033,42 @@ function normalizeTeamName(str) {
 
 function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
   const normHome = normalizeTeamName(homeTeam);
-  const normAway = normalizeTeamName(awayTeam);
+  const normAway = normalizeTeamName(homeTeam);
   const normLeague = (leagueName || '').toLowerCase();
   const channels = currentIptvChannels || [];
 
-  let directBoth = channels.filter(c => {
-    const title = (c.name || '').toLowerCase();
-    return (normHome && title.includes(normHome)) && (normAway && title.includes(normAway));
-  });
-  if(directBoth.length) return removeDuplicateServers(directBoth);
-
-  let singleTeam = channels.filter(c => {
+  let matches = channels.filter(c => {
     const title = (c.name || '').toLowerCase();
     return (normHome && title.includes(normHome)) || (normAway && title.includes(normAway));
   });
 
+  let keyword = normLeague;
+  if(keyword.includes('turkey') || keyword.includes('super lig')) keyword = 'turk';
+  else if(keyword.includes('saudi') || keyword.includes('pro')) keyword = 'sport';
+  else if(keyword.includes('portugal') || keyword.includes('liga')) keyword = 'sport tv';
+  else if(keyword.includes('argentina')) keyword = 'tnt';
+
   let leagueMatches = channels.filter(c => {
     const title = (c.name || '').toLowerCase();
     const group = (c.group || '').toLowerCase();
-    return normLeague && (title.includes(normLeague) || group.includes(normLeague));
+    return (keyword && (title.includes(keyword) || group.includes(keyword))) ||
+           (normLeague && (title.includes(normLeague) || group.includes(normLeague)));
   });
+  matches = [...matches, ...leagueMatches];
 
-  let defaultSports = channels.filter(c => {
+  let internationalPool = channels.filter(c => {
     const name = (c.name || '').toLowerCase();
-    const group = (c.group || '').toLowerCase();
-    return group.includes('sport') || name.includes('bein') || name.includes('sky') || name.includes('espn') || name.includes('dazn') || name.includes('euro') || name.includes('5sport') || name.includes('tnt');
+    const g = (c.group || '').toLowerCase();
+    return g.includes('sport') || name.includes('sky') || name.includes('tnt') || name.includes('espn') || name.includes('canal+') || name.includes('arena') || name.includes('fox');
   });
 
-  const combined = [...singleTeam, ...leagueMatches, ...defaultSports];
-  return removeDuplicateServers(combined).slice(0, 10);
+  const combined = [...matches, ...internationalPool];
+  const unique = removeDuplicateServers(combined);
+
+  const hash = (homeTeam + awayTeam).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const startIndex = hash % Math.max(1, unique.length - 8);
+
+  return unique.slice(startIndex, startIndex + 10);
 }
 
 function removeDuplicateServers(list) {

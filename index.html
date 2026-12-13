@@ -208,6 +208,23 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   font-weight: 850;
   align-self: flex-start;
 }
+.broadcast-player-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 360px;
+  max-height: 70vh;
+  background: #000;
+  display: block;
+}
+
+.broadcast-player-frame iframe,
+.broadcast-player-frame video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  object-fit: contain;
+}
 </style>
 </head>
 <body>
@@ -1083,14 +1100,14 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
       </div>
 
-      <!-- WIDE VIDEO STAGE WITH LOADING OVERLAY -->
-      <div style="position:relative;aspect-ratio:16/9;background:#000;width:100%">
+      <!-- WIDE VIDEO STAGE USING .broadcast-player-frame -->
+      <div class="broadcast-player-frame" style="position:relative">
         <div id="streamLoadingOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:#000ee;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:5;gap:10px">
           <div class="spinner" style="width:40px;height:40px;border-width:4px;border-top-color:#00dc82"></div>
           <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
           <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
         </div>
-        <iframe id="activeWidePlayerFrame" style="width:100%;height:100%;border:0;display:block" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+        <iframe id="activeWidePlayerFrame" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
       </div>
 
       <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->

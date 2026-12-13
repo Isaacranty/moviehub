@@ -209,7 +209,13 @@ async def stream_proxy(url: str, request: Request):
             "Accept": "*/*",
             "Accept-Language": "en-US,en;q=0.9"
         }
-        if "brightcove" not in url and "fastly" not in url:
+        if "brightcove" in url or "fastly" in url:
+            headers["Referer"] = "https://www.manutd.com/"
+            headers["Origin"] = "https://www.manutd.com"
+        elif "amagi.tv" in url:
+            headers["Referer"] = "https://www.rakuten.tv/"
+            headers["Origin"] = "https://www.rakuten.tv"
+        else:
             headers["Referer"] = f"{base_prefix}/"
             headers["Origin"] = base_prefix
 

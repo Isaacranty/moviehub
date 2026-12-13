@@ -1050,44 +1050,36 @@ function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {
 
 function openMovieBayMatchModal(homeName, awayName, leagueName) {
   const modal = $('#trailerModal');
-  const modalTitle = $('#trailerModalTitle');
   if(!modal) return;
 
   const matchTitle = `${homeName} vs ${awayName}`;
-  modalTitle.textContent = `⚽ LIVE: ${matchTitle} (${leagueName})`;
-
   const matched = getDynamicMatchServers(homeName, awayName, leagueName);
-  const defaultStream = matched.length ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(matched[0].url)}` : 'https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1';
 
   modal.innerHTML = `
-    <div style="width:min(900px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc8244;border-radius:24px;overflow:hidden;box-shadow:var(--shadow)">
+    <div style="width:min(780px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc8266;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #0009">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(90deg,#0c2340,#151d2c);border-bottom:1px solid var(--line)">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:11px">🎬 MOVIEBAY LIVE MATCH BROADCAST</span>
-          <h3 style="margin:2px 0 0;font-size:17px;color:#fff">${esc(matchTitle)}</h3>
-          <p class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Dynamic IPTV Match Servers</p>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">STEP 1: SELECT MATCH STREAM SERVER</span>
+          <h3 style="margin:2px 0 0;font-size:18px;color:#fff">⚽ ${esc(matchTitle)}</h3>
+          <p class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Choose an available IPTV broadcast server below</p>
         </div>
-        <button style="background:transparent;border:0;color:var(--muted);font-size:20px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
       </div>
 
-      <div style="position:relative;aspect-ratio:16/9;background:#000">
-        <iframe id="movieBayStreamFrame" style="width:100%;height:100%;border:0" src="${esc(defaultStream)}" allow="fullscreen; autoplay; encrypted-media" title="Match Stream"></iframe>
-      </div>
-
-      <div style="padding:18px">
-        <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:10px">⚡ Available Match Stream Servers (${matched.length} .m3u feeds found for ${esc(matchTitle)}):</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">
+      <div style="padding:20px">
+        <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:12px">📡 Available Live Servers for ${esc(matchTitle)}:</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px">
           ${matched.length ? matched.map((c, idx) => `
-            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center">
+            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="openDedicatedStreamPlayer('${esc(c.url)}', '${esc(c.name)}', '${esc(matchTitle)}', '${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">
               <div>
-                <strong style="font-size:13px;color:var(--text)">${esc(c.name)}</strong>
-                <div class="small muted">${esc(c.group || 'Live Sports')} · Quality: HD</div>
+                <strong style="font-size:14px;color:var(--text)">${esc(c.name)}</strong>
+                <div class="small muted" style="margin-top:2px">${esc(c.group || 'Sports Channel')} · Quality: HD 1080p</div>
               </div>
-              <button class="btn" style="padding:6px 12px;font-size:11px;background:#00dc82;color:#000;font-weight:900" onclick="$('#movieBayStreamFrame').src='${esc(BACKEND_URL + '/api/proxy/stream?url=' + encodeURIComponent(c.url))}'">▶ Stream Live</button>
+              <button class="btn" style="padding:6px 14px;font-size:11px;background:#00dc82;color:#000;font-weight:900;border-radius:8px">▶ Launch Player</button>
             </div>
           `).join('') : `
-            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;grid-column:1/-1">
-              <span class="small muted">Default HD Broadcast Feed active.</span>
+            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;grid-column:1/-1">
+              <span class="small muted">No active match servers found. Default broadcast feed active.</span>
             </div>
           `}
         </div>
@@ -1096,6 +1088,51 @@ function openMovieBayMatchModal(homeName, awayName, leagueName) {
   `;
 
   modal.classList.remove('hide');
+}
+
+function openDedicatedStreamPlayer(streamUrl, channelName, matchTitle, homeName, awayName, leagueName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  const proxiedUrl = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}`;
+  const matchedServers = getDynamicMatchServers(homeName, awayName, leagueName);
+
+  modal.innerHTML = `
+    <div style="width:min(950px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;overflow:hidden;box-shadow:0 25px 70px #000e">
+      <!-- PLAYER STAGE TOPBAR WITH BACK BUTTON -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn ghost" style="padding:6px 12px;font-size:12px;color:#00dc82;border:1px solid #00dc8244" onclick="openMovieBayMatchModal('${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">← Back to Servers</button>
+          <div>
+            <span style="color:#00dc82;font-weight:900;font-size:11px">🔴 STEP 2: LIVE BROADCAST PLAYER</span>
+            <h3 style="margin:0;font-size:16px;color:#fff">${esc(matchTitle)}</h3>
+          </div>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <!-- VIDEO STAGE IFRAME -->
+      <div style="position:relative;aspect-ratio:16/9;background:#000">
+        <iframe id="activeDedicatedPlayerFrame" style="width:100%;height:100%;border:0" src="${esc(proxiedUrl)}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+      </div>
+
+      <!-- STREAM PLAYER FOOTER TOOLBAR -->
+      <div style="padding:16px 20px;background:var(--surface2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div>
+          <span class="small muted">Active Channel:</span>
+          <strong id="activeChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${esc(channelName)}</strong>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="small muted">Switch Server:</span>
+          ${matchedServers.map(s => `
+            <button class="btn ghost" style="padding:4px 8px;font-size:11px;color:${s.name === channelName ? '#00dc82' : 'var(--text)'}" onclick="$('#activeDedicatedPlayerFrame').src='${esc(BACKEND_URL + '/api/proxy/stream?url=' + encodeURIComponent(s.url))}'; $('#activeChannelName').textContent='${esc(s.name)}';">
+              ${esc(s.name)}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 function watchMatchLive(homeName, awayName, leagueName) {
@@ -3469,6 +3506,17 @@ async function unlockAdminDashboard() {
     console.error('Admin dashboard fetch error:', e);
   }
 }
+
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.location.hash = '#/';
+  }
+}
+
+window.addEventListener('popstate', render);
+window.addEventListener('hashchange', render);
 
 function render(){
   const hash=location.hash.replace(/^#\/?/,'');

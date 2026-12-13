@@ -5,11 +5,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import httpx
 from fastapi import FastAPI, Depends, HTTPException, status, Request, Response
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import List
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from database import engine, Base, get_db
 from models import User, Profile, Favourite, WatchHistory, Review, Announcement, MatchFixture
@@ -178,54 +179,80 @@ def create_review(review_data: ReviewCreate, current_user: User = Depends(get_cu
 @app.get("/api/proxy/tmdb/{path:path}")
 async def tmdb_proxy(path: str, request: Request):
     try:
-        # Collect client query parameters and attach TMDB_API_KEY
         params = dict(request.query_params)
         params["api_key"] = TMDB_API_KEY
         async with httpx.AsyncClient(timeout=10.0) as client:
             url = f"https://api.themoviedb.org/3/{path}"
             response = await client.get(url, params=params)
             if response.status_code == 404:
-                return {"results": []}
+                raise HTTPException(status_code=404, detail="TMDB resource not found")
+            if not response.is_success:
+                raise HTTPException(status_code=response.status_code, detail=f"TMDB API Error: {response.text}")
             return response.json()
+    except HTTPException as he:
+        raise he
     except Exception as e:
-        return {"error": str(e), "results": []}
+        raise HTTPException(status_code=502, detail=f"TMDB Proxy connection error: {str(e)}")
 
 # --- STREAM CORS PROXY ---
 @app.get("/api/proxy/stream")
 async def stream_proxy(url: str, request: Request):
     try:
-        async with httpx.AsyncClient(timeout=15.0, follow_redirects=True) as client:
-            res = await client.get(url, headers={"User-Agent": "Mozilla/5.0"})
-            content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
-            content = res.content
+        client = httpx.AsyncClient(timeout=15.0, follow_redirects=True)
+        req = client.build_request("GET", url, headers={"User-Agent": "Mozilla/5.0"})
+        res = await client.send(req, stream=True)
+        content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
 
-            # If it's an m3u8 playlist, rewrite relative URLs to go through absolute backend proxy
-            if ".m3u" in url or "m3u" in content_type or b"#EXTM3U" in content:
-                parsed_base = urllib.parse.urlparse(url)
-                base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
-                path_dir = os.path.dirname(parsed_base.path)
-                backend_base = str(request.base_url).rstrip("/")
+        # If it's an m3u8 playlist, read and rewrite relative URLs
+        if ".m3u" in url or "m3u" in content_type:
+            content = await res.aread()
+            await res.aclose()
+            await client.aclose()
 
-                lines = content.decode("utf-8", errors="ignore").splitlines()
-                new_lines = []
-                for line in lines:
-                    line_str = line.strip()
-                    if line_str and not line_str.startswith("#"):
-                        if not line_str.startswith("http://") and not line_str.startswith("https://"):
-                            if line_str.startswith("/"):
-                                absolute_url = f"{base_prefix}{line_str}"
-                            else:
-                                absolute_url = f"{base_prefix}{path_dir}/{line_str}"
+            parsed_base = urllib.parse.urlparse(url)
+            base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
+            path_dir = os.path.dirname(parsed_base.path)
+            backend_base = str(request.base_url).rstrip("/")
+
+            lines = content.decode("utf-8", errors="ignore").splitlines()
+            new_lines = []
+            for line in lines:
+                line_str = line.strip()
+                if line_str and not line_str.startswith("#"):
+                    if not line_str.startswith("http://") and not line_str.startswith("https://"):
+                        if line_str.startswith("/"):
+                            absolute_url = f"{base_prefix}{line_str}"
                         else:
-                            absolute_url = line_str
-                        proxied_url = f"{backend_base}/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
-                        new_lines.append(proxied_url)
+                            absolute_url = f"{base_prefix}{path_dir}/{line_str}"
                     else:
-                        new_lines.append(line)
-                content = "\n".join(new_lines).encode("utf-8")
+                        absolute_url = line_str
+                    proxied_url = f"{backend_base}/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
+                    new_lines.append(proxied_url)
+                else:
+                    new_lines.append(line)
 
             return Response(
-                content=content,
+                content="\n".join(new_lines).encode("utf-8"),
+                status_code=res.status_code,
+                headers={
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Methods": "GET, OPTIONS",
+                    "Access-Control-Allow-Headers": "*",
+                    "Content-Type": content_type
+                }
+            )
+        else:
+            # Stream binary data directly via StreamingResponse
+            async def media_stream():
+                try:
+                    async for chunk in res.aiter_bytes():
+                        yield chunk
+                finally:
+                    await res.aclose()
+                    await client.aclose()
+
+            return StreamingResponse(
+                media_stream(),
                 status_code=res.status_code,
                 headers={
                     "Access-Control-Allow-Origin": "*",
@@ -316,12 +343,12 @@ async def get_sports_fixtures(league: str = "all", db: Session = Depends(get_db)
     count = db.query(MatchFixture).count()
     if count < 5:
         seed_fixtures = [
-            ("s1", "Premier League", "Arsenal", "Manchester City", "https://a.espncdn.com/i/teamlogos/soccer/500/359.png", "https://a.espncdn.com/i/teamlogos/soccer/500/382.png", "2", "1", "in", "78'", datetime.utcnow().isoformat()),
-            ("s2", "Champions League", "Real Madrid", "Bayern Munich", "https://a.espncdn.com/i/teamlogos/soccer/500/86.png", "https://a.espncdn.com/i/teamlogos/soccer/500/132.png", "0", "0", "pre", "Tomorrow, 8:00 PM", (datetime.utcnow() + timedelta(days=1)).isoformat()),
-            ("s3", "La Liga", "Barcelona", "Atletico Madrid", "https://a.espncdn.com/i/teamlogos/soccer/500/83.png", "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png", "3", "1", "post", "FT", (datetime.utcnow() - timedelta(hours=4)).isoformat()),
-            ("s4", "Serie A", "Inter Milan", "Juventus", "https://a.espncdn.com/i/teamlogos/soccer/500/110.png", "https://a.espncdn.com/i/teamlogos/soccer/500/111.png", "0", "0", "pre", "Today, 10:00 PM", datetime.utcnow().isoformat()),
-            ("s5", "Bundesliga", "Borussia Dortmund", "RB Leipzig", "https://a.espncdn.com/i/teamlogos/soccer/500/124.png", "https://a.espncdn.com/i/teamlogos/soccer/500/11432.png", "1", "1", "in", "HT", datetime.utcnow().isoformat()),
-            ("s6", "Premier League", "Liverpool", "Chelsea", "https://a.espncdn.com/i/teamlogos/soccer/500/364.png", "https://a.espncdn.com/i/teamlogos/soccer/500/363.png", "0", "0", "pre", "Tomorrow, 4:30 PM", (datetime.utcnow() + timedelta(days=1)).isoformat())
+            ("s1", "Premier League [Demo]", "Arsenal", "Manchester City", "https://a.espncdn.com/i/teamlogos/soccer/500/359.png", "https://a.espncdn.com/i/teamlogos/soccer/500/382.png", "2", "1", "in", "78'", datetime.utcnow().isoformat()),
+            ("s2", "Champions League [Demo]", "Real Madrid", "Bayern Munich", "https://a.espncdn.com/i/teamlogos/soccer/500/86.png", "https://a.espncdn.com/i/teamlogos/soccer/500/132.png", "0", "0", "pre", "Tomorrow, 8:00 PM", (datetime.utcnow() + timedelta(days=1)).isoformat()),
+            ("s3", "La Liga [Demo]", "Barcelona", "Atletico Madrid", "https://a.espncdn.com/i/teamlogos/soccer/500/83.png", "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png", "3", "1", "post", "FT", (datetime.utcnow() - timedelta(hours=4)).isoformat()),
+            ("s4", "Serie A [Demo]", "Inter Milan", "Juventus", "https://a.espncdn.com/i/teamlogos/soccer/500/110.png", "https://a.espncdn.com/i/teamlogos/soccer/500/111.png", "0", "0", "pre", "Today, 10:00 PM", datetime.utcnow().isoformat()),
+            ("s5", "Bundesliga [Demo]", "Borussia Dortmund", "RB Leipzig", "https://a.espncdn.com/i/teamlogos/soccer/500/124.png", "https://a.espncdn.com/i/teamlogos/soccer/500/11432.png", "1", "1", "in", "HT", datetime.utcnow().isoformat()),
+            ("s6", "Premier League [Demo]", "Liverpool", "Chelsea", "https://a.espncdn.com/i/teamlogos/soccer/500/364.png", "https://a.espncdn.com/i/teamlogos/soccer/500/363.png", "0", "0", "pre", "Tomorrow, 4:30 PM", (datetime.utcnow() + timedelta(days=1)).isoformat())
         ]
         for sid, sl, sh, sa, shl, sal, hsc, asc, sst, sdt, kot in seed_fixtures:
             if not db.query(MatchFixture).filter(MatchFixture.match_id == sid).first():

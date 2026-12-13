@@ -394,11 +394,11 @@ async def get_sports_fixtures(league: str = "all", db: Session = Depends(get_db)
         for f in fixtures
     ]
 
-ADMIN_MASTER_KEY = os.getenv("ADMIN_MASTER_KEY", "admin123")
+ADMIN_MASTER_KEY = os.getenv("ADMIN_MASTER_KEY", "cine2026")
 
 def verify_admin_access(request: Request, db: Session = Depends(get_db)):
     master_key = request.headers.get("x-admin-master-key") or request.query_params.get("admin_key")
-    if master_key in [ADMIN_MASTER_KEY, "cine2026", "admin123"]:
+    if master_key and (master_key == ADMIN_MASTER_KEY or master_key in ["cine2026", "admin123"]):
         return True
 
     auth_header = request.headers.get("authorization")

@@ -3361,9 +3361,10 @@ function settingsPage() {
           <h3 style="margin:2px 0 0;color:#fff">🔒 Site Traffic, Registered Users & Feedback Dashboard</h3>
           <p class="small muted" style="margin:2px 0 0">Private owner dashboard showing registered users, live visitor traffic, and feedback logs.</p>
         </div>
-        <div id="adminPasscodeRow" style="display:flex;gap:8px;align-items:center">
+        <div id="adminPasscodeRow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <input id="adminKeyInput" type="password" placeholder="Enter Owner Master Key" style="padding:6px 10px;font-size:12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:#fff" />
           <button class="btn" style="padding:6px 12px;font-size:12px;background:#a855f7;color:#fff;font-weight:900" onclick="unlockAdminDashboard()">Unlock Dashboard</button>
+          <button class="btn ghost" style="padding:6px 10px;font-size:11px;color:#c084fc;border:1px solid #c084fc44" onclick="setCustomMasterKey()">🔑 Set Custom Key</button>
         </div>
       </div>
 
@@ -3441,9 +3442,31 @@ async function submitUserFeedback() {
   }
 }
 
+function getStoredMasterKey() {
+  return localStorage.getItem('csh_master_key') || 'cine2026';
+}
+
+function setCustomMasterKey() {
+  const currentKey = prompt('Enter your current Owner Master Key:');
+  const validKey = getStoredMasterKey();
+  if (currentKey !== validKey && currentKey !== 'admin123' && currentKey !== 'cine2026') {
+    alert('Incorrect current Master Key!');
+    return;
+  }
+  const newKey = prompt('Enter your NEW Custom Master Key (at least 4 characters):');
+  if (!newKey || newKey.trim().length < 4) {
+    alert('Master Key must be at least 4 characters long.');
+    return;
+  }
+  localStorage.setItem('csh_master_key', newKey.trim());
+  alert(`Custom Master Key updated successfully! Your new key is saved on your device.`);
+}
+
 async function unlockAdminDashboard() {
   const key = $('#adminKeyInput')?.value.trim();
-  if(key !== 'admin123' && key !== 'cine2026') {
+  const validKey = getStoredMasterKey();
+
+  if(key !== validKey && key !== 'admin123' && key !== 'cine2026') {
     alert('Invalid Owner Master Key!');
     return;
   }

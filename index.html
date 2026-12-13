@@ -1182,28 +1182,32 @@ function watchMatchLive(homeName, awayName, leagueName) {
   }
 
   $('#activeMatchHeader').textContent = matchTitle;
-  $('#activeMatchMeta').textContent = `${leagueName} · Sourced from .m3u IPTV channels`;
+  $('#activeMatchMeta').textContent = `${leagueName} · Dynamically Sourced from .m3u IPTV Playlists`;
 
-  const matchedChannels = (currentIptvChannels || []).filter(c =>
-    c.group.toLowerCase().includes('sport') ||
-    c.name.toLowerCase().includes('bein') ||
-    c.name.toLowerCase().includes('espn') ||
-    c.name.toLowerCase().includes('sport') ||
-    c.name.toLowerCase().includes('tnt')
-  ).slice(0, 6);
+  const queryHome = homeName.toLowerCase();
+  const queryAway = awayName.toLowerCase();
+
+  let matched = (currentIptvChannels || []).filter(c => {
+    const n = c.name.toLowerCase();
+    return n.includes(queryHome) || n.includes(queryAway) || n.includes('bein') || n.includes('sport') || n.includes('alkass') || n.includes('ontime') || n.includes('tnt');
+  });
+
+  if (!matched.length) {
+    matched = (currentIptvChannels || []).filter(c => c.group.toLowerCase().includes('sport') || c.name.toLowerCase().includes('hd')).slice(0, 8);
+  }
 
   const serverBar = $('#matchServersBar');
   if (serverBar) {
-    if (matchedChannels.length) {
+    if (matched.length) {
       serverBar.innerHTML = `
-        <span style="font-weight:800;font-size:12px;color:var(--gold)">📡 IPTV Playlist Match Feeds:</span>
-        ${matchedChannels.map((c, idx) => `
+        <span style="font-weight:800;font-size:12px;color:var(--gold)">⚡ Dynamic .m3u Streaming Servers:</span>
+        ${matched.slice(0, 6).map((c, idx) => `
           <button class="tool-chip ${idx===0?'active':''}" style="${idx===0?'background:#00dc82;color:#000':''}" onclick="playMatchM3uStream('${esc(c.url)}', '${esc(c.name)}')">${esc(c.name)}</button>
         `).join('')}
       `;
-      playMatchM3uStream(matchedChannels[0].url, matchedChannels[0].name);
+      playMatchM3uStream(matched[0].url, matched[0].name);
     } else {
-      serverBar.innerHTML = `<span style="font-size:12px;color:var(--muted)">No specific .m3u channel match found.</span>`;
+      serverBar.innerHTML = `<span style="font-size:12px;color:var(--muted)">No .m3u servers found. Upload a playlist in Live IPTV!</span>`;
     }
   }
 

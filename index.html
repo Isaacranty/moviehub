@@ -270,7 +270,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   </div>
 </div>
 
-<div id="trailerModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000f;z-index:99999;display:grid;place-items:center;padding:20px">
+<div id="trailerModal" class="hide" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#000d;z-index:99999;display:grid;place-items:center;padding:20px;overflow-y:auto;backdrop-filter:blur(10px)">
   <div style="width:min(900px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)">
     <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:var(--surface2);border-bottom:1px solid var(--line)">
       <h3 id="trailerModalTitle" style="margin:0;font-size:16px;color:var(--gold)">🎬 Official HD Trailer</h3>
@@ -1056,8 +1056,8 @@ function openMovieBayMatchModal(homeName, awayName, leagueName) {
   const matched = getDynamicMatchServers(homeName, awayName, leagueName);
 
   modal.innerHTML = `
-    <div style="width:min(780px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc8266;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px #0009">
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(90deg,#0c2340,#151d2c);border-bottom:1px solid var(--line)">
+    <div style="width:min(780px,calc(100% - 32px));max-height:88vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc8266;border-radius:24px;box-shadow:0 20px 60px #0009">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:linear-gradient(90deg,#0c2340,#151d2c);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10">
         <div>
           <span style="color:#00dc82;font-weight:900;font-size:11px">STEP 1: SELECT MATCH STREAM SERVER</span>
           <h3 style="margin:2px 0 0;font-size:18px;color:#fff">⚽ ${esc(matchTitle)}</h3>
@@ -1098,9 +1098,9 @@ function openDedicatedStreamPlayer(streamUrl, channelName, matchTitle, homeName,
   const matchedServers = getDynamicMatchServers(homeName, awayName, leagueName);
 
   modal.innerHTML = `
-    <div style="width:min(950px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;overflow:hidden;box-shadow:0 25px 70px #000e">
+    <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
       <!-- PLAYER STAGE TOPBAR WITH BACK BUTTON -->
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10">
         <div style="display:flex;align-items:center;gap:12px">
           <button class="btn ghost" style="padding:6px 12px;font-size:12px;color:#00dc82;border:1px solid #00dc8244" onclick="openMovieBayMatchModal('${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">← Back to Servers</button>
           <div>
@@ -1112,20 +1112,20 @@ function openDedicatedStreamPlayer(streamUrl, channelName, matchTitle, homeName,
       </div>
 
       <!-- VIDEO STAGE IFRAME -->
-      <div style="position:relative;aspect-ratio:16/9;background:#000">
-        <iframe id="activeDedicatedPlayerFrame" style="width:100%;height:100%;border:0" src="${esc(proxiedUrl)}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+      <div style="position:relative;aspect-ratio:16/9;background:#000;width:100%">
+        <iframe id="activeDedicatedPlayerFrame" style="width:100%;height:100%;border:0;display:block" src="${esc(proxiedUrl)}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
       </div>
 
       <!-- STREAM PLAYER FOOTER TOOLBAR -->
-      <div style="padding:16px 20px;background:var(--surface2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <div>
-          <span class="small muted">Active Channel:</span>
-          <strong id="activeChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${esc(channelName)}</strong>
+      <div style="padding:16px 20px;background:var(--surface2);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="small muted">Active Broadcast Channel:</span>
+          <strong id="activeChannelName" style="color:var(--gold);font-size:13px">${esc(channelName)}</strong>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <span class="small muted">Switch Server:</span>
+        <div style="display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:100%;padding-bottom:6px">
+          <span class="small muted" style="white-space:nowrap">Switch Server:</span>
           ${matchedServers.map(s => `
-            <button class="btn ghost" style="padding:4px 8px;font-size:11px;color:${s.name === channelName ? '#00dc82' : 'var(--text)'}" onclick="$('#activeDedicatedPlayerFrame').src='${esc(BACKEND_URL + '/api/proxy/stream?url=' + encodeURIComponent(s.url))}'; $('#activeChannelName').textContent='${esc(s.name)}';">
+            <button class="btn ghost" style="padding:5px 10px;font-size:11px;white-space:nowrap;color:${s.name === channelName ? '#00dc82' : 'var(--text)'};border-color:${s.name === channelName ? '#00dc82' : 'var(--line)'}" onclick="$('#activeDedicatedPlayerFrame').src='${esc(BACKEND_URL + '/api/proxy/stream?url=' + encodeURIComponent(s.url))}'; $('#activeChannelName').textContent='${esc(s.name)}';">
               ${esc(s.name)}
             </button>
           `).join('')}

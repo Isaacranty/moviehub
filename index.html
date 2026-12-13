@@ -1060,6 +1060,10 @@ function removeDuplicateServers(list) {
 }
 
 async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
+  openMatchPlayerWide(homeName, awayName, leagueName);
+}
+
+async function openMatchPlayerWide(homeName, awayName, leagueName) {
   const modal = $('#trailerModal');
   if(!modal) return;
 
@@ -1067,18 +1071,45 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
   const candidates = discoverServerForMatch(homeName, awayName, leagueName);
 
   modal.innerHTML = `
-    <div style="width:min(550px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;text-align:center;box-shadow:0 25px 70px #000e">
-      <div class="spinner" style="width:40px;height:40px;border-width:4px;margin:0 auto 16px;border-top-color:#00dc82"></div>
-      <h3 style="margin:0 0 6px;color:#fff;font-size:18px">🔍 Auto-Discovering Match Servers...</h3>
-      <p class="small muted" style="margin:0 0 16px">Analyzing EPG, broadcast titles & probing live servers for <strong>${esc(matchTitle)}</strong>...</p>
-
-      <div id="probeProgressStatus" style="font-size:12px;color:var(--gold);background:var(--surface2);padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-bottom:16px">
-        Probing Server 1 of ${candidates.length}: ${esc(candidates[0]?.name || 'Default Feed')}...
+    <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
+      <!-- WIDE MODAL TOPBAR -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div>
+            <span style="color:#00dc82;font-weight:900;font-size:11px">🔴 CINESPORT LIVE BROADCAST STAGE</span>
+            <h3 style="margin:0;font-size:16px;color:#fff">⚽ ${esc(matchTitle)}</h3>
+          </div>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
       </div>
 
-      <div style="display:flex;justify-content:center;gap:10px">
-        <button class="btn ghost" style="padding:6px 14px;font-size:12px;color:#00dc82;border:1px solid #00dc8244" onclick="openMovieBayMatchModal('${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">📋 View All Servers Manually</button>
-        <button class="btn ghost" style="padding:6px 14px;font-size:12px;color:var(--muted)" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕ Cancel</button>
+      <!-- WIDE VIDEO STAGE WITH LOADING OVERLAY -->
+      <div style="position:relative;aspect-ratio:16/9;background:#000;width:100%">
+        <div id="streamLoadingOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:#000ee;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:5;gap:10px">
+          <div class="spinner" style="width:40px;height:40px;border-width:4px;border-top-color:#00dc82"></div>
+          <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
+          <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
+        </div>
+        <iframe id="activeWidePlayerFrame" style="width:100%;height:100%;border:0;display:block" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+      </div>
+
+      <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->
+      <div style="padding:16px 20px;background:var(--surface2);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <span class="small muted">Active Broadcast Channel:</span>
+            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">Resolving...</strong>
+          </div>
+          <span class="small muted">${esc(leagueName)}</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:100%;padding-bottom:6px" id="wideServerPillsContainer">
+          <span class="small muted" style="white-space:nowrap">Switch Server:</span>
+          ${candidates.map(s => `
+            <button class="btn ghost" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid var(--line)" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name)}')">
+              ${esc(s.name)}
+            </button>
+          `).join('')}
+        </div>
       </div>
     </div>
   `;
@@ -1087,8 +1118,8 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
   let selected = candidates[0];
   for (let i = 0; i < candidates.length; i++) {
     const s = candidates[i];
-    const statusEl = $('#probeProgressStatus');
-    if (statusEl) statusEl.textContent = `Probing Server ${i + 1} of ${candidates.length}: ${s.name}...`;
+    const loadingText = $('#streamLoadingText');
+    if(loadingText) loadingText.textContent = `Probing Server ${i + 1} of ${candidates.length}: ${s.name}...`;
 
     try {
       const probeRes = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, { method: 'GET' });
@@ -1099,7 +1130,30 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
     } catch(e) {}
   }
 
-  openDedicatedStreamPlayer(selected.url, selected.name, matchTitle, homeName, awayName, leagueName);
+  const iframe = $('#activeWidePlayerFrame');
+  const chanNameEl = $('#activeWideChannelName');
+  const overlay = $('#streamLoadingOverlay');
+
+  if(iframe && selected) {
+    iframe.src = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(selected.url)}`;
+    if(chanNameEl) chanNameEl.textContent = selected.name;
+    if(overlay) {
+      setTimeout(() => overlay.style.display = 'none', 1000);
+    }
+  }
+}
+
+function switchWideStreamServer(streamUrl, channelName) {
+  const iframe = $('#activeWidePlayerFrame');
+  const chanNameEl = $('#activeWideChannelName');
+  const overlay = $('#streamLoadingOverlay');
+
+  if(overlay) overlay.style.display = 'flex';
+  if(iframe) {
+    iframe.src = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}`;
+    if(chanNameEl) chanNameEl.textContent = channelName;
+    setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 700);
+  }
 }
 
 function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {

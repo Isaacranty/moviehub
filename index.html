@@ -1124,28 +1124,25 @@ function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>⚽ Football Centre — Live Match Streams & Scores</h2>
-        <p>Select any match to open live broadcast servers, available streams, and video highlights.</p>
+        <h2>⚽ Football Centre — Live Match Streams & .m3u IPTV Feeds</h2>
+        <p>Select any match to instantly stream from your loaded .m3u IPTV sports channels.</p>
       </div>
     </div>
 
-    <!-- LIVE MATCH STREAM & AVAILABLE SERVERS STAGE -->
+    <!-- LIVE MATCH STREAM & AVAILABLE M3U IPTV SERVERS STAGE -->
     <div id="footballLiveStreamStage" class="panel" style="background:#0c0d0f;border:1px solid #00dc8244;padding:20px;margin-bottom:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 LIVE MATCH BROADCAST PLAYER</span>
+          <span style="color:#00dc82;font-weight:900;font-size:12px">🔴 .m3u IPTV LIVE MATCH BROADCAST</span>
           <h2 id="activeMatchHeader" style="margin:4px 0 0;font-size:18px">${esc(selectedMatchTitle || 'Select a fixture below to watch live')}</h2>
-          <p id="activeMatchMeta" class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Choose available server below</p>
+          <p id="activeMatchMeta" class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Powered by IPTV Playlist</p>
         </div>
       </div>
 
-      <!-- Available Servers Selector Bar -->
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px;background:var(--surface2);border-radius:12px;border:1px solid var(--line);align-items:center">
-        <span style="font-weight:800;font-size:12px;color:var(--gold)">⚡ Available Servers:</span>
-        <button class="tool-chip active" data-match-server="Server 1 (HD)" style="background:#00dc82;color:#000" onclick="switchMatchServer('Server 1 (HD)', '${esc(selectedMatchTitle || '')}')">🟢 Server 1 (HD Feed)</button>
-        <button class="tool-chip" data-match-server="Server 2 (Multi-Audio)" onclick="switchMatchServer('Server 2 (Multi-Audio)', '${esc(selectedMatchTitle || '')}')">🔵 Server 2 (Multi-Audio)</button>
-        <button class="tool-chip" data-match-server="Server 3 (Luganda Audio)" onclick="switchMatchServer('Server 3 (Luganda Audio)', '${esc(selectedMatchTitle || '')}')">🟣 Server 3 (Luganda Commentary)</button>
-        <button class="tool-chip" data-match-server="Match Highlights" onclick="switchMatchServer('Match Highlights', '${esc(selectedMatchTitle || '')}')">🎥 Match Highlights</button>
+      <!-- Available .m3u Servers Selector Bar -->
+      <div id="matchServersBar" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;padding:10px;background:var(--surface2);border-radius:12px;border:1px solid var(--line);align-items:center">
+        <span style="font-weight:800;font-size:12px;color:var(--gold)">⚡ Available .m3u IPTV Feeds:</span>
+        <button class="tool-chip active" data-match-server="Server 1 (HD)" style="background:#00dc82;color:#000" onclick="switchMatchServer('Server 1 (HD)', '${esc(selectedMatchTitle || '')}')">🟢 Default HD Stream</button>
       </div>
 
       <div class="player-container" style="border:1px solid #00dc8233">
@@ -1175,48 +1172,52 @@ function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   refresh();
 }
 
-const SPORTS_CHANNELS = {
-  'beIN Sports': 'https://www.livesoccertv.com/channels/bein-sports-en/',
-  'TNT Sports': 'https://www.wheresthematch.com/tnt-sports/',
-  'DAZN': 'https://www.dazn.com/',
-  'Live Soccer TV': 'https://www.livesoccertv.com/',
-  'Score808': 'https://score808.app/',
-  'Sky Sports': 'https://www.skysports.com/football'
-};
+function watchMatchLive(homeName, awayName, leagueName) {
+  const matchTitle = `${homeName} vs ${awayName}`;
+  const stage = $('#footballLiveStreamStage');
+  if(!stage) {
+    location.hash = '#/football';
+    setTimeout(() => watchMatchLive(homeName, awayName, leagueName), 300);
+    return;
+  }
 
-function watchSportsStream(matchTitle, leagueName) {
-  const stage = $('#sportsPlayerStage');
-  const title = $('#activeSportsTitle');
-  const iframe = $('#sportsIframe');
-  if(!stage || !title || !iframe) return;
-  title.textContent = `🔴 LIVE FIXTURE: ${matchTitle} (${leagueName})`;
-  iframe.src = `https://www.livesoccertv.com/search/${encodeURIComponent(matchTitle)}`;
+  $('#activeMatchHeader').textContent = matchTitle;
+  $('#activeMatchMeta').textContent = `${leagueName} · Sourced from .m3u IPTV channels`;
+
+  const matchedChannels = (currentIptvChannels || []).filter(c =>
+    c.group.toLowerCase().includes('sport') ||
+    c.name.toLowerCase().includes('bein') ||
+    c.name.toLowerCase().includes('espn') ||
+    c.name.toLowerCase().includes('sport') ||
+    c.name.toLowerCase().includes('tnt')
+  ).slice(0, 6);
+
+  const serverBar = $('#matchServersBar');
+  if (serverBar) {
+    if (matchedChannels.length) {
+      serverBar.innerHTML = `
+        <span style="font-weight:800;font-size:12px;color:var(--gold)">📡 IPTV Playlist Match Feeds:</span>
+        ${matchedChannels.map((c, idx) => `
+          <button class="tool-chip ${idx===0?'active':''}" style="${idx===0?'background:#00dc82;color:#000':''}" onclick="playMatchM3uStream('${esc(c.url)}', '${esc(c.name)}')">${esc(c.name)}</button>
+        `).join('')}
+      `;
+      playMatchM3uStream(matchedChannels[0].url, matchedChannels[0].name);
+    } else {
+      serverBar.innerHTML = `<span style="font-size:12px;color:var(--muted)">No specific .m3u channel match found.</span>`;
+    }
+  }
+
   stage.scrollIntoView({ behavior: 'smooth' });
 }
 
-function switchSportsChannel(channelName) {
-  const iframe = $('#sportsIframe');
-  const title = $('#activeSportsTitle');
-  if(!iframe) return;
-
-  document.querySelectorAll('[data-sports-channel]').forEach(b => {
-    b.classList.remove('active');
-    b.style.background = '';
-    b.style.color = '';
-  });
-
-  const activeBtn = document.querySelector(`[data-sports-channel="${channelName}"]`);
-  if(activeBtn) {
-    activeBtn.classList.add('active');
-    activeBtn.style.background = '#00dc82';
-    activeBtn.style.color = '#000';
+function playMatchM3uStream(url, channelName) {
+  const iframe = $('#matchStreamPlayer');
+  const proxyUrl = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(url)}`;
+  if (iframe) {
+    iframe.src = proxyUrl;
   }
-
-  if(title) title.textContent = `🔴 Live Broadcast: ${channelName} Broadcast Schedule`;
-
-  if (SPORTS_CHANNELS[channelName]) {
-    iframe.src = SPORTS_CHANNELS[channelName];
-  }
+  const meta = $('#activeMatchMeta');
+  if (meta) meta.textContent = `Streaming Live Feed: ${channelName}`;
 }
 
 function seriesPage(){

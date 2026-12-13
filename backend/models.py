@@ -101,3 +101,23 @@ class MatchFixture(Base):
     status_detail = Column(String, default="Schedule")
     kickoff_time = Column(String)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class Feedback(Base):
+    __tablename__ = "feedbacks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    email = Column(String, nullable=False)
+    category = Column(String, default="General")
+    rating = Column(Integer, default=5)
+    message = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+class VisitorLog(Base):
+    __tablename__ = "visitor_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ip_address = Column(String, index=True)
+    user_agent = Column(String)
+    page_viewed = Column(String, default="#/home")
+    visited_at = Column(DateTime, default=datetime.utcnow)

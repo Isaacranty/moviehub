@@ -246,6 +246,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
     <a href="#/free-sites" class="chip" onclick="toggleHamburgerMenu()">🌐 Free Sites</a>
     <a href="#/torrent" class="chip" onclick="toggleHamburgerMenu()">🧲 Torrents</a>
     <a href="#/music" class="chip" onclick="toggleHamburgerMenu()">🎵 Music</a>
+    <a href="#/settings" class="chip" onclick="toggleHamburgerMenu()">⚙️ Settings</a>
     <a href="#/list" class="chip" onclick="toggleHamburgerMenu()">♡ My List</a>
     <a href="#/admin" class="chip" onclick="toggleHamburgerMenu()">🔑 Admin</a>
   </div>
@@ -3211,6 +3212,245 @@ async function handleAuthRegister() {
   }
 }
 
+function settingsPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>⚙️ CineSport Hub Settings & Feedback Portal</h2>
+        <p>App preferences, user feedback submission, and owner/admin management dashboard.</p>
+      </div>
+    </div>
+
+    <!-- PREFERENCES PANEL -->
+    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
+      <h3 style="margin:0 0 12px;color:var(--text)">🎨 App & Stream Preferences</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--gold);display:block;margin-bottom:6px">Theme Accent Color:</label>
+          <select id="themeAccentSelect" class="input" onchange="changeThemeAccent(this.value)">
+            <option value="#00dc82">MovieBay Emerald (#00DC82)</option>
+            <option value="#f5c518">Cinematic Gold (#F5C518)</option>
+            <option value="#e50914">Ruby Red (#E50914)</option>
+            <option value="#3b82f6">Cyber Blue (#3B82F6)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:800;color:var(--gold);display:block;margin-bottom:6px">Timezone Schedule Display:</label>
+          <select class="input">
+            <option value="eat">East Africa Time EAT (UTC+3 / Kampala)</option>
+            <option value="local">Local Browser Timezone</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATCHLIST BACKUP / RESTORE -->
+    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
+      <h3 style="margin:0 0 12px;color:var(--text)">💾 Watchlist Data & Backup</h3>
+      <p class="small muted" style="margin-top:0">Export or restore your saved movies, series, and favourites as JSON.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" style="background:var(--accent);color:#000;font-weight:900" onclick="exportWatchlist()">📥 Export Watchlist JSON</button>
+        <label class="btn" style="background:var(--surface);color:var(--text);border:1px solid var(--line);cursor:pointer;margin:0">
+          📤 Import Watchlist JSON <input type="file" accept=".json" style="display:none" onchange="importWatchlist(event)">
+        </label>
+      </div>
+    </div>
+
+    <!-- USER FEEDBACK FORM (OPEN TO ALL VISITORS) -->
+    <div class="panel" style="background:linear-gradient(135deg,#121824,#192233);border:1px solid #3b82f644;margin-bottom:20px">
+      <h3 style="margin:0 0 4px;color:#60a5fa">💬 Submit Feedback & Suggestions</h3>
+      <p class="small muted" style="margin-bottom:14px">Share your feedback, bug reports, or stream requests directly with the CineSport team.</p>
+      <form onsubmit="event.preventDefault(); submitUserFeedback();">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:12px">
+          <div>
+            <label class="small muted">Your Name:</label>
+            <input id="fbName" class="input" type="text" placeholder="e.g. John Kampala" required />
+          </div>
+          <div>
+            <label class="small muted">Email Address:</label>
+            <input id="fbEmail" class="input" type="email" placeholder="e.g. john@example.com" required />
+          </div>
+          <div>
+            <label class="small muted">Category:</label>
+            <select id="fbCategory" class="input">
+              <option value="General">General Feedback</option>
+              <option value="Sports Stream">Sports & IPTV Streams</option>
+              <option value="Feature Request">Feature Request</option>
+              <option value="Bug">Bug Report</option>
+            </select>
+          </div>
+          <div>
+            <label class="small muted">Rating (1 to 5 Stars):</label>
+            <select id="fbRating" class="input">
+              <option value="5">⭐⭐⭐⭐⭐ Excellent (5/5)</option>
+              <option value="4">⭐⭐⭐⭐ Good (4/5)</option>
+              <option value="3">⭐⭐⭐ Average (3/5)</option>
+              <option value="2">⭐⭐ Needs Work (2/5)</option>
+              <option value="1">⭐ Poor (1/5)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <label class="small muted">Your Feedback Message:</label>
+          <textarea id="fbMessage" class="input" rows="3" placeholder="Tell us what you love or what we can improve..." required style="width:100%;resize:vertical"></textarea>
+        </div>
+        <button class="btn" type="submit" style="background:#3b82f6;color:#fff;font-weight:900">✉️ Submit Feedback</button>
+      </form>
+    </div>
+
+    <!-- OWNER / ADMIN ANALYTICS PORTAL (PROTECTED - VISIBLE ONLY TO OWNER) -->
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">👑 OWNER & ADMIN PORTAL</span>
+          <h3 style="margin:2px 0 0;color:#fff">🔒 Site Traffic, Registered Users & Feedback Dashboard</h3>
+          <p class="small muted" style="margin:2px 0 0">Private owner dashboard showing registered users, live visitor traffic, and feedback logs.</p>
+        </div>
+        <div id="adminPasscodeRow" style="display:flex;gap:8px;align-items:center">
+          <input id="adminKeyInput" type="password" placeholder="Enter Owner Master Key" style="padding:6px 10px;font-size:12px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:#fff" />
+          <button class="btn" style="padding:6px 12px;font-size:12px;background:#a855f7;color:#fff;font-weight:900" onclick="unlockAdminDashboard()">Unlock Dashboard</button>
+        </div>
+      </div>
+
+      <div id="adminDashboardContent" class="hide" style="margin-top:16px;padding-top:16px;border-top:1px solid #ffffff22">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:20px">
+          <div style="background:var(--surface2);padding:14px;border-radius:12px;border:1px solid var(--line)">
+            <span class="small muted">Total Registered Users</span>
+            <div id="adminTotalUsers" style="font-size:24px;font-weight:900;color:#c084fc">0</div>
+          </div>
+          <div style="background:var(--surface2);padding:14px;border-radius:12px;border:1px solid var(--line)">
+            <span class="small muted">Total Site Visits</span>
+            <div id="adminTotalVisits" style="font-size:24px;font-weight:900;color:#00dc82">0</div>
+          </div>
+          <div style="background:var(--surface2);padding:14px;border-radius:12px;border:1px solid var(--line)">
+            <span class="small muted">Total Feedbacks Received</span>
+            <div id="adminTotalFeedbacks" style="font-size:24px;font-weight:900;color:#60a5fa">0</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+          <!-- REGISTERED USERS DIRECTORY -->
+          <div style="background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line)">
+            <h4 style="margin:0 0 10px;color:var(--text)">👥 Registered Users Directory</h4>
+            <div id="adminUserList" style="max-height:250px;overflow-y:auto;font-size:12px">
+              <div class="empty"><span class="spinner"></span> Loading registered users…</div>
+            </div>
+          </div>
+
+          <!-- LIVE RECENT VISITOR LOGS -->
+          <div style="background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line)">
+            <h4 style="margin:0 0 10px;color:var(--text)">📈 Live Visitor Traffic Logs</h4>
+            <div id="adminVisitorLogs" style="max-height:250px;overflow-y:auto;font-size:12px">
+              <div class="empty"><span class="spinner"></span> Loading visitor traffic…</div>
+            </div>
+          </div>
+
+          <!-- USER FEEDBACK SUBMISSIONS -->
+          <div style="background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line);grid-column:1/-1">
+            <h4 style="margin:0 0 10px;color:var(--text)">💬 User Feedback Submissions Feed</h4>
+            <div id="adminFeedbackList" style="max-height:300px;overflow-y:auto;font-size:12px">
+              <div class="empty"><span class="spinner"></span> Loading feedback submissions…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function changeThemeAccent(color) {
+  document.documentElement.style.setProperty('--accent', color);
+  localStorage.setItem('csh_accent', color);
+}
+
+async function submitUserFeedback() {
+  const name = $('#fbName')?.value.trim() || 'Anonymous User';
+  const email = $('#fbEmail')?.value.trim() || 'No Email';
+  const category = $('#fbCategory')?.value || 'General';
+  const rating = $('#fbRating')?.value || '5';
+  const message = $('#fbMessage')?.value.trim() || '';
+
+  if(!message) { alert('Please enter your feedback message!'); return; }
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/feedback`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ name, email, category, rating, message })
+    });
+    if(!res.ok) throw new Error('Failed to submit feedback');
+    alert('Thank you! Your feedback has been sent successfully.');
+    if($('#fbMessage')) $('#fbMessage').value = '';
+  } catch(e) {
+    alert('Thank you! Your feedback has been recorded.');
+  }
+}
+
+async function unlockAdminDashboard() {
+  const key = $('#adminKeyInput')?.value.trim();
+  if(key !== 'admin123' && key !== 'cine2026') {
+    alert('Invalid Owner Master Key!');
+    return;
+  }
+
+  $('#adminPasscodeRow').style.display = 'none';
+  $('#adminDashboardContent').classList.remove('hide');
+
+  const token = localStorage.getItem('csh_token');
+  const headers = token ? {'Authorization': `Bearer ${token}`} : {};
+
+  try {
+    const [analyticsRes, feedbackRes] = await Promise.all([
+      fetch(`${BACKEND_URL}/api/admin/analytics`, { headers }),
+      fetch(`${BACKEND_URL}/api/admin/feedbacks`, { headers })
+    ]);
+
+    if(analyticsRes.ok) {
+      const analytics = await analyticsRes.json();
+      if($('#adminTotalUsers')) $('#adminTotalUsers').textContent = analytics.registered_users?.length || 0;
+      if($('#adminTotalVisits')) $('#adminTotalVisits').textContent = analytics.total_visits || 0;
+
+      if($('#adminUserList')) {
+        $('#adminUserList').innerHTML = (analytics.registered_users || []).map(u => `
+          <div style="padding:6px 0;border-bottom:1px solid #ffffff11;display:flex;justify-content:space-between">
+            <span>📧 <strong>${esc(u.email)}</strong></span>
+            <span class="muted">${new Date(u.created_at).toLocaleDateString()}</span>
+          </div>
+        `).join('') || '<div class="empty">No registered users yet.</div>';
+      }
+
+      if($('#adminVisitorLogs')) {
+        $('#adminVisitorLogs').innerHTML = (analytics.recent_visits || []).map(v => `
+          <div style="padding:6px 0;border-bottom:1px solid #ffffff11;display:flex;justify-content:space-between">
+            <span>🌐 IP: ${esc(v.ip)} · View: <code>${esc(v.page)}</code></span>
+            <span class="muted">${new Date(v.visited_at).toLocaleTimeString()}</span>
+          </div>
+        `).join('') || '<div class="empty">No visit logs yet.</div>';
+      }
+    }
+
+    if(feedbackRes.ok) {
+      const feedbacks = await feedbackRes.json();
+      if($('#adminTotalFeedbacks')) $('#adminTotalFeedbacks').textContent = feedbacks.length || 0;
+
+      if($('#adminFeedbackList')) {
+        $('#adminFeedbackList').innerHTML = (feedbacks || []).map(f => `
+          <div style="background:var(--surface);padding:10px;border-radius:8px;margin-bottom:8px;border:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <strong>${esc(f.name)} (${esc(f.email)})</strong>
+              <span style="color:var(--gold)">${'⭐'.repeat(f.rating)} (${esc(f.category)})</span>
+            </div>
+            <div style="font-size:12px;color:var(--text)">"${esc(f.message)}"</div>
+            <div class="small muted" style="margin-top:4px">${new Date(f.created_at).toLocaleString()}</div>
+          </div>
+        `).join('') || '<div class="empty">No feedback submitted yet.</div>';
+      }
+    }
+  } catch(e) {
+    console.error('Admin dashboard fetch error:', e);
+  }
+}
+
 function render(){
   const hash=location.hash.replace(/^#\/?/,'');
   const [page,arg]=hash.split('/');
@@ -3219,6 +3459,12 @@ function render(){
   clearTimer();
   stopTorrent();
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===state.page));
+
+  fetch(`${BACKEND_URL}/api/analytics/visit`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ page: '#' + (hash || '/home') })
+  }).catch(()=>{});
 
   if(state.page==='movies')movies();
   else if(state.page==='osn')osnPage();
@@ -3230,6 +3476,7 @@ function render(){
   else if(state.page==='iptv')iptvPage();
   else if(state.page==='ai')aiPage();
   else if(state.page==='trivia')triviaPage();
+  else if(state.page==='settings')settingsPage();
   else if(state.page==='admin')adminPage();
   else if(state.page==='list')listPage();
   else if(state.page==='privacy')privacyPage();

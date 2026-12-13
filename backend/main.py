@@ -13,7 +13,7 @@ from typing import List
 from datetime import datetime, timedelta
 
 from database import engine, Base, get_db
-from models import User, Profile, Favourite, WatchHistory, Review, Announcement, MatchFixture
+from models import User, Profile, Favourite, WatchHistory, Review, Announcement, MatchFixture, Feedback, VisitorLog
 from schemas import (
     UserCreate, UserLogin, Token, ProfileCreate, ProfileResponse,
     FavouriteCreate, FavouriteResponse, WatchHistoryUpdate, WatchHistoryResponse,
@@ -393,6 +393,81 @@ async def get_sports_fixtures(league: str = "all", db: Session = Depends(get_db)
         }
         for f in fixtures
     ]
+
+# --- USER FEEDBACK & VISITOR ANALYTICS ---
+@app.post("/api/feedback")
+async def submit_feedback(request: Request, db: Session = Depends(get_db)):
+    data = await request.json()
+    fb = Feedback(
+        name=data.get("name", "Anonymous User"),
+        email=data.get("email", "No Email"),
+        category=data.get("category", "General"),
+        rating=int(data.get("rating", 5)),
+        message=data.get("message", "")
+    )
+    db.add(fb)
+    db.commit()
+    db.refresh(fb)
+    return {"status": "ok", "message": "Thank you for your feedback!"}
+
+@app.post("/api/analytics/visit")
+async def log_visitor(request: Request, db: Session = Depends(get_db)):
+    try:
+        data = await request.json()
+        ip_addr = request.client.host if request.client else "127.0.0.1"
+        user_agent = request.headers.get("user-agent", "Unknown")
+        page_viewed = data.get("page", "#/home")
+
+        log = VisitorLog(ip_address=ip_addr, user_agent=user_agent, page_viewed=page_viewed)
+        db.add(log)
+        db.commit()
+    except Exception:
+        pass
+    return {"status": "ok"}
+
+@app.get("/api/admin/feedbacks")
+def admin_get_feedbacks(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    feedbacks = db.query(Feedback).order_by(Feedback.created_at.desc()).all()
+    return [
+        {
+            "id": f.id,
+            "name": f.name,
+            "email": f.email,
+            "category": f.category,
+            "rating": f.rating,
+            "message": f.message,
+            "created_at": f.created_at.isoformat()
+        }
+        for f in feedbacks
+    ]
+
+@app.get("/api/admin/analytics")
+def admin_analytics(db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    total_visits = db.query(VisitorLog).count()
+    recent_visits = db.query(VisitorLog).order_by(VisitorLog.visited_at.desc()).limit(20).all()
+    registered_users = db.query(User).order_by(User.created_at.desc()).all()
+
+    return {
+        "total_visits": total_visits,
+        "recent_visits": [
+            {
+                "ip": v.ip_address,
+                "page": v.page_viewed,
+                "visited_at": v.visited_at.isoformat()
+            }
+            for v in recent_visits
+        ],
+        "registered_users": [
+            {
+                "id": u.id,
+                "email": u.email,
+                "is_admin": u.is_admin,
+                "is_active": u.is_active,
+                "created_at": u.created_at.isoformat()
+            }
+            for u in registered_users
+        ]
+    }
 
 # --- ADMIN DASHBOARD ---
 @app.get("/api/admin/stats")

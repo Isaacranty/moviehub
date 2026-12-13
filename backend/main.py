@@ -206,68 +206,78 @@ async def stream_proxy(url: str, request: Request):
 
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Referer": f"{base_prefix}/",
-            "Origin": base_prefix,
-            "Accept": "*/*"
+            "Accept": "*/*",
+            "Accept-Language": "en-US,en;q=0.9"
         }
+        if "brightcove" not in url and "fastly" not in url:
+            headers["Referer"] = f"{base_prefix}/"
+            headers["Origin"] = base_prefix
 
-        client = httpx.AsyncClient(timeout=15.0, follow_redirects=True)
-        req = client.build_request("GET", url, headers=headers)
-        res = await client.send(req, stream=True)
-        content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
+        timeout_config = httpx.Timeout(10.0, connect=5.0)
+        async with httpx.AsyncClient(timeout=timeout_config, follow_redirects=True) as client:
+            try:
+                res = await client.get(url, headers=headers)
+            except Exception as net_err:
+                return Response(
+                    content=f"#EXTM3U\n#EXT-X-ERROR: Connection timed out ({str(net_err)})",
+                    status_code=502,
+                    headers={
+                        "Access-Control-Allow-Origin": "*",
+                        "Content-Type": "application/vnd.apple.mpegurl"
+                    }
+                )
 
-        # If it's an m3u8 playlist, read and rewrite relative URLs
-        if ".m3u" in url or "m3u" in content_type:
-            content = await res.aread()
-            await res.aclose()
-            await client.aclose()
+            content_type = res.headers.get("content-type", "application/vnd.apple.mpegurl")
+            content = res.content
 
-            backend_base = str(request.base_url).rstrip("/")
+            # If it's an m3u8 playlist, read and rewrite relative URLs
+            if ".m3u" in url or "m3u" in content_type or b"#EXTM3U" in content:
+                backend_base = str(request.base_url).rstrip("/")
 
-            lines = content.decode("utf-8", errors="ignore").splitlines()
-            new_lines = []
-            for line in lines:
-                line_str = line.strip()
-                if line_str and not line_str.startswith("#"):
-                    if not line_str.startswith("http://") and not line_str.startswith("https://"):
-                        if line_str.startswith("/"):
-                            absolute_url = f"{base_prefix}{line_str}"
+                lines = content.decode("utf-8", errors="ignore").splitlines()
+                new_lines = []
+                for line in lines:
+                    line_str = line.strip()
+                    if line_str and not line_str.startswith("#"):
+                        if not line_str.startswith("http://") and not line_str.startswith("https://"):
+                            if line_str.startswith("/"):
+                                absolute_url = f"{base_prefix}{line_str}"
+                            else:
+                                absolute_url = f"{base_prefix}{path_dir}/{line_str}"
                         else:
-                            absolute_url = f"{base_prefix}{path_dir}/{line_str}"
+                            absolute_url = line_str
+                        proxied_url = f"{backend_base}/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
+                        new_lines.append(proxied_url)
                     else:
-                        absolute_url = line_str
-                    proxied_url = f"{backend_base}/api/proxy/stream?url={urllib.parse.quote(absolute_url, safe='')}"
-                    new_lines.append(proxied_url)
-                else:
-                    new_lines.append(line)
+                        new_lines.append(line)
 
-            return Response(
-                content="\n".join(new_lines).encode("utf-8"),
-                status_code=res.status_code,
-                headers={
-                    "Access-Control-Allow-Origin": "*",
-                    "Access-Control-Allow-Methods": "GET, OPTIONS",
-                    "Access-Control-Allow-Headers": "*",
-                    "Content-Type": content_type
-                }
-            )
-        else:
-            # Stream binary data directly via StreamingResponse
-            async def media_stream():
-                try:
-                    async for chunk in res.aiter_bytes():
-                        yield chunk
-                finally:
-                    await res.aclose()
-                    await client.aclose()
-
-            return StreamingResponse(
-                media_stream(),
-                status_code=res.status_code,
-                headers={
-                    "Access-Control-Allow-Origin": "*",
-                    "Access-Control-Allow-Methods": "GET, OPTIONS",
-                    "Access-Control-Allow-Headers": "*",
+                return Response(
+                    content="\n".join(new_lines).encode("utf-8"),
+                    status_code=res.status_code,
+                    headers={
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Methods": "GET, OPTIONS",
+                        "Access-Control-Allow-Headers": "*",
+                        "Content-Type": content_type
+                    }
+                )
+            else:
+                return Response(
+                    content=content,
+                    status_code=res.status_code,
+                    headers={
+                        "Access-Control-Allow-Origin": "*",
+                        "Access-Control-Allow-Methods": "GET, OPTIONS",
+                        "Access-Control-Allow-Headers": "*",
+                        "Content-Type": content_type
+                    }
+                )
+    except Exception as e:
+        return Response(
+            content=str(e),
+            status_code=502,
+            headers={"Access-Control-Allow-Origin": "*", "Content-Type": "text/plain"}
+        )
                     "Content-Type": content_type
                 }
             )

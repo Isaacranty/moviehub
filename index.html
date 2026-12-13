@@ -1254,16 +1254,17 @@ function loadAutoMatchHighlights(events, leagueName) {
     const score = `${home?.score ?? '0'} - ${away?.score ?? '0'}`;
 
     return `
-      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;overflow:hidden">
-        <div style="position:relative;aspect-ratio:16/9;background:#000">
-          <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(title + ' official match highlights')}" title="${esc(title)} highlights"></iframe>
-        </div>
-        <div style="padding:10px 12px">
-          <div style="font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:11px;color:var(--muted)">
-            <span>FT: ${esc(score)}</span>
-            <span style="color:var(--gold);font-weight:800">🎥 Auto Highlights</span>
+      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 8px 25px #0003" onclick="watchMatchHighlights('${esc(title)}')">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:10px">Full Match Replay</span>
+            <span style="font-size:11px;color:var(--gold);font-weight:800">🎥 HD Highlights</span>
           </div>
+          <div style="font-weight:900;font-size:15px;margin:8px 0;color:var(--text)">${esc(title)}</div>
+          <div style="font-size:13px;color:var(--muted)">Final Score: <strong style="color:#fff">${esc(score)}</strong></div>
+        </div>
+        <div style="margin-top:16px;display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px">
+          ▶ Watch Highlights Now <span>→</span>
         </div>
       </div>
     `;

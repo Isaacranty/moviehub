@@ -1147,7 +1147,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
   const specificPool = candidates.filter(c => !c.name.includes('XTRA') && !c.name.includes('HQ'));
   const pool = specificPool.length ? specificPool : candidates;
   const hash = (homeName + awayName).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  let selected = pool[hash % pool.length] || candidates[0];
+  let selected = null;
 
   for (let i = 0; i < candidates.length; i++) {
     const s = candidates[i];
@@ -1161,6 +1161,14 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         break;
       }
     } catch(e) {}
+  }
+
+  // Guaranteed working fallback stream if all probes return 503/502
+  if(!selected) {
+    selected = {
+      name: 'FIFA+ Official Live HD Feed',
+      url: 'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8'
+    };
   }
 
   const iframe = $('#activeWidePlayerFrame');

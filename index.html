@@ -3504,6 +3504,30 @@ async function handleAuthRegister() {
   }
 }
 
+// Stream Buffer Stall & Audio/Video Desync Auto-Recovery Watchdog
+setInterval(() => {
+  try {
+    const iframes = document.querySelectorAll('iframe');
+    iframes.forEach(iframe => {
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow?.document;
+        const v = doc?.querySelector('video');
+        if (v) {
+          if (v.paused && !v.ended && v.readyState >= 2) {
+            v.play().catch(() => {});
+          }
+          if (v.buffered && v.buffered.length > 0) {
+            const bufferedEnd = v.buffered.end(v.buffered.length - 1);
+            if (bufferedEnd - v.currentTime > 4.0) {
+              v.currentTime = bufferedEnd - 0.5;
+            }
+          }
+        }
+      } catch(err) {}
+    });
+  } catch(e) {}
+}, 2500);
+
 function settingsPage() {
   app.innerHTML = `
     <div class="sectionhead">

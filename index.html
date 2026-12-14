@@ -2129,6 +2129,22 @@ const TRIVIA_QUESTIONS = [
 let currentTriviaIndex = 0;
 let triviaScore = 0;
 
+function resumeWatchPlayback(savedProgressSecs, defaultEmbedUrl) {
+  const iframe = $('#embedPlayer');
+  if(!iframe) {
+    $('#mediaContainer')?.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  let targetUrl = defaultEmbedUrl;
+  if(targetUrl.includes('?')) {
+    targetUrl += `&t=${Math.floor(savedProgressSecs)}`;
+  } else if(targetUrl) {
+    targetUrl += `#t=${Math.floor(savedProgressSecs)}`;
+  }
+  if(targetUrl) iframe.src = targetUrl;
+  iframe.scrollIntoView({ behavior: 'smooth' });
+}
+
 async function watchTrailer(tmdbId, isTv, title = 'Official Trailer') {
   const modal = $('#trailerModal');
   const iframe = $('#trailerIframe');
@@ -2869,7 +2885,7 @@ async function watch(id){
         <span style="color:#00dc82;font-weight:900;font-size:13px">▶ Resume Playback Position</span>
         <div class="small muted" style="margin-top:2px">You left off at <strong>${Math.floor(savedProgress / 60)}m ${Math.floor(savedProgress % 60)}s</strong>. Continue right from where you stopped!</div>
       </div>
-      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" onclick="$('#mediaContainer').scrollIntoView({behavior:'smooth'});">Resume Watching 🚀</button>
+      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" onclick="resumeWatchPlayback(${savedProgress}, '${esc(embeds[0]||'')}');">Resume Watching 🚀</button>
     </div>
   ` : ''}
 

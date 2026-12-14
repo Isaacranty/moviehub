@@ -215,6 +215,9 @@ async def stream_proxy(url: str, request: Request):
         elif "amagi.tv" in url:
             headers["Referer"] = "https://www.rakuten.tv/"
             headers["Origin"] = "https://www.rakuten.tv"
+        elif "trace.plus" in url or "channels.trace.plus" in url:
+            headers["Referer"] = "https://trace.plus/"
+            headers["Origin"] = "https://trace.plus"
         else:
             headers["Referer"] = f"{base_prefix}/"
             headers["Origin"] = base_prefix

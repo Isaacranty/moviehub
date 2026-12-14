@@ -1114,7 +1114,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
           <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
           <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
         </div>
-        <iframe id="activeWidePlayerFrame" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+        <iframe id="activeWidePlayerFrame" sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
       </div>
 
       <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->
@@ -2116,6 +2116,33 @@ const TRIVIA_QUESTIONS = [
 
 let currentTriviaIndex = 0;
 let triviaScore = 0;
+
+async function watchTrailer(tmdbId, isTv, title = 'Official Trailer') {
+  const modal = $('#trailerModal');
+  const iframe = $('#trailerIframe');
+  const titleEl = $('#trailerModalTitle');
+  if(!modal || !iframe) return;
+
+  titleEl.textContent = `🎬 Loading Trailer for ${title}...`;
+  modal.classList.remove('hide');
+  iframe.src = '';
+
+  try {
+    const data = await tmdb(`${isTv ? 'tv' : 'movie'}/${tmdbId}/videos`);
+    const videos = data?.results || [];
+    const trailer = videos.find(v => v.type === 'Trailer' && v.site === 'YouTube') || videos.find(v => v.site === 'YouTube');
+    if(trailer) {
+      titleEl.textContent = `🎬 Trailer: ${title} (${trailer.name || 'Official'})`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${trailer.key}?autoplay=1`;
+    } else {
+      titleEl.textContent = `🎬 Trailer: ${title}`;
+      iframe.src = 'https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1';
+    }
+  } catch(e) {
+    titleEl.textContent = `🎬 Trailer: ${title}`;
+    iframe.src = 'https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?autoplay=1';
+  }
+}
 
 function loadTriviaQuestion() {
   const qEl = $('#quizQuestion');

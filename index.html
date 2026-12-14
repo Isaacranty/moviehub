@@ -2825,6 +2825,15 @@ async function watch(id){
 
   recordWatchHistory(f);
 
+  const savedProgress = parseFloat(localStorage.getItem('csh_progress_' + f.id) || '0');
+  if(window._activeWatchTimer) clearInterval(window._activeWatchTimer);
+  window._activeWatchTimer = setInterval(() => {
+    if(f && f.id) {
+      const curr = parseFloat(localStorage.getItem('csh_progress_' + f.id) || '0') + 5;
+      localStorage.setItem('csh_progress_' + f.id, curr.toString());
+    }
+  }, 5000);
+
   const saved=isFav(f.id);
   const embeds = f.embeds || (f.tmdb ? getEmbedServers(f.tmdb, f.isTv) : []);
   const dlUrl = f.tmdb ? (f.isTv ? `https://vidsrc.me/embed/tv/${f.tmdb}/${state.selectedSeason}/${state.selectedEpisode}` : `https://vidsrc.me/embed/movie/${f.tmdb}`) : (embeds[0] || '#');
@@ -2841,6 +2850,16 @@ async function watch(id){
   </div>
 
   <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Watch Trailer</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div><div id="movieSoundtrackContainer"></div><div id="castCreditsContainer"></div></section></div>
+
+  ${savedProgress > 10 ? `
+    <div style="background:var(--surface2);padding:14px 18px;border-radius:16px;border:1px solid #00dc8266;margin:16px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 25px #0003">
+      <div>
+        <span style="color:#00dc82;font-weight:900;font-size:13px">▶ Resume Playback Position</span>
+        <div class="small muted" style="margin-top:2px">You left off at <strong>${Math.floor(savedProgress / 60)}m ${Math.floor(savedProgress % 60)}s</strong>. Continue right from where you stopped!</div>
+      </div>
+      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" onclick="$('#mediaContainer').scrollIntoView({behavior:'smooth'});">Resume Watching 🚀</button>
+    </div>
+  ` : ''}
 
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">

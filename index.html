@@ -1097,14 +1097,18 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
   modal.innerHTML = `
     <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
       <!-- WIDE MODAL TOPBAR -->
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px">
         <div style="display:flex;align-items:center;gap:12px">
           <div>
             <span style="color:#00dc82;font-weight:900;font-size:11px">🔴 CINESPORT LIVE BROADCAST STAGE</span>
             <h3 style="margin:0;font-size:16px;color:#fff">⚽ ${esc(matchTitle)}</h3>
           </div>
         </div>
-        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#3b82f6;border:1px solid #3b82f644" onclick="togglePictureInPicture()" title="Toggle Picture-in-Picture">📺 PiP</button>
+          <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--gold);border:1px solid #f5c51844" onclick="requestWirelessCasting()" title="Cast to Smart TV">📡 Cast</button>
+          <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer;margin-left:6px" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        </div>
       </div>
 
       <!-- WIDE VIDEO STAGE USING .broadcast-player-frame -->
@@ -4119,6 +4123,33 @@ if ('serviceWorker' in navigator) {
       .then(reg => console.log('CineSport Hub PWA ServiceWorker registered: ', reg.scope))
       .catch(err => console.log('ServiceWorker registration failed: ', err));
   });
+}
+
+function togglePictureInPicture() {
+  const iframe = $('#activeWidePlayerFrame');
+  if(!iframe) return;
+  try {
+    const video = iframe.contentDocument?.querySelector('video');
+    if(video) {
+      if(document.pictureInPictureElement) {
+        document.exitPictureInPicture();
+      } else {
+        video.requestPictureInPicture().catch(() => alert('Picture-in-Picture not supported by this stream format.'));
+      }
+    } else {
+      alert('Picture-in-Picture requires an active HTML5 video element.');
+    }
+  } catch(e) {
+    alert('Picture-in-Picture is restricted for cross-origin streams.');
+  }
+}
+
+function requestWirelessCasting() {
+  if ('presentation' in navigator && navigator.presentation.defaultRequest) {
+    navigator.presentation.defaultRequest.start().catch(() => alert('No wireless display / Chromecast receiver detected.'));
+  } else {
+    alert('📡 Wireless Casting: Open this page in Google Chrome on Android or Desktop and click the Cast icon in your browser menu to cast to any Chromecast or AirPlay TV.');
+  }
 }
 
 window.addEventListener('error', e => {

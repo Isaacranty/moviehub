@@ -1139,7 +1139,12 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
   `;
   modal.classList.remove('hide');
 
-  let selected = candidates[0];
+  // Smart server selection based on match name hash (avoids locking onto beIN XTRA)
+  const specificPool = candidates.filter(c => !c.name.includes('XTRA') && !c.name.includes('HQ'));
+  const pool = specificPool.length ? specificPool : candidates;
+  const hash = (homeName + awayName).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  let selected = pool[hash % pool.length] || candidates[0];
+
   for (let i = 0; i < candidates.length; i++) {
     const s = candidates[i];
     const loadingText = $('#streamLoadingText');
@@ -1162,7 +1167,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
     iframe.src = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(selected.url)}`;
     if(chanNameEl) chanNameEl.textContent = selected.name;
     if(overlay) {
-      setTimeout(() => overlay.style.display = 'none', 1000);
+      setTimeout(() => overlay.style.display = 'none', 800);
     }
   }
 }

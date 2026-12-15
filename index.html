@@ -613,26 +613,72 @@ function genreChipsHtml(){
   return `<div class="chips">${genres.map(g => `<button class="chip ${state.selectedGenre===g?'active':''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
 }
 
+const GENRE_ID_MAP = {
+  'Sci-Fi': 878,
+  'Action': 28,
+  'Adventure': 12,
+  'Drama': 18,
+  '🕵️ Detective': 80,
+  'Animation': 16,
+  'Fantasy': 14,
+  'Horror': 27,
+  'Thriller': 53,
+  'Comedy': 35,
+  'Romance': 10749
+};
+
 function bindGenreEvents(){
   document.querySelectorAll('[data-genre]').forEach(b => {
     b.onclick = () => {
-      state.selectedGenre = b.dataset.genre;
-      if(state.selectedGenre === '⚽ Live Football') {
+      const g = b.dataset.genre;
+      state.selectedGenre = g;
+
+      if(g === '⚽ Live Football') {
         location.hash = '#/football';
-      } else if(state.selectedGenre === 'Bollywood') {
-        fetchBollywoodMovies(1);
-        render();
-      } else if(state.selectedGenre === 'Adventure') {
-        fetchGenreMovies(12, 'Adventure');
-        render();
-      } else if(state.selectedGenre === '🕵️ Detective') {
-        fetchGenreMovies(80, 'Detective');
-        render();
-      } else {
-        render();
+        return;
       }
+
+      if(g === 'Bollywood') {
+        fetchBollywoodMovies(1);
+      } else if(g === 'K-Drama') {
+        fetchSpecialCategory('discover/tv?with_original_language=ko&sort_by=popularity.desc', 'K-Drama', true);
+      } else if(g === 'C-Drama') {
+        fetchSpecialCategory('discover/tv?with_original_language=zh&sort_by=popularity.desc', 'C-Drama', true);
+      } else if(g === 'Anime') {
+        fetchSpecialCategory('discover/tv?with_original_language=ja&with_genres=16&sort_by=popularity.desc', 'Anime', true);
+      } else if(GENRE_ID_MAP[g]) {
+        fetchGenreMovies(GENRE_ID_MAP[g], g.replace('🕵️ ', ''));
+      }
+
+      render();
     };
   });
+}
+
+async function fetchSpecialCategory(endpoint, genreLabel, isTv = false) {
+  if(!TMDB_API_KEY) return;
+  try {
+    const data = await tmdb(endpoint);
+    if(data && data.results) {
+      const films = data.results.map(m => ({
+        id: `tmdb-${m.id}`,
+        title: m.title || m.name,
+        year: (m.release_date || m.first_air_date) ? parseInt((m.release_date || m.first_air_date).slice(0,4)) : 2024,
+        tmdb: m.id,
+        isTv: isTv,
+        genre: genreLabel,
+        kind: `${genreLabel} Series`,
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, isTv)
+      }));
+      films.forEach(item => {
+        if(!state.films.some(f => f.tmdb === item.tmdb && !!f.isTv === isTv)) state.films.push(item);
+      });
+      render();
+    }
+  } catch(e) {}
 }
 
 async function fetchGenreMovies(genreId, genreName) {

@@ -3565,12 +3565,22 @@ async function watch(id){
 
     <!-- Movie Soundtrack & Audio Album Preview -->
     <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h3 style="margin:0;color:#c084fc">🎵 Official Movie Soundtrack & OST Album</h3>
-        <span class="small muted">Background Score & Audio Preview</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">🎵 OFFICIAL SOUNDTRACK & BACKGROUND SCORE</span>
+          <h3 style="margin:2px 0 0;color:#fff">${esc(f.title)} OST Album</h3>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" style="background:#a855f7;color:#fff;font-weight:900;padding:6px 12px;font-size:12px" onclick="window.open('https://www.youtube.com/results?search_query=${encodeURIComponent(f.title + ' official soundtrack OST album')}', '_blank')">▶ Play OST on YouTube ↗</button>
+          <button class="btn secondary" style="padding:6px 12px;font-size:12px" onclick="location.hash='#/music'">🎵 Music Hub</button>
+        </div>
       </div>
-      <div style="position:relative;aspect-ratio:16/9;max-height:260px;background:#000;border-radius:14px;overflow:hidden">
-        <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(f.title + ' official soundtrack OST album')}" allow="autoplay; encrypted-media" title="${esc(f.title)} Soundtrack"></iframe>
+      <div id="movieSoundtrackPreviewContainer" style="background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line);display:flex;align-items:center;gap:14px">
+        <div style="font-size:36px">🎧</div>
+        <div>
+          <strong style="font-size:14px;color:var(--text)">Stream Official Soundtrack & Film Score</strong>
+          <p class="small muted" style="margin:4px 0 0">Listen to the full background score, orchestral theme, and audio album for <em>${esc(f.title)}</em>.</p>
+        </div>
       </div>
     </div>
 

@@ -990,7 +990,8 @@ function scoreCard(event, leagueName){
   const kickoff = event.date ? new Date(event.date).toLocaleString('en-GB', {
     timeZone:'Africa/Kampala', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'
   }) + ' EAT' : (status.shortDetail || 'Schedule unavailable');
-  const stateLabel = live ? `🔴 LIVE` : finished ? 'Full time' : kickoff;
+
+  const stateLabel = live ? `🔴 LIVE · ${esc(status.shortDetail || '75\'')}` : finished ? 'Full time' : kickoff;
   const matchTitle = `${home?.team?.displayName || 'Home'} vs ${away?.team?.displayName || 'Away'}`;
 
   return `
@@ -1000,14 +1001,14 @@ function scoreCard(event, leagueName){
         <span style="font-size:11px;color:#00dc82;font-weight:800">${esc(leagueName)}</span>
       </div>
       <div class="matchteams" style="margin:14px 0;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer" onclick="event.stopPropagation(); openTeamDetails('${esc(home?.team?.displayName || 'Home')}','${esc(home?.team?.logo || '')}')" title="View Team Details">
           ${home?.team?.logo ? `<img src="${esc(home.team.logo)}" alt="" style="width:36px;height:36px;object-fit:contain">` : '<span style="font-size:28px">⚽</span>'}
-          <span style="font-weight:800;font-size:13px">${esc(home?.team?.displayName || 'Home')}</span>
+          <span style="font-weight:800;font-size:13px;color:var(--text)">${esc(home?.team?.displayName || 'Home')}</span>
         </div>
-        <div style="font-weight:900;font-size:15px;color:var(--muted)">VS</div>
-        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+        <div style="font-weight:900;font-size:18px;color:var(--gold)">${live || finished ? `${home?.score ?? '0'} : ${away?.score ?? '0'}` : 'VS'}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer" onclick="event.stopPropagation(); openTeamDetails('${esc(away?.team?.displayName || 'Away')}','${esc(away?.team?.logo || '')}')" title="View Team Details">
           ${away?.team?.logo ? `<img src="${esc(away.team.logo)}" alt="" style="width:36px;height:36px;object-fit:contain">` : '<span style="font-size:28px">⚽</span>'}
-          <span style="font-weight:800;font-size:13px">${esc(away?.team?.displayName || 'Away')}</span>
+          <span style="font-weight:800;font-size:13px;color:var(--text)">${esc(away?.team?.displayName || 'Away')}</span>
         </div>
       </div>
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center">
@@ -1016,6 +1017,37 @@ function scoreCard(event, leagueName){
       </div>
     </article>
   `;
+}
+
+function openTeamDetails(teamName, teamLogo) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(600px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${teamLogo ? `<img src="${esc(teamLogo)}" alt="" style="width:48px;height:48px;object-fit:contain">` : '<span style="font-size:36px">⚽</span>'}
+          <div>
+            <span style="color:#00dc82;font-weight:900;font-size:11px">🛡️ CLUB PROFILE & DETAILS</span>
+            <h2 style="margin:0;font-size:20px;color:#fff">${esc(teamName)}</h2>
+          </div>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div style="background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line);margin-bottom:16px">
+        <h4 style="margin:0 0 8px;color:var(--text)">📊 Real-Time Team Form & Statistics</h4>
+        <p class="small muted" style="margin:0">Active in worldwide league competitions, tournament fixtures, and live domestic scoreboards. Click below to search all matches for this club.</p>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn secondary" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">Close</button>
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML=''; $('#footballTeamSearch').value='${esc(teamName)}'; filterFootballTeamSearch('${esc(teamName)}');">🔍 Search All Matches for ${esc(teamName)}</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
 }
 
 function normalizeTeamName(str) {

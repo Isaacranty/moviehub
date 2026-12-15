@@ -684,13 +684,18 @@ async function fetchSpecialCategory(endpoint, genreLabel, isTv = false) {
 async function fetchGenreMovies(genreId, genreName) {
   if(!TMDB_API_KEY) return;
   try {
-    const data = await tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc`);
-    if(data && data.results) {
-      const films = data.results.map(m => ({
+    const [p1, p2] = await Promise.all([
+      tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc&page=1`),
+      tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc&page=2`)
+    ]);
+    const results = [...(p1?.results || []), ...(p2?.results || [])];
+    if(results.length) {
+      const films = results.map(m => ({
         id: `tmdb-${m.id}`,
-        title: m.title,
-        year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+        title: m.title || m.name,
+        year: (m.release_date || m.first_air_date) ? parseInt((m.release_date || m.first_air_date).slice(0,4)) : 2024,
         tmdb: m.id,
+        isTv: false,
         genre: genreName,
         kind: `${genreName} Movie`,
         imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
@@ -699,7 +704,7 @@ async function fetchGenreMovies(genreId, genreName) {
         embeds: getEmbedServers(m.id, false)
       }));
       films.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
+        if(!state.films.some(f => f.tmdb === item.tmdb && !f.isTv)) state.films.push(item);
       });
       render();
     }

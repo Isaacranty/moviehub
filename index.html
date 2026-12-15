@@ -1493,59 +1493,60 @@ async function loadFootballScores(league, container, limit = 50){
   const selectedLeague = (league && league !== 'all') ? league : 'eng.1';
 
   try {
-    const espnRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(selectedLeague)}/scoreboard`, { cache: 'no-store' });
-    if(espnRes.ok) {
-      const espnData = await espnRes.json();
-      const rawEvents = espnData.events || [];
-      events = rawEvents.map(ev => ({
-        ...ev,
-        _leagueName: POPULAR_LEAGUES_JS[selectedLeague] || espnData.leagues?.[0]?.name || 'Soccer'
-      }));
-    }
-  } catch(e) {}
-
-  if((!league || league === 'all') && (!events.length || events.length < 5)) {
     try {
-      const topLeagues = ['eng.1', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
-      await Promise.all(topLeagues.map(async l => {
-        try {
-          const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${l}/scoreboard`, { cache: 'no-store' });
-          if(r.ok) {
-            const d = await r.json();
-            const evs = (d.events || []).map(ev => ({ ...ev, _leagueName: (POPULAR_LEAGUES_JS[l] || 'Soccer') }));
-            events.push(...evs);
-          }
-        } catch(err) {}
-      }));
-    } catch(e) {}
-  }
-
-  if(!events.length) {
-    try {
-      const res = await fetch(`${BACKEND_URL}/api/sports/fixtures?league=${encodeURIComponent(league || 'all')}`);
-      if(res.ok) {
-        const dbFixtures = await res.json();
-        events = (dbFixtures || []).map(f => ({
-          _leagueName: f.league_name,
-          status: { type: { state: f.status_state, shortDetail: f.status_detail } },
-          competitions: [{
-            competitors: [
-              { homeAway: 'home', team: { displayName: f.home_team, logo: f.home_logo }, score: f.home_score },
-              { homeAway: 'away', team: { displayName: f.away_team, logo: f.away_logo }, score: f.away_score }
-            ]
-          }],
-          date: f.kickoff_time
+      const espnRes = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${encodeURIComponent(selectedLeague)}/scoreboard`, { cache: 'no-store' });
+      if(espnRes.ok) {
+        const espnData = await espnRes.json();
+        const rawEvents = espnData.events || [];
+        events = rawEvents.map(ev => ({
+          ...ev,
+          _leagueName: POPULAR_LEAGUES_JS[selectedLeague] || espnData.leagues?.[0]?.name || 'Soccer'
         }));
       }
     } catch(e) {}
-  }
 
-  if(requestId !== footballRequestId) return;
+    if((!league || league === 'all') && (!events.length || events.length < 5)) {
+      try {
+        const topLeagues = ['eng.1', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1'];
+        await Promise.all(topLeagues.map(async l => {
+          try {
+            const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${l}/scoreboard`, { cache: 'no-store' });
+            if(r.ok) {
+              const d = await r.json();
+              const evs = (d.events || []).map(ev => ({ ...ev, _leagueName: (POPULAR_LEAGUES_JS[l] || 'Soccer') }));
+              events.push(...evs);
+            }
+          } catch(err) {}
+        }));
+      } catch(e) {}
+    }
 
-  allFootballEvents = events.length ? events : FALLBACK_FOOTBALL_MATCHES;
-  renderFootballFilteredEvents();
-  loadAutoMatchHighlights(allFootballEvents, 'Global');
-  }catch(error){
+    if(!events.length) {
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/sports/fixtures?league=${encodeURIComponent(league || 'all')}`);
+        if(res.ok) {
+          const dbFixtures = await res.json();
+          events = (dbFixtures || []).map(f => ({
+            _leagueName: f.league_name,
+            status: { type: { state: f.status_state, shortDetail: f.status_detail } },
+            competitions: [{
+              competitors: [
+                { homeAway: 'home', team: { displayName: f.home_team, logo: f.home_logo }, score: f.home_score },
+                { homeAway: 'away', team: { displayName: f.away_team, logo: f.away_logo }, score: f.away_score }
+              ]
+            }],
+            date: f.kickoff_time
+          }));
+        }
+      } catch(e) {}
+    }
+
+    if(requestId !== footballRequestId) return;
+
+    allFootballEvents = events.length ? events : FALLBACK_FOOTBALL_MATCHES;
+    renderFootballFilteredEvents();
+    loadAutoMatchHighlights(allFootballEvents, 'Global');
+  } catch(error) {
     if(requestId === footballRequestId) {
       allFootballEvents = league === 'all' ? FALLBACK_FOOTBALL_MATCHES : [];
       renderFootballFilteredEvents();

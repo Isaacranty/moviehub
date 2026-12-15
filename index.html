@@ -1599,9 +1599,7 @@ async function loadGenericSportsScores(sportPath, container) {
   }
 }
 
-function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
-  const leagueOptions = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues</option>` + Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
-
+async function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
     <div class="sectionhead">
       <div>
@@ -1633,7 +1631,7 @@ function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
         </div>
         <div class="formrow" style="margin:0">
           <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition:</label>
-          <select id="footballLeague">${leagueOptions}</select>
+          <select id="footballLeague"><option value="all">🌍 Loading Worldwide Leagues...</option></select>
           <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
         </div>
       </div>
@@ -1649,10 +1647,27 @@ function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
       </div>
     </div>
   `;
+
   const select = $('#footballLeague');
   const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
-  if(select) select.onchange = refresh;
   if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/sports/leagues`);
+    if(res.ok) {
+      const leagues = await res.json();
+      if(select && leagues.length) {
+        select.innerHTML = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues (${leagues.length} Available)</option>` +
+          leagues.map(l => `<option value="${esc(l.id)}" ${state.league===l.id?'selected':''}>${esc(l.name)}</option>`).join('');
+      }
+    }
+  } catch(e) {
+    if(select) {
+      select.innerHTML = `<option value="all">🌍 All Worldwide Leagues</option>` + Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
+    }
+  }
+
+  if(select) select.onchange = refresh;
   refresh();
 }
 

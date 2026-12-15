@@ -4843,9 +4843,15 @@ function requestWirelessCasting() {
 }
 
 window.addEventListener('error', e => {
-  if (e.message && e.message.includes('insertBefore')) {
+  if (e.message && (e.message.includes('insertBefore') || e.message.includes('appendChild') || e.message.includes('removeChild') || e.message.includes('extension'))) {
     e.preventDefault();
     return true;
+  }
+}, true);
+
+window.addEventListener('unhandledrejection', e => {
+  if (e.reason && e.reason.message && (e.reason.message.includes('insertBefore') || e.reason.message.includes('extension'))) {
+    e.preventDefault();
   }
 });
 </script>

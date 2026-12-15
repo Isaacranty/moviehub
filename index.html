@@ -734,20 +734,52 @@ function grid(title,items,desc=''){
   else if (rf === 'classics') listToFilter = listToFilter.filter(i => i.year && i.year < 1970);
 
   const targetGenre = g.replace('🕵️ ', '').replace('⚽ ', '').trim().toLowerCase();
+  const targetGenreId = GENRE_ID_MAP[g];
 
   const filtered = g === 'All' ? listToFilter : listToFilter.filter(i => {
+    const genreIds = i.genre_ids || [];
     const genreStr = (i.genre || '').toLowerCase();
     const kindStr = (i.kind || '').toLowerCase();
     const plotStr = (i.plot || '').toLowerCase();
 
-    if (targetGenre === 'drama') {
-      return (genreStr.includes('drama') || kindStr.includes('drama')) && !genreStr.includes('k-drama') && !genreStr.includes('c-drama') && !kindStr.includes('k-drama') && !kindStr.includes('c-drama');
+    // 1. Strict TMDB Genre ID array match
+    if (targetGenreId && genreIds.includes(targetGenreId)) {
+      if (targetGenre === 'drama' && (genreStr.includes('k-drama') || genreStr.includes('c-drama'))) {
+        return false;
+      }
+      return true;
+    }
+
+    // 2. Specific string & genre ID matches
+    if (targetGenre === 'action') {
+      return genreStr.includes('action') || kindStr.includes('action') || genreIds.includes(28);
+    }
+    if (targetGenre === 'comedy') {
+      return genreStr.includes('comedy') || kindStr.includes('comedy') || genreIds.includes(35);
+    }
+    if (targetGenre === 'horror') {
+      return genreStr.includes('horror') || kindStr.includes('horror') || genreIds.includes(27);
+    }
+    if (targetGenre === 'romance') {
+      return genreStr.includes('romance') || kindStr.includes('romance') || genreIds.includes(10749);
     }
     if (targetGenre === 'adventure') {
-      return genreStr.includes('adventure') || kindStr.includes('adventure');
+      return genreStr.includes('adventure') || kindStr.includes('adventure') || genreIds.includes(12);
+    }
+    if (targetGenre === 'sci-fi') {
+      return genreStr.includes('sci-fi') || genreStr.includes('science fiction') || kindStr.includes('sci-fi') || genreIds.includes(878);
+    }
+    if (targetGenre === 'thriller') {
+      return genreStr.includes('thriller') || kindStr.includes('thriller') || genreIds.includes(53);
+    }
+    if (targetGenre === 'animation') {
+      return genreStr.includes('animation') || kindStr.includes('animation') || genreIds.includes(16);
+    }
+    if (targetGenre === 'drama') {
+      return (genreStr.includes('drama') || kindStr.includes('drama') || genreIds.includes(18)) && !genreStr.includes('k-drama') && !genreStr.includes('c-drama') && !kindStr.includes('k-drama') && !kindStr.includes('c-drama');
     }
     if (targetGenre === 'detective') {
-      return genreStr.includes('detective') || genreStr.includes('crime') || genreStr.includes('mystery') || plotStr.includes('detective') || plotStr.includes('investigation') || plotStr.includes('murder');
+      return genreStr.includes('detective') || genreStr.includes('crime') || genreStr.includes('mystery') || plotStr.includes('detective') || genreIds.includes(80) || genreIds.includes(9648);
     }
     if (targetGenre === 'k-drama') {
       return genreStr.includes('k-drama') || kindStr.includes('k-drama') || (genreStr.includes('drama') && (genreStr.includes('korean') || plotStr.includes('korea')));
@@ -756,7 +788,7 @@ function grid(title,items,desc=''){
       return genreStr.includes('c-drama') || kindStr.includes('c-drama') || (genreStr.includes('drama') && (genreStr.includes('chinese') || plotStr.includes('china')));
     }
     if (targetGenre === 'anime') {
-      return genreStr.includes('anime') || kindStr.includes('anime') || genreStr.includes('animation');
+      return genreStr.includes('anime') || kindStr.includes('anime') || (genreStr.includes('animation') && plotStr.includes('anime'));
     }
     if (targetGenre === 'bollywood') {
       return genreStr.includes('bollywood') || kindStr.includes('bollywood') || plotStr.includes('hindi') || plotStr.includes('bollywood');
@@ -3271,7 +3303,8 @@ async function fetchTrendingTMDB(page = 1){
         year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
         tmdb: m.id,
         kind: 'Latest Release',
-        genre: GENRE_MAP[m.genre_ids?.[0]] || 'Blockbuster',
+        genre_ids: m.genre_ids || [],
+        genre: (m.genre_ids || []).map(id => GENRE_MAP[id]).filter(Boolean).join(', ') || 'Movie',
         imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
         plot: m.overview || '',
         poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
@@ -3289,7 +3322,8 @@ async function fetchTrendingTMDB(page = 1){
         year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
         tmdb: m.id,
         kind: 'Trending Movie',
-        genre: GENRE_MAP[m.genre_ids?.[0]] || 'Movie',
+        genre_ids: m.genre_ids || [],
+        genre: (m.genre_ids || []).map(id => GENRE_MAP[id]).filter(Boolean).join(', ') || 'Movie',
         imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
         plot: m.overview || '',
         poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
@@ -3308,7 +3342,8 @@ async function fetchTrendingTMDB(page = 1){
         tmdb: m.id,
         isTv: true,
         kind: 'TV Series',
-        genre: GENRE_MAP[m.genre_ids?.[0]] || 'TV Series',
+        genre_ids: m.genre_ids || [],
+        genre: (m.genre_ids || []).map(id => GENRE_MAP[id]).filter(Boolean).join(', ') || 'TV Series',
         imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
         plot: m.overview || '',
         poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',

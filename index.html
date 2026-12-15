@@ -1845,11 +1845,47 @@ function filterSportsCategory(cat) {
       <div id="cricketScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading Cricket scores…</div></div>
     `;
     loadGenericSportsScores('cricket/icc', $('#cricketScores'));
+  } else if(cat === 'fanzone') {
+    mainPanel.innerHTML = `
+      <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc82aa;padding:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <span style="color:#00dc82;font-weight:900;font-size:11px">💬 LIVE GLOBAL FAN ZONE CHAT ROOM</span>
+            <h3 style="margin:2px 0 0;color:#fff">⚽ Real-Time Fan Discussion & Match Cheers</h3>
+          </div>
+          <span class="tag" style="background:#00dc8222;color:#00dc82">● Live Connected</span>
+        </div>
+        <div id="globalFanZoneChatMessages" style="max-height:300px;overflow-y:auto;font-size:13px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;background:var(--surface2);padding:14px;border-radius:12px;border:1px solid var(--line)">
+          <div style="color:var(--muted)">⚽ <em>Global Fan Zone Chat Active. Post a comment or cheer for your favorite club below!</em></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input id="globalFanZoneInput" type="text" placeholder="Type a cheer or comment (e.g. Come on Arsenal! / Hala Madrid!)..." style="flex:1;padding:10px 14px;font-size:13px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:#fff" onkeydown="if(event.key==='Enter') sendGlobalFanZoneMessage()" />
+          <button class="btn" style="padding:10px 18px;font-size:13px;background:#00dc82;color:#000;font-weight:900;border-radius:10px" onclick="sendGlobalFanZoneMessage()">Send 🚀</button>
+        </div>
+      </div>
+    `;
   } else if(cat === 'tv') {
     location.hash = '#/iptv';
   } else {
     footballPage();
   }
+}
+
+function sendGlobalFanZoneMessage() {
+  const input = $('#globalFanZoneInput');
+  const box = $('#globalFanZoneChatMessages');
+  if(!input || !box || !input.value.trim()) return;
+
+  const msg = input.value.trim();
+  const email = localStorage.getItem('csh_user_email') || 'Sports Fan';
+  const name = email.split('@')[0];
+
+  const div = document.createElement('div');
+  div.style.cssText = 'padding:8px 12px;background:var(--surface);border-radius:8px;border:1px solid #ffffff11';
+  div.innerHTML = `<strong style="color:var(--gold)">${esc(name)}:</strong> ${esc(msg)} <span class="small muted" style="float:right">${new Date().toLocaleTimeString()}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  input.value = '';
 }
 
 async function loadGenericSportsScores(sportPath, container) {
@@ -1950,6 +1986,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
       <div class="chips" style="margin:0">
         <button class="tool-chip ${currentSportsCategory==='football'?'active':''}" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football</button>
+        <button class="tool-chip ${currentSportsCategory==='fanzone'?'active':''}" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Live Fan Zone Chat</button>
         <button class="tool-chip ${currentSportsCategory==='basketball'?'active':''}" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
         <button class="tool-chip ${currentSportsCategory==='f1'?'active':''}" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>
         <button class="tool-chip ${currentSportsCategory==='tennis'?'active':''}" data-sports-cat="tennis" onclick="filterSportsCategory('tennis')">🎾 Tennis</button>

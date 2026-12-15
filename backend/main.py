@@ -295,119 +295,331 @@ async def stream_proxy(url: str, request: Request):
     except Exception as e:
         return Response(content=str(e), status_code=500)
 
-# --- SPORTS FIXTURES DATABASE SYNC ---
-LEAGUES_MAP = {
-    'eng.1': 'Premier League',
-    'uefa.champions': 'Champions League',
-    'esp.1': 'La Liga',
-    'ita.1': 'Serie A',
-    'ger.1': 'Bundesliga',
-    'fra.1': 'Ligue 1',
-    'caf.champions': 'CAF Champions League'
+# ==========================================================
+# GLOBAL FOOTBALL FIXTURES SYSTEM
+# Dynamic ESPN league discovery + worldwide fixtures
+# ==========================================================
+
+import asyncio
+import logging
+import re
+
+logger = logging.getLogger(__name__)
+
+ESPN_CORE = "https://sports.core.api.espn.com/v2/sports/soccer"
+ESPN_SITE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+
+POPULAR_LEAGUES = {
+    "eng.1": "Premier League",
+    "eng.2": "Championship",
+    "eng.3": "League One",
+    "eng.4": "League Two",
+    "eng.5": "National League",
+    "eng.fa": "FA Cup",
+    "eng.league_cup": "EFL Cup",
+
+    "esp.1": "La Liga",
+    "esp.2": "La Liga 2",
+    "esp.copa_del_rey": "Copa del Rey",
+
+    "ita.1": "Serie A",
+    "ita.2": "Serie B",
+    "ita.coppa_italia": "Coppa Italia",
+
+    "ger.1": "Bundesliga",
+    "ger.2": "2. Bundesliga",
+    "ger.dfb_pokal": "DFB Pokal",
+
+    "fra.1": "Ligue 1",
+    "fra.2": "Ligue 2",
+    "fra.coupe_de_france": "Coupe de France",
+
+    "ned.1": "Eredivisie",
+    "por.1": "Primeira Liga",
+    "bel.1": "Belgian Pro League",
+    "sco.1": "Scottish Premiership",
+    "tur.1": "Turkish Super Lig",
+    "gre.1": "Greek Super League",
+    "rus.1": "Russian Premier League",
+
+    "usa.1": "MLS",
+    "usa.nwsl": "NWSL",
+    "mex.1": "Liga MX",
+    "bra.1": "Brazil Serie A",
+    "arg.1": "Argentina Primera Division",
+    "col.1": "Colombia Primera A",
+
+    "ksa.1": "Saudi Pro League",
+    "jpn.1": "J1 League",
+    "kor.1": "K League 1",
+    "aus.1": "A-League",
+
+    "uefa.champions": "UEFA Champions League",
+    "uefa.europa": "UEFA Europa League",
+    "uefa.europa.conf": "UEFA Conference League",
+    "uefa.wchampions": "Women's Champions League",
+
+    "caf.champions": "CAF Champions League",
+    "caf.confederation": "CAF Confederation Cup",
+
+    "fifa.world": "FIFA World Cup",
+    "fifa.worldq.uefa": "World Cup Qualifiers UEFA",
+    "fifa.worldq.conmebol": "World Cup Qualifiers CONMEBOL",
+    "fifa.worldq.caf": "World Cup Qualifiers CAF",
+    "fifa.worldq.afc": "World Cup Qualifiers AFC",
+
+    "conmebol.libertadores": "Copa Libertadores",
+    "conmebol.sudamericana": "Copa Sudamericana",
+
+    "afc.champions": "AFC Champions League",
+    "concacaf.champions": "CONCACAF Champions Cup",
 }
 
-@app.get("/api/sports/fixtures")
-async def get_sports_fixtures(league: str = "all", db: Session = Depends(get_db)):
-    leagues_to_fetch = list(LEAGUES_MAP.keys()) if league == "all" else [league]
+LEAGUES_CACHE = {}
+LEAGUES_CACHE_TIME = None
+LEAGUES_CACHE_TTL = 3600
 
-    today_str = datetime.utcnow().strftime("%Y%m%d")
-    tomorrow_str = (datetime.utcnow() + timedelta(days=1)).strftime("%Y%m%d")
-    dates_to_fetch = [today_str, tomorrow_str]
 
-    async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
-        for l in leagues_to_fetch:
-            league_name = LEAGUES_MAP.get(l, l)
-            for d_str in dates_to_fetch:
-                try:
-                    res = await client.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{l}/scoreboard?dates={d_str}")
-                    if res.status_code == 200:
-                        data = res.json()
-                        events = data.get("events", [])
-                        for ev in events:
-                            match_id = str(ev.get("id"))
-                            competitions = ev.get("competitions", [{}])
-                            comp = competitions[0] if competitions else {}
-                            competitors = comp.get("competitors", [])
+async def discover_espn_leagues(client):
+    global LEAGUES_CACHE, LEAGUES_CACHE_TIME
+    now = datetime.utcnow()
 
-                            home = next((c for c in competitors if c.get("homeAway") == "home"), competitors[0] if competitors else {})
-                            away = next((c for c in competitors if c.get("homeAway") == "away"), competitors[1] if len(competitors) > 1 else {})
+    if (
+        LEAGUES_CACHE
+        and LEAGUES_CACHE_TIME
+        and (now - LEAGUES_CACHE_TIME).total_seconds()
+        < LEAGUES_CACHE_TTL
+    ):
+        return LEAGUES_CACHE
 
-                            home_team = home.get("team", {}).get("displayName", "Home")
-                            away_team = away.get("team", {}).get("displayName", "Away")
-                            home_logo = home.get("team", {}).get("logo", "")
-                            away_logo = away.get("team", {}).get("logo", "")
-                            home_score = str(home.get("score", "0"))
-                            away_score = str(away.get("score", "0"))
+    discovered = dict(POPULAR_LEAGUES)
 
-                            status_obj = ev.get("status", {}).get("type", {})
-                            status_state = status_obj.get("state", "pre")
-                            status_detail = status_obj.get("shortDetail", "Schedule")
-                            kickoff_time = ev.get("date", "")
+    try:
+        url = f"{ESPN_CORE}/leagues"
+        response = await client.get(url, params={"limit": 1000})
+        response.raise_for_status()
+        data = response.json()
+        items = data.get("items", [])
 
-                            existing = db.query(MatchFixture).filter(MatchFixture.match_id == match_id).first()
-                            if existing:
-                                existing.home_score = home_score
-                                existing.away_score = away_score
-                                existing.status_state = status_state
-                                existing.status_detail = status_detail
-                                existing.updated_at = datetime.utcnow()
-                            else:
-                                new_fix = MatchFixture(
-                                    match_id=match_id,
-                                    league_name=league_name,
-                                    home_team=home_team,
-                                    away_team=away_team,
-                                    home_logo=home_logo,
-                                    away_logo=away_logo,
-                                    home_score=home_score,
-                                    away_score=away_score,
-                                    status_state=status_state,
-                                    status_detail=status_detail,
-                                    kickoff_time=kickoff_time
-                                )
-                                db.add(new_fix)
-                        db.commit()
-                except Exception as e:
-                    pass
+        for item in items:
+            ref = item.get("$ref", "")
+            match = re.search(r"/leagues/([^/?]+)", ref)
+            if not match:
+                continue
+            slug = match.group(1)
+            discovered.setdefault(
+                slug,
+                slug.replace(".", " ").replace("_", " ").title()
+            )
 
-    # Ensure database is always fully populated with live, today, and tomorrow fixtures
-    count = db.query(MatchFixture).count()
-    if count < 5:
-        seed_fixtures = [
-            ("s1", "Premier League [Demo]", "Arsenal", "Manchester City", "https://a.espncdn.com/i/teamlogos/soccer/500/359.png", "https://a.espncdn.com/i/teamlogos/soccer/500/382.png", "2", "1", "in", "78'", datetime.utcnow().isoformat()),
-            ("s2", "Champions League [Demo]", "Real Madrid", "Bayern Munich", "https://a.espncdn.com/i/teamlogos/soccer/500/86.png", "https://a.espncdn.com/i/teamlogos/soccer/500/132.png", "0", "0", "pre", "Tomorrow, 8:00 PM", (datetime.utcnow() + timedelta(days=1)).isoformat()),
-            ("s3", "La Liga [Demo]", "Barcelona", "Atletico Madrid", "https://a.espncdn.com/i/teamlogos/soccer/500/83.png", "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png", "3", "1", "post", "FT", (datetime.utcnow() - timedelta(hours=4)).isoformat()),
-            ("s4", "Serie A [Demo]", "Inter Milan", "Juventus", "https://a.espncdn.com/i/teamlogos/soccer/500/110.png", "https://a.espncdn.com/i/teamlogos/soccer/500/111.png", "0", "0", "pre", "Today, 10:00 PM", datetime.utcnow().isoformat()),
-            ("s5", "Bundesliga [Demo]", "Borussia Dortmund", "RB Leipzig", "https://a.espncdn.com/i/teamlogos/soccer/500/124.png", "https://a.espncdn.com/i/teamlogos/soccer/500/11432.png", "1", "1", "in", "HT", datetime.utcnow().isoformat()),
-            ("s6", "Premier League [Demo]", "Liverpool", "Chelsea", "https://a.espncdn.com/i/teamlogos/soccer/500/364.png", "https://a.espncdn.com/i/teamlogos/soccer/500/363.png", "0", "0", "pre", "Tomorrow, 4:30 PM", (datetime.utcnow() + timedelta(days=1)).isoformat())
-        ]
-        for sid, sl, sh, sa, shl, sal, hsc, asc, sst, sdt, kot in seed_fixtures:
-            if not db.query(MatchFixture).filter(MatchFixture.match_id == sid).first():
-                db.add(MatchFixture(
-                    match_id=sid, league_name=sl, home_team=sh, away_team=sa,
-                    home_logo=shl, away_logo=sal, home_score=hsc, away_score=asc,
-                    status_state=sst, status_detail=sdt, kickoff_time=kot
-                ))
-        db.commit()
+        LEAGUES_CACHE = discovered
+        LEAGUES_CACHE_TIME = now
+    except Exception as exc:
+        logger.warning("League discovery failed: %s", exc)
 
-    query = db.query(MatchFixture)
-    if league != "all":
-        league_name = LEAGUES_MAP.get(league, league)
-        query = query.filter(MatchFixture.league_name == league_name)
-    fixtures = query.order_by(MatchFixture.kickoff_time.asc()).all()
+    return discovered
+
+
+async def fetch_league_fixtures(
+    client,
+    semaphore,
+    league_slug,
+    league_name,
+    date_string
+):
+    results = []
+    url = f"{ESPN_SITE}/{league_slug}/scoreboard"
+
+    async with semaphore:
+        try:
+            response = await client.get(
+                url,
+                params={"dates": date_string, "limit": 500}
+            )
+
+            if response.status_code != 200:
+                return results
+
+            data = response.json()
+
+            for event in data.get("events", []):
+                competitions = event.get("competitions", [])
+                if not competitions:
+                    continue
+
+                competition = competitions[0]
+                competitors = competition.get("competitors", [])
+
+                if len(competitors) < 2:
+                    continue
+
+                home = next(
+                    (team for team in competitors if team.get("homeAway") == "home"),
+                    competitors[0]
+                )
+
+                away = next(
+                    (team for team in competitors if team.get("homeAway") == "away"),
+                    competitors[1]
+                )
+
+                home_team = home.get("team", {})
+                away_team = away.get("team", {})
+
+                status = event.get("status", {}).get("type", {})
+                match_id = str(event.get("id", ""))
+
+                if not match_id:
+                    continue
+
+                results.append({
+                    "match_id": match_id,
+                    "league_name": league_name,
+                    "league_id": league_slug,
+                    "home_team": home_team.get("displayName", "Home"),
+                    "away_team": away_team.get("displayName", "Away"),
+                    "home_logo": home_team.get("logo", ""),
+                    "away_logo": away_team.get("logo", ""),
+                    "home_score": str(home.get("score", "0")),
+                    "away_score": str(away.get("score", "0")),
+                    "status_state": status.get("state", "pre"),
+                    "status_detail": status.get("shortDetail", "Scheduled"),
+                    "kickoff_time": event.get("date", "")
+                })
+
+        except Exception as exc:
+            logger.warning("Fixture fetch failed for %s: %s", league_slug, exc)
+
+    return results
+
+
+@app.get("/api/sports/leagues")
+async def get_global_leagues():
+    async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
+        leagues = await discover_espn_leagues(client)
 
     return [
         {
-            "id": f.match_id,
-            "league_name": f.league_name,
-            "home_team": f.home_team,
-            "away_team": f.away_team,
-            "home_logo": f.home_logo,
-            "away_logo": f.away_logo,
-            "home_score": f.home_score,
-            "away_score": f.away_score,
-            "status_state": f.status_state,
-            "status_detail": f.status_detail,
+            "id": slug,
+            "name": name
+        }
+        for slug, name in sorted(
+            leagues.items(),
+            key=lambda item: item[1].lower()
+        )
+    ]
+
+
+@app.get("/api/sports/fixtures")
+async def get_sports_fixtures(
+    league: str = "all",
+    date: str = "today",
+    db: Session = Depends(get_db)
+):
+    today = datetime.utcnow().date()
+
+    if date == "tomorrow":
+        selected_date = today + timedelta(days=1)
+    elif date == "yesterday":
+        selected_date = today - timedelta(days=1)
+    else:
+        selected_date = today
+
+    date_string = selected_date.strftime("%Y%m%d")
+
+    async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
+        leagues_map = await discover_espn_leagues(client)
+
+        if league == "all":
+            leagues_to_fetch = list(leagues_map.items())
+        else:
+            if league not in leagues_map:
+                raise HTTPException(
+                    status_code=404,
+                    detail="League not found in ESPN directory"
+                )
+            leagues_to_fetch = [(league, leagues_map[league])]
+
+        semaphore = asyncio.Semaphore(15)
+
+        tasks = [
+            fetch_league_fixtures(
+                client,
+                semaphore,
+                slug,
+                name,
+                date_string
+            )
+            for slug, name in leagues_to_fetch
+        ]
+
+        results = await asyncio.gather(*tasks, return_exceptions=True)
+
+    fixtures = []
+
+    for result in results:
+        if isinstance(result, Exception):
+            continue
+        fixtures.extend(result)
+
+    for item in fixtures:
+        existing = (
+            db.query(MatchFixture)
+            .filter(MatchFixture.match_id == item["match_id"])
+            .first()
+        )
+
+        if existing:
+            existing.league_name = item["league_name"]
+            existing.home_team = item["home_team"]
+            existing.away_team = item["away_team"]
+            existing.home_logo = item["home_logo"]
+            existing.away_logo = item["away_logo"]
+            existing.home_score = item["home_score"]
+            existing.away_score = item["away_score"]
+            existing.status_state = item["status_state"]
+            existing.status_detail = item["status_detail"]
+            existing.kickoff_time = item["kickoff_time"]
+            existing.updated_at = datetime.utcnow()
+        else:
+            db.add(
+                MatchFixture(
+                    match_id=item["match_id"],
+                    league_name=item["league_name"],
+                    home_team=item["home_team"],
+                    away_team=item["away_team"],
+                    home_logo=item["home_logo"],
+                    away_logo=item["away_logo"],
+                    home_score=item["home_score"],
+                    away_score=item["away_score"],
+                    status_state=item["status_state"],
+                    status_detail=item["status_detail"],
+                    kickoff_time=item["kickoff_time"]
+                )
+            )
+
+    db.commit()
+
+    return [
+        {
+            "id": item["match_id"],
+            "league_id": item["league_id"],
+            "league_name": item["league_name"],
+            "home_team": item["home_team"],
+            "away_team": item["away_team"],
+            "home_logo": item["home_logo"],
+            "away_logo": item["away_logo"],
+            "home_score": item["home_score"],
+            "away_score": item["away_score"],
+            "status_state": item["status_state"],
+            "status_detail": item["status_detail"],
+            "kickoff_time": item["kickoff_time"]
+        }
+        for item in sorted(
+            fixtures,
+            key=lambda x: x["kickoff_time"]
+        )
+    ]
             "kickoff_time": f.kickoff_time
         }
         for f in fixtures

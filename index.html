@@ -1474,7 +1474,8 @@ async function loadFootballScores(league, container, limit = 50){
   const requestId = ++footballRequestId;
   container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading worldwide football database & live scores…</div>`;
   try{
-    const res = await fetch(`${BACKEND_URL}/api/sports/fixtures?league=${encodeURIComponent(league || 'all')}`);
+    const dateParam = state.dateSelection || 'today';
+    const res = await fetch(`${BACKEND_URL}/api/sports/fixtures?league=${encodeURIComponent(league || 'all')}&date=${dateParam}`);
     if(!res.ok) throw new Error('Database sports fetch failed');
     const dbFixtures = await res.json();
     if(requestId !== footballRequestId) return;
@@ -1712,9 +1713,15 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
           <select id="footballLeague"><option value="all">🌍 Loading Worldwide Leagues...</option></select>
           <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
         </div>
-        <div class="formrow" style="margin:0">
+        <div class="formrow" style="margin:0 0 10px">
           <input id="footballTeamSearch" type="search" placeholder="Search teams (e.g. Arsenal, Real Madrid, Al Nassr)..." style="padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);flex:1" oninput="filterFootballTeamSearch(this.value)" />
           <button class="btn secondary" style="padding:8px 14px;background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644" onclick="saveMatchReminderAlert()">🔔 Set Match Alert</button>
+        </div>
+        <div class="formrow" style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:800;color:var(--gold)">📅 Date (EAT):</span>
+          <button class="tool-chip ${state.dateSelection==='yesterday'?'active':''}" onclick="state.dateSelection='yesterday'; footballPage();">Yesterday</button>
+          <button class="tool-chip ${(!state.dateSelection || state.dateSelection==='today')?'active':''}" onclick="state.dateSelection='today'; footballPage();">Today</button>
+          <button class="tool-chip ${state.dateSelection==='tomorrow'?'active':''}" onclick="state.dateSelection='tomorrow'; footballPage();">Tomorrow</button>
         </div>
       </div>
 

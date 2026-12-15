@@ -602,7 +602,7 @@ function movieCard(f){
 }
 
 function genreChipsHtml(){
-  const genres = ['All', '⚽ Live Football', 'Bollywood', 'Sci-Fi', 'Action', 'Adventure', 'Drama', 'Animation', 'Fantasy', 'Horror', 'K-Drama', 'C-Drama', 'Anime', 'Thriller', 'Comedy', 'Romance'];
+  const genres = ['All', '⚽ Live Football', 'Bollywood', 'Sci-Fi', 'Action', 'Adventure', 'Drama', '🕵️ Detective', 'Animation', 'Fantasy', 'Horror', 'K-Drama', 'C-Drama', 'Anime', 'Thriller', 'Comedy', 'Romance'];
   return `<div class="chips">${genres.map(g => `<button class="chip ${state.selectedGenre===g?'active':''}" data-genre="${esc(g)}">${esc(g)}</button>`).join('')}</div>`;
 }
 
@@ -628,7 +628,7 @@ function bindFavs(){
 }
 
 function grid(title,items,desc=''){
-  const g = state.selectedGenre;
+  const g = state.selectedGenre || 'All';
   const rf = state.selectedReleaseFilter || 'all';
   let listToFilter = items && items.length ? items : state.films;
 
@@ -641,13 +641,40 @@ function grid(title,items,desc=''){
   else if (rf === '1970s') listToFilter = listToFilter.filter(i => i.year >= 1970 && i.year <= 1979);
   else if (rf === 'classics') listToFilter = listToFilter.filter(i => i.year && i.year < 1970);
 
-  const filtered = g === 'All' ? listToFilter : listToFilter.filter(i =>
-    (i.genre && i.genre.toLowerCase() === g.toLowerCase()) ||
-    (i.kind && i.kind.toLowerCase().includes(g.toLowerCase())) ||
-    (g === 'Bollywood' && (i.genre === 'Bollywood' || i.kind?.includes('Bollywood')))
-  );
+  const targetGenre = g.replace('🕵️ ', '').replace('⚽ ', '').trim().toLowerCase();
+
+  const filtered = g === 'All' ? listToFilter : listToFilter.filter(i => {
+    const genreStr = (i.genre || '').toLowerCase();
+    const kindStr = (i.kind || '').toLowerCase();
+    const plotStr = (i.plot || '').toLowerCase();
+
+    if (targetGenre === 'drama') {
+      return (genreStr.includes('drama') || kindStr.includes('drama')) && !genreStr.includes('k-drama') && !genreStr.includes('c-drama') && !kindStr.includes('k-drama') && !kindStr.includes('c-drama');
+    }
+    if (targetGenre === 'adventure') {
+      return genreStr.includes('adventure') || kindStr.includes('adventure');
+    }
+    if (targetGenre === 'detective') {
+      return genreStr.includes('detective') || genreStr.includes('crime') || genreStr.includes('mystery') || plotStr.includes('detective') || plotStr.includes('investigation') || plotStr.includes('murder');
+    }
+    if (targetGenre === 'k-drama') {
+      return genreStr.includes('k-drama') || kindStr.includes('k-drama') || (genreStr.includes('drama') && (genreStr.includes('korean') || plotStr.includes('korea')));
+    }
+    if (targetGenre === 'c-drama') {
+      return genreStr.includes('c-drama') || kindStr.includes('c-drama') || (genreStr.includes('drama') && (genreStr.includes('chinese') || plotStr.includes('china')));
+    }
+    if (targetGenre === 'anime') {
+      return genreStr.includes('anime') || kindStr.includes('anime') || genreStr.includes('animation');
+    }
+    if (targetGenre === 'bollywood') {
+      return genreStr.includes('bollywood') || kindStr.includes('bollywood') || plotStr.includes('hindi') || plotStr.includes('bollywood');
+    }
+
+    return genreStr.includes(targetGenre) || kindStr.includes(targetGenre);
+  });
+
   const countLabel = filtered.length === 1 ? '1 title' : `${filtered.length} titles`;
-  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><div style="display:flex;align-items:center;gap:10px"><span class="small">${countLabel}</span><a class="btn ghost" style="padding:4px 10px;font-size:11px" href="#/movies">More →</a></div></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No titles found for this release period (${esc(rf)})</strong>Try selecting another release era or genre chip.</div>`}`;
+  return `<div class="sectionhead"><div><h2>${g === 'All' ? esc(title) : `${esc(g)} (${esc(title)})`}</h2>${desc?`<p>${esc(desc)}</p>`:''}</div><div style="display:flex;align-items:center;gap:10px"><span class="small">${countLabel}</span><a class="btn ghost" style="padding:4px 10px;font-size:11px" href="#/movies">More →</a></div></div>${filtered.length?`<div class="grid" id="mainGrid">${filtered.map(movieCard).join('')}</div>`:`<div class="empty"><strong>No ${esc(g)} titles found for this release period (${esc(rf)})</strong>Try selecting another release era or genre chip.</div>`}`;
 }
 
 function loadWatchHistory(){

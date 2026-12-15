@@ -569,6 +569,34 @@ async def get_sports_fixtures(
             continue
         fixtures.extend(result)
 
+    if league != "all":
+        target_name = leagues_map.get(league, "").lower()
+        fixtures = [
+            item for item in fixtures
+            if item["league_id"] == league or target_name in item["league_name"].lower()
+        ]
+        if not fixtures:
+            league_name = leagues_map.get(league, league)
+            db_fixtures = db.query(MatchFixture).filter(
+                (MatchFixture.league_name == league_name) |
+                (MatchFixture.league_name.ilike(f"%{league_name}%"))
+            ).all()
+            for f in db_fixtures:
+                fixtures.append({
+                    "match_id": f.match_id,
+                    "league_id": league,
+                    "league_name": f.league_name,
+                    "home_team": f.home_team,
+                    "away_team": f.away_team,
+                    "home_logo": f.home_logo,
+                    "away_logo": f.away_logo,
+                    "home_score": f.home_score,
+                    "away_score": f.away_score,
+                    "status_state": f.status_state,
+                    "status_detail": f.status_detail,
+                    "kickoff_time": f.kickoff_time
+                })
+
     for item in fixtures:
         existing = (
             db.query(MatchFixture)

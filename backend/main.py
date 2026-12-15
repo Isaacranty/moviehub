@@ -296,13 +296,6 @@ async def stream_proxy(url: str, request: Request):
             status_code=502,
             headers={"Access-Control-Allow-Origin": "*", "Content-Type": "text/plain"}
         )
-                    "Content-Type": content_type
-                }
-            )
-    except Exception as e:
-        return Response(content=str(e), status_code=500)
-    except Exception as e:
-        return Response(content=str(e), status_code=500)
 
 # ==========================================================
 # GLOBAL FOOTBALL FIXTURES SYSTEM

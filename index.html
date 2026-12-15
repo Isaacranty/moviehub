@@ -1181,6 +1181,21 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
           `).join('')}
         </div>
       </div>
+
+      <!-- LIVE FAN ZONE CHAT DRAWER -->
+      <div style="padding:14px 20px;background:var(--surface);border-top:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="color:var(--gold);font-size:12px">💬 Live Match Fan Zone Chat</strong>
+          <span class="small muted">Cheer with live fans</span>
+        </div>
+        <div id="fanZoneChatMessages" style="max-height:110px;overflow-y:auto;font-size:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px">
+          <div style="color:var(--muted)">⚽ <em>Fan Zone Active. Post a cheer for ${esc(matchTitle)} below!</em></div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input id="fanZoneChatInput" type="text" placeholder="Type a live cheer or comment..." style="flex:1;padding:6px 10px;font-size:12px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:#fff" onkeydown="if(event.key==='Enter') sendFanZoneMessage('${esc(matchTitle)}')" />
+          <button class="btn" style="padding:6px 12px;font-size:12px;background:#00dc82;color:#000;font-weight:900" onclick="sendFanZoneMessage('${esc(matchTitle)}')">Send 🚀</button>
+        </div>
+      </div>
     </div>
   `;
   modal.classList.remove('hide');
@@ -1237,6 +1252,23 @@ function switchWideStreamServer(streamUrl, channelName) {
     if(chanNameEl) chanNameEl.textContent = channelName;
     setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 700);
   }
+}
+
+function sendFanZoneMessage(matchTitle) {
+  const input = $('#fanZoneChatInput');
+  const box = $('#fanZoneChatMessages');
+  if(!input || !box || !input.value.trim()) return;
+
+  const msg = input.value.trim();
+  const email = localStorage.getItem('csh_user_email') || 'Fan';
+  const name = email.split('@')[0];
+
+  const div = document.createElement('div');
+  div.style.cssText = 'padding:4px 8px;background:var(--surface2);border-radius:6px;border:1px solid #ffffff11';
+  div.innerHTML = `<strong>${esc(name)}:</strong> ${esc(msg)} <span class="small muted" style="float:right">${new Date().toLocaleTimeString()}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  input.value = '';
 }
 
 function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {
@@ -1721,6 +1753,74 @@ async function loadGenericSportsScores(sportPath, container) {
   }
 }
 
+async function loadLeagueStandings(leagueCode = 'eng.1') {
+  const container = $('#leagueStandingsContainer');
+  if(!container) return;
+  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading real-time league standings & points table…</div>`;
+
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${encodeURIComponent(leagueCode)}/standings`);
+    if(!res.ok) throw new Error('Standings fetch failed');
+    const data = await res.json();
+    const entries = data.children?.[0]?.standings?.entries || data.standings?.entries || [];
+
+    if(!entries.length) {
+      container.innerHTML = `<div class="empty">No active standings data found for this competition.</div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line);color:var(--gold);font-weight:900">
+              <th style="padding:8px">Pos</th>
+              <th style="padding:8px">Club</th>
+              <th style="padding:8px;text-align:center">P</th>
+              <th style="padding:8px;text-align:center">W</th>
+              <th style="padding:8px;text-align:center">D</th>
+              <th style="padding:8px;text-align:center">L</th>
+              <th style="padding:8px;text-align:center">GD</th>
+              <th style="padding:8px;text-align:center">PTS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${entries.slice(0, 20).map((e, idx) => {
+              const team = e.team || {};
+              const stats = e.stats || [];
+              const getStat = (name) => (stats.find(s => s.name === name || s.shortDisplayName === name)?.value ?? 0);
+              const played = getStat('gamesPlayed') || getStat('GP');
+              const wins = getStat('wins') || getStat('W');
+              const draws = getStat('ties') || getStat('draws') || getStat('D');
+              const losses = getStat('losses') || getStat('L');
+              const gd = getStat('pointDifferential') || getStat('GD');
+              const pts = getStat('points') || getStat('PTS');
+
+              return `
+                <tr style="border-bottom:1px solid #ffffff11;background:${idx<4?'#00dc820a':idx>16?'#f044520a':'transparent'}">
+                  <td style="padding:8px;font-weight:900;color:${idx<4?'#00dc82':'var(--text)'}">${idx + 1}</td>
+                  <td style="padding:8px;display:flex;align-items:center;gap:8px;font-weight:800">
+                    ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" style="width:20px;height:20px;object-fit:contain">` : ''}
+                    <span>${esc(team.displayName || 'Club')}</span>
+                  </td>
+                  <td style="padding:8px;text-align:center">${played}</td>
+                  <td style="padding:8px;text-align:center;color:#00dc82">${wins}</td>
+                  <td style="padding:8px;text-align:center;color:var(--muted)">${draws}</td>
+                  <td style="padding:8px;text-align:center;color:var(--red)">${losses}</td>
+                  <td style="padding:8px;text-align:center">${gd > 0 ? '+' + gd : gd}</td>
+                  <td style="padding:8px;text-align:center;font-weight:900;color:var(--gold)">${pts}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch(e) {
+    container.innerHTML = `<div class="empty">Could not load league table. Try refreshing.</div>`;
+  }
+}
+
 async function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
     <div class="sectionhead">
@@ -1777,6 +1877,25 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
       <div class="panel">
         <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading worldwide fixtures…</div></div>
       </div>
+
+      <!-- LIVE LEAGUE STANDINGS & POINTS TABLES -->
+      <div class="panel" style="background:var(--surface2);margin-top:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <div>
+            <span style="color:var(--gold);font-weight:900;font-size:11px">📊 REAL-TIME LEAGUE TABLES</span>
+            <h3 style="margin:2px 0 0;color:#fff">🏆 Live Club Standings & Points Table</h3>
+          </div>
+          <div class="chips" style="margin:0">
+            <button class="tool-chip active" onclick="loadLeagueStandings('eng.1')">Premier League</button>
+            <button class="tool-chip" onclick="loadLeagueStandings('esp.1')">La Liga</button>
+            <button class="tool-chip" onclick="loadLeagueStandings('ita.1')">Serie A</button>
+            <button class="tool-chip" onclick="loadLeagueStandings('ger.1')">Bundesliga</button>
+            <button class="tool-chip" onclick="loadLeagueStandings('fra.1')">Ligue 1</button>
+            <button class="tool-chip" onclick="loadLeagueStandings('ksa.1')">Saudi Pro</button>
+          </div>
+        </div>
+        <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading real-time league table…</div></div>
+      </div>
     </div>
   `;
 
@@ -1815,6 +1934,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
   if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
   if(select) select.onchange = refresh;
   refresh();
+  loadLeagueStandings('eng.1');
 }
 
 function watchMatchLive(homeName, awayName, leagueName) {
@@ -3112,6 +3232,17 @@ async function watch(id){
       </div>
     </div>
 
+    <!-- Movie Soundtrack & Audio Album Preview -->
+    <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="margin:0;color:#c084fc">🎵 Official Movie Soundtrack & OST Album</h3>
+        <span class="small muted">Background Score & Audio Preview</span>
+      </div>
+      <div style="position:relative;aspect-ratio:16/9;max-height:260px;background:#000;border-radius:14px;overflow:hidden">
+        <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(f.title + ' official soundtrack OST album')}" allow="autoplay; encrypted-media" title="${esc(f.title)} Soundtrack"></iframe>
+      </div>
+    </div>
+
     <!-- Community Reviews & Star Ratings -->
     <div class="panel" style="margin-top:20px">
       <h2>💬 Community Ratings & Reviews</h2>
@@ -3784,6 +3915,14 @@ setInterval(() => {
   } catch(e) {}
 }, 2500);
 
+function clearAppCacheAndStorage() {
+  if(confirm('Are you sure you want to clear cached data? Your saved watchlist and watch history will be reset.')) {
+    localStorage.clear();
+    alert('Local storage & cache cleared successfully.');
+    location.reload();
+  }
+}
+
 function settingsPage() {
   app.innerHTML = `
     <div class="sectionhead">
@@ -3795,24 +3934,26 @@ function settingsPage() {
 
     <!-- PREFERENCES PANEL -->
     <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
-      <h3 style="margin:0 0 12px;color:var(--text)">🎨 App & Stream Preferences</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-        <div>
-          <label style="font-size:12px;font-weight:800;color:var(--gold);display:block;margin-bottom:6px">Theme Accent Color:</label>
-          <select id="themeAccentSelect" class="input" onchange="changeThemeAccent(this.value)">
-            <option value="#00dc82">MovieBay Emerald (#00DC82)</option>
-            <option value="#f5c518">Cinematic Gold (#F5C518)</option>
-            <option value="#e50914">Ruby Red (#E50914)</option>
-            <option value="#3b82f6">Cyber Blue (#3B82F6)</option>
-          </select>
+      <h3 style="margin:0 0 12px;color:var(--text)">🎨 Cinematic Multi-Theme Manager</h3>
+      <p class="small muted" style="margin-top:0;margin-bottom:12px">Switch theme accents instantly across desktop, tablet, and mobile devices.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="changeThemeAccent('#00dc82')">🟢 Emerald Field</button>
+        <button class="btn" style="background:#a855f7;color:#fff;font-weight:900" onclick="changeThemeAccent('#a855f7')">🟣 Neon Cyberpunk</button>
+        <button class="btn" style="background:#f59e0b;color:#000;font-weight:900" onclick="changeThemeAccent('#f59e0b')">🟡 Gold Cinema</button>
+        <button class="btn" style="background:#3b82f6;color:#fff;font-weight:900" onclick="changeThemeAccent('#3b82f6')">🔵 Classic Slate</button>
+        <button class="btn" style="background:#ef4444;color:#fff;font-weight:900" onclick="changeThemeAccent('#ef4444')">🔴 Crimson Red</button>
+      </div>
+    </div>
+
+    <!-- PWA OFFLINE STORAGE & CACHE MANAGER -->
+    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
+      <h3 style="margin:0 0 12px;color:var(--text)">📦 Storage & Cache Manager</h3>
+      <p class="small muted" style="margin-top:0;margin-bottom:12px">View and manage local watch history, saved watchlist items, and offline PWA image cache.</p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div class="tag" style="background:var(--surface);color:var(--text);border:1px solid var(--line);padding:8px 14px">
+          💾 Local Storage Status: <strong style="color:var(--gold)">Active (PWA Offline Sync Ready)</strong>
         </div>
-        <div>
-          <label style="font-size:12px;font-weight:800;color:var(--gold);display:block;margin-bottom:6px">Timezone Schedule Display:</label>
-          <select class="input">
-            <option value="eat">East Africa Time EAT (UTC+3 / Kampala)</option>
-            <option value="local">Local Browser Timezone</option>
-          </select>
-        </div>
+        <button class="btn ghost" style="color:var(--red);border:1px solid #ef444444" onclick="clearAppCacheAndStorage()">🧹 Clear Cache & Reset Storage</button>
       </div>
     </div>
 

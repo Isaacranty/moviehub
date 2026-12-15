@@ -2522,6 +2522,144 @@ function toggleHamburgerMenu() {
   if(menu) menu.classList.toggle('hide');
 }
 
+function vjPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🎧 VJ Translated Cinema & Local Audio Hub</h2>
+        <p>Stream Luganda translated blockbusters and series with VJ Junior, VJ Emmy, VJ Jingo & VJ Ice P.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <strong style="color:#00dc82">Select VJ Translator:</strong>
+        <div class="chips" style="margin:0">
+          <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All VJs</button>
+          <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎧 VJ Junior</button>
+          <button class="tool-chip" data-vj="VJ Ice P" onclick="filterVjCatalog('VJ Ice P')">🎧 VJ Ice P</button>
+          <button class="tool-chip" data-vj="VJ Emmy" onclick="filterVjCatalog('VJ Emmy')">🎧 VJ Emmy</button>
+          <button class="tool-chip" data-vj="VJ Jingo" onclick="filterVjCatalog('VJ Jingo')">🎧 VJ Jingo</button>
+        </div>
+      </div>
+      <div id="vjCatalogGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading VJ translated catalog…</div>
+      </div>
+    </div>
+  `;
+  loadVjSection('all');
+}
+
+let penaltyScore = 0;
+let penaltySaved = 0;
+
+function penaltyPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🎮 CineSport Penalty Shootout Challenge</h2>
+        <p>Test your goal-scoring skills while waiting for live match kickoff!</p>
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc82aa;padding:30px;text-align:center">
+      <div style="font-size:14px;font-weight:900;color:#00dc82;margin-bottom:8px">⚽ STRIKER STAGE</div>
+      <h2 style="margin:0 0 16px;color:#fff">Score a Penalty Past the Goalkeeper!</h2>
+
+      <div style="position:relative;width:min(500px,100%);height:220px;margin:0 auto 20px;background:#064e3b;border:3px solid #fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:16px">
+        <div style="border:4px solid #fff;border-bottom:0;height:90px;width:80%;margin:0 auto;position:relative;background:#0004;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center">
+          <div style="font-size:32px;grid-column:2" id="goalkeeperEmoji">🧤</div>
+        </div>
+        <div id="ballPosition" style="font-size:36px;transition:all 0.4s ease">⚽</div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:12px;margin-bottom:20px">
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="shootPenalty('left')">↖ Shoot Left</button>
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="shootPenalty('center')">⬆ Shoot Center</button>
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="shootPenalty('right')">↗ Shoot Right</button>
+      </div>
+
+      <div style="font-size:16px;font-weight:900;color:var(--gold)" id="penaltyScoreLabel">Goals: 0 | Saved: 0</div>
+    </div>
+  `;
+}
+
+function shootPenalty(target) {
+  const keeperPos = ['left', 'center', 'right'][Math.floor(Math.random() * 3)];
+  const keeperEl = $('#goalkeeperEmoji');
+  const ballEl = $('#ballPosition');
+  const labelEl = $('#penaltyScoreLabel');
+
+  if(keeperEl) {
+    keeperEl.style.transform = keeperPos === 'left' ? 'translateX(-60px)' : keeperPos === 'right' ? 'translateX(60px)' : 'translateX(0)';
+  }
+  if(ballEl) {
+    ballEl.style.transform = target === 'left' ? 'translateY(-100px) translateX(-80px)' : target === 'right' ? 'translateY(-100px) translateX(80px)' : 'translateY(-100px)';
+  }
+
+  setTimeout(() => {
+    if(target === keeperPos) {
+      penaltySaved++;
+      alert('❌ SAVED BY THE KEEPER!');
+    } else {
+      penaltyScore++;
+      alert('⚽ GOAL! GOAL! GOAL!');
+    }
+    if(keeperEl) keeperEl.style.transform = 'translateX(0)';
+    if(ballEl) ballEl.style.transform = 'translateY(0) translateX(0)';
+    if(labelEl) labelEl.textContent = `Goals: ${penaltyScore} | Saved: ${penaltySaved}`;
+  }, 450);
+}
+
+async function openCastFilmography(castId, actorName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(800px,calc(100% - 32px));max-height:90vh;overflow-y:auto;background:var(--surface);border:1px solid #a855f7aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">🎭 ACTOR FILMOGRAPHY</span>
+          <h2 style="margin:2px 0 0;font-size:20px;color:#fff">${esc(actorName)}</h2>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div id="castFilmographyContainer" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading filmography for ${esc(actorName)}...</div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+
+  try {
+    const data = await tmdb(`person/${castId}/movie_credits`);
+    const castMovies = (data.cast || []).filter(m => m.poster_path).slice(0, 12);
+    const container = $('#castFilmographyContainer');
+
+    if(!container) return;
+
+    if(!castMovies.length) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No known titles found for ${esc(actorName)}.</div>`;
+      return;
+    }
+
+    container.innerHTML = castMovies.map(m => `
+      <div class="movie" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML=''; location.hash='#/watch/tmdb-${m.id}'">
+        <div class="poster">
+          <img src="https://image.tmdb.org/t/p/w500${m.poster_path}" alt="${esc(m.title)}" loading="lazy">
+          <span class="tag">⭐ ${m.vote_average ? m.vote_average.toFixed(1) : '8.0'}</span>
+        </div>
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">${esc(m.character || 'Cast')}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    const container = $('#castFilmographyContainer');
+    if(container) container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load filmography for ${esc(actorName)}.</div>`;
+  }
+}
+
 document.addEventListener('click', e => {
   if (!e.target.closest('#hamburgerMenu') && !e.target.closest('#hamburgerBtn')) {
     $('#hamburgerMenu')?.classList.add('hide');
@@ -4218,6 +4356,8 @@ function render(){
   else if(state.page==='osn')osnPage();
   else if(state.page==='series')seriesPage();
   else if(state.page==='curated')curatedPage();
+  else if(state.page==='vj')vjPage();
+  else if(state.page==='penalty')penaltyPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();

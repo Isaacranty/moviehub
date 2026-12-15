@@ -1447,6 +1447,14 @@ async function loadFootballScores(league, container, limit = 50){
     const dbFixtures = await res.json();
     if(requestId !== footballRequestId) return;
 
+    if (!dbFixtures.length && league && league !== 'all') {
+      container.innerHTML = `<div class="empty"><strong>No matches scheduled for this competition today</strong><p class="small muted">Try selecting "All Worldwide Leagues" or another active match day.</p></div>`;
+      allFootballEvents = [];
+      renderFootballFilteredEvents();
+      loadAutoMatchHighlights([], 'Global');
+      return;
+    }
+
     const mapped = (dbFixtures || []).map(f => ({
       _leagueName: f.league_name,
       status: { type: { state: f.status_state, shortDetail: f.status_detail } },
@@ -1459,12 +1467,12 @@ async function loadFootballScores(league, container, limit = 50){
       date: f.kickoff_time
     }));
 
-    allFootballEvents = mapped.length ? mapped : FALLBACK_FOOTBALL_MATCHES;
+    allFootballEvents = mapped.length ? mapped : (league === 'all' ? FALLBACK_FOOTBALL_MATCHES : []);
     renderFootballFilteredEvents();
     loadAutoMatchHighlights(allFootballEvents, 'Global');
   }catch(error){
     if(requestId === footballRequestId) {
-      allFootballEvents = FALLBACK_FOOTBALL_MATCHES;
+      allFootballEvents = league === 'all' ? FALLBACK_FOOTBALL_MATCHES : [];
       renderFootballFilteredEvents();
       loadAutoMatchHighlights(allFootballEvents, 'Global');
     }

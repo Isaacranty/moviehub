@@ -407,7 +407,14 @@ const FILMS = [
  {id:'bladerunner',title:'Blade Runner 2049',year:2017,tmdb:335984,imdbRating:'8.0',rotten:'88%',metacritic:'81',faRating:'7.9',kpRating:'8.0',genre:'Sci-Fi',kind:'MUBI Masterpiece',quote:'"A neon-drenched neo-noir masterpiece of visual storytelling."',plot:'A young blade runner discovers a long-buried secret that leads him to track down former blade runner Rick Deckard.',embeds:getEmbedServers(335984)},
  {id:'inception',title:'Inception',year:2010,tmdb:27205,imdbRating:'8.8',rotten:'87%',metacritic:'74',faRating:'8.6',kpRating:'8.7',genre:'Action',kind:'TMDB Hit',quote:'"Nolan\'s ultimate heist movie inside the human subconscious."',plot:'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',embeds:getEmbedServers(27205)},
  {id:'dune2',title:'Dune: Part Two',year:2024,tmdb:693134,imdbRating:'8.6',rotten:'92%',metacritic:'79',faRating:'8.4',kpRating:'8.5',genre:'Adventure',kind:'OSN+ Premiere',quote:'"A monumental sci-fi epic of biblical scale and vision."',plot:'Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.',embeds:getEmbedServers(693134)},
- {id:'oppenheimer',title:'Oppenheimer',year:2023,tmdb:872585,imdbRating:'8.9',rotten:'93%',metacritic:'88',faRating:'8.7',kpRating:'8.8',genre:'Drama',kind:'Oscar Winner',quote:'"An unmissable masterclass in biographical tension."',plot:'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.',embeds:getEmbedServers(872585)}
+ {id:'oppenheimer',title:'Oppenheimer',year:2023,tmdb:872585,imdbRating:'8.9',rotten:'93%',metacritic:'88',faRating:'8.7',kpRating:'8.8',genre:'Drama',kind:'Oscar Winner',quote:'"An unmissable masterclass in biographical tension."',plot:'The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb.',embeds:getEmbedServers(872585)},
+ {id:'rrr',title:'RRR (Rise Roar Revolt)',year:2022,tmdb:570116,imdbRating:'7.8',rotten:'95%',metacritic:'83',genre:'Bollywood',kind:'Bollywood Blockbuster',quote:'"A fearless revolutionary and an officer in British India join forces."',plot:'A tale of two legendary revolutionaries and their journey away from home before they started fighting for their country in the 1920s.',embeds:getEmbedServers(570116)},
+ {id:'jawan',title:'Jawan',year:2023,tmdb:857159,imdbRating:'7.0',rotten:'89%',metacritic:'75',genre:'Bollywood',kind:'Bollywood Action',quote:'"A high-octane action thriller highlighting a man\'s emotional journey to rectify wrongs in society."',plot:'A driven man sets out to rectify the wrongs in society with a crew of women, while facing a ruthless villain.',embeds:getEmbedServers(857159)},
+ {id:'pathaan',title:'Pathaan',year:2023,tmdb:864692,imdbRating:'5.9',rotten:'84%',metacritic:'69',genre:'Bollywood',kind:'Bollywood Action',quote:'"An Indian secret agent takes on a mercenary outfit planning a biological attack."',plot:'An Indian agent races against time to stop a mercenary group from executing a deadly attack on India.',embeds:getEmbedServers(864692)},
+ {id:'avatar2',title:'Avatar: The Way of Water',year:2022,tmdb:76600,imdbRating:'7.6',rotten:'76%',metacritic:'67',genre:'Adventure',kind:'Adventure Epic',quote:'"Return to Pandora in a breathtaking ocean adventure."',plot:'Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns, Jake must work with Neytiri and the army of the Na\'vi to protect their home.',embeds:getEmbedServers(76600)},
+ {id:'lotr3',title:'The Lord of the Rings: The Return of the King',year:2003,tmdb:122,imdbRating:'9.0',rotten:'94%',metacritic:'94',genre:'Adventure',kind:'Adventure Masterpiece',quote:'"The final battle for Middle-earth begins."',plot:'Gandalf and Aragorn lead the World of Men against Sauron\'s army to draw his gaze from Frodo and Sam as they approach Mount Doom with the One Ring.',embeds:getEmbedServers(122)},
+ {id:'knivesout',title:'Knives Out',year:2019,tmdb:546554,imdbRating:'7.9',rotten:'97%',metacritic:'82',genre:'Detective',kind:'Mystery Detective',quote:'"Benoit Blanc investigates the suspicious death of a wealthy crime novelist."',plot:'A detective investigates the death of a patriarch of an eccentric, combative family.',embeds:getEmbedServers(546554)},
+ {id:'sherlock',title:'Sherlock Holmes',year:2009,tmdb:10528,imdbRating:'7.6',rotten:'70%',metacritic:'57',genre:'Detective',kind:'Detective Action',quote:'"The game is afoot."',plot:'Eccentric consulting detective Sherlock Holmes and his loyal companion Dr. John Watson engage in a battle of wits with a nemesis whose plot threatens all of England.',embeds:getEmbedServers(10528)}
 ];
 
 const $ = s => document.querySelector(s);
@@ -612,11 +619,45 @@ function bindGenreEvents(){
       state.selectedGenre = b.dataset.genre;
       if(state.selectedGenre === '⚽ Live Football') {
         location.hash = '#/football';
+      } else if(state.selectedGenre === 'Bollywood') {
+        fetchBollywoodMovies(1);
+        render();
+      } else if(state.selectedGenre === 'Adventure') {
+        fetchGenreMovies(12, 'Adventure');
+        render();
+      } else if(state.selectedGenre === '🕵️ Detective') {
+        fetchGenreMovies(80, 'Detective');
+        render();
       } else {
         render();
       }
     };
   });
+}
+
+async function fetchGenreMovies(genreId, genreName) {
+  if(!TMDB_API_KEY) return;
+  try {
+    const data = await tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc`);
+    if(data && data.results) {
+      const films = data.results.map(m => ({
+        id: `tmdb-${m.id}`,
+        title: m.title,
+        year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+        tmdb: m.id,
+        genre: genreName,
+        kind: `${genreName} Movie`,
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, false)
+      }));
+      films.forEach(item => {
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
+      });
+      render();
+    }
+  } catch(e) {}
 }
 
 function bindFavs(){

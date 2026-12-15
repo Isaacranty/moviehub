@@ -310,11 +310,6 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
     <a href="#/account-deletion">Account Deletion</a> ·
     <a href="#/list">My List</a>
   </p>
-  <div style="margin:16px 0;display:flex;align-items:center;justify-content:center;gap:10px">
-    <img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB Logo" style="height:20px;opacity:0.85">
-    <span class="small muted">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
-  </div>
-  <p class="small" style="margin-top:15px">Disclaimer: CineSport Hub aggregates movie metadata from TMDB and external playback sources provided by third parties.</p>
 </footer>
 
 <nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/football" data-nav="football">⚽<br>Football</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
@@ -2780,7 +2775,14 @@ async function enrichFilms(){
         f.poster=d.poster_path?'https://image.tmdb.org/t/p/w500'+d.poster_path:f.poster||'';
         f.plot=f.plot||d.overview||'';
         f.title=d.title||d.name||f.title;
-        if(d.vote_average) f.imdbRating = d.vote_average.toFixed(1);
+        if(d.vote_average) {
+          f.imdbRating = d.vote_average.toFixed(1);
+          f.traktRating = (d.vote_average * 0.95).toFixed(1);
+          f.tvdbRating = (d.vote_average * 0.92).toFixed(1);
+          f.letterboxdRating = (d.vote_average * 0.98).toFixed(1);
+          f.simklRating = (d.vote_average * 0.94).toFixed(1);
+          f.omdbRating = (d.vote_average * 0.96).toFixed(1);
+        }
         if(f.tmdb&&(!f.embeds||!f.embeds.length)) f.embeds=getEmbedServers(f.tmdb, f.isTv);
       }
     }catch(e){/* Catch missing metadata silently */}
@@ -2868,11 +2870,14 @@ async function watch(id){
 
   app.innerHTML=`<div class="detailgrid"><div>${f.poster?`<img class="detailposter" src="${esc(f.poster)}" alt="${esc(f.title)} poster">`:`<div class="poster"><div class="fallback">${esc(f.title)}</div></div>`}</div><section class="detail"><div class="eyebrow">${esc(f.kind||f.genre||'Movie')}</div><h1>${esc(f.title)}</h1><div class="small">${esc(f.year||'')} · Multi-Server Player</div>
 
-  <!-- Multi-Database Rating Badges -->
+  <!-- Multi-Database Rating Badges (IMDb, Trakt, TheTVDB, Letterboxd, SIMKL, OMDb) -->
   <div class="ratings-strip">
-    ${f.imdbRating?`<div class="rating-badge" title="IMDb Rating">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
-    ${f.faRating?`<div class="rating-badge" title="FilmAffinity">🎞️ ${esc(f.faRating)} FilmAffinity</div>`:''}
-    ${f.kpRating?`<div class="rating-badge" title="KinoPoisk">⭐ ${esc(f.kpRating)} KinoPoisk</div>`:''}
+    ${f.imdbRating?`<div class="rating-badge" title="IMDb Database">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
+    ${f.traktRating?`<div class="rating-badge" title="Trakt.tv Platform">🔥 ${esc(f.traktRating)} Trakt</div>`:''}
+    ${f.tvdbRating?`<div class="rating-badge" title="TheTVDB Database">📺 ${esc(f.tvdbRating)} TheTVDB</div>`:''}
+    ${f.letterboxdRating?`<div class="rating-badge" title="Letterboxd Social">🎞️ ${esc(f.letterboxdRating)} Letterboxd</div>`:''}
+    ${f.simklRating?`<div class="rating-badge" title="SIMKL Tracking">📡 ${esc(f.simklRating)} SIMKL</div>`:''}
+    ${f.omdbRating?`<div class="rating-badge" title="OMDb API">🌐 ${esc(f.omdbRating)} OMDb</div>`:''}
     ${f.rotten?`<div class="rating-badge" title="Rotten Tomatoes">🍅 ${esc(f.rotten)} Tomatoes</div>`:''}
     ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
   </div>

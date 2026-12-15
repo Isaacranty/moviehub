@@ -198,6 +198,13 @@ async def tmdb_proxy(path: str, request: Request):
 @app.get("/api/proxy/stream")
 async def stream_proxy(url: str, request: Request):
     try:
+        # Prevent recursive proxy loop nesting
+        while "/api/proxy/stream?url=" in url or "/api/proxy/stream?url%3D" in url or "cinesport-backend.onrender.com" in url:
+            if "url=" in url:
+                url = urllib.parse.unquote(url.split("url=")[-1])
+            else:
+                break
+
         parsed_base = urllib.parse.urlparse(url)
         base_prefix = f"{parsed_base.scheme}://{parsed_base.netloc}"
         path_dir = os.path.dirname(parsed_base.path)

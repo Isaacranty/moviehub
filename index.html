@@ -4878,11 +4878,6 @@ function installPwaApp() {
     modal.classList.remove('hide');
   }
 }
-    });
-  } else {
-    alert('📥 To install CineSport Hub, tap your browser menu (three dots in Chrome/Edge or Share in Safari) and select "Install App" or "Add to Home Screen".');
-  }
-}
 
 window.addEventListener('error', e => {
   if (e.message && (e.message.includes('insertBefore') || e.message.includes('appendChild') || e.message.includes('removeChild') || e.message.includes('extension'))) {

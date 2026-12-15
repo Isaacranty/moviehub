@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from typing import List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from database import engine, Base, get_db
 from models import User, Profile, Favourite, WatchHistory, Review, Announcement, MatchFixture, Feedback, VisitorLog
@@ -523,16 +523,19 @@ async def get_sports_fixtures(
     date: str = "today",
     db: Session = Depends(get_db)
 ):
-    today = datetime.utcnow().date()
+    EAT_OFFSET = timezone(timedelta(hours=3))
+    now_eat = datetime.now(EAT_OFFSET)
+    today_eat = now_eat.date()
 
     if date == "tomorrow":
-        selected_date = today + timedelta(days=1)
+        selected_date = today_eat + timedelta(days=1)
     elif date == "yesterday":
-        selected_date = today - timedelta(days=1)
+        selected_date = today_eat - timedelta(days=1)
     else:
-        selected_date = today
+        selected_date = today_eat
 
     date_string = selected_date.strftime("%Y%m%d")
+    selected_date_prefix = selected_date.strftime("%Y-%m-%d")
 
     async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
         leagues_map = await discover_espn_leagues(client)
@@ -569,6 +572,12 @@ async def get_sports_fixtures(
             continue
         fixtures.extend(result)
 
+    # Filter strictly to selected date
+    fixtures = [
+        item for item in fixtures
+        if not item.get("kickoff_time") or item["kickoff_time"].startswith(selected_date_prefix) or item.get("status_state") == "in"
+    ]
+
     if league != "all":
         league_name = leagues_map.get(league, league)
         fixtures = [
@@ -578,20 +587,21 @@ async def get_sports_fixtures(
         if not fixtures:
             db_fixtures = db.query(MatchFixture).filter(MatchFixture.league_name == league_name).all()
             for f in db_fixtures:
-                fixtures.append({
-                    "match_id": f.match_id,
-                    "league_id": league,
-                    "league_name": f.league_name,
-                    "home_team": f.home_team,
-                    "away_team": f.away_team,
-                    "home_logo": f.home_logo,
-                    "away_logo": f.away_logo,
-                    "home_score": f.home_score,
-                    "away_score": f.away_score,
-                    "status_state": f.status_state,
-                    "status_detail": f.status_detail,
-                    "kickoff_time": f.kickoff_time
-                })
+                if f.kickoff_time and f.kickoff_time.startswith(selected_date_prefix):
+                    fixtures.append({
+                        "match_id": f.match_id,
+                        "league_id": league,
+                        "league_name": f.league_name,
+                        "home_team": f.home_team,
+                        "away_team": f.away_team,
+                        "home_logo": f.home_logo,
+                        "away_logo": f.away_logo,
+                        "home_score": f.home_score,
+                        "away_score": f.away_score,
+                        "status_state": f.status_state,
+                        "status_detail": f.status_detail,
+                        "kickoff_time": f.kickoff_time
+                    })
 
     for item in fixtures:
         existing = (

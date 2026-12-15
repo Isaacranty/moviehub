@@ -3295,7 +3295,7 @@ function music(){
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
       ${PRELOADED_MUSIC_CHANNELS.map(c => `
         <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="$('#liveMusicTvFrame').src='${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(c.url)}'">
-          <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}">
+          <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}" onerror="this.remove()">
           <div style="overflow:hidden">
             <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
             <div style="font-size:10px;color:var(--muted)">${esc(c.group)}</div>

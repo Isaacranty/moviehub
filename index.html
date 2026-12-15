@@ -236,7 +236,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <button type="button" class="btn ghost" style="position:absolute;right:8px;top:6px;padding:3px 7px;font-size:13px;border-radius:50%" onclick="startVoiceSearch()" title="Search by Voice">🎙️</button>
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">My List (0)</a><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/vj" data-nav="vj">🎧 VJ Cinema</a><a href="#/football" data-nav="football">⚽ Football</a><a href="#/iptv" data-nav="iptv">📺 Live IPTV</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">♡ My List (0)</a><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
 
 <!-- Hamburger Dropdown Drawer -->
 <div id="hamburgerMenu" class="hide" style="position:absolute;top:calc(100% + 8px);right:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 50px #000d;z-index:99;padding:18px;width:min(340px,calc(100vw - 32px))">
@@ -244,15 +244,17 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
     <a href="#/" class="chip" onclick="toggleHamburgerMenu()">⌂ Home</a>
     <a href="#/series" class="chip" onclick="toggleHamburgerMenu()">📺 Series</a>
+    <a href="#/vj" class="chip" onclick="toggleHamburgerMenu()">🎧 VJ Cinema</a>
     <a href="#/osn" class="chip" onclick="toggleHamburgerMenu()">🔥 OSN+</a>
     <a href="#/curated" class="chip" onclick="toggleHamburgerMenu()">★ MUBI</a>
     <a href="#/movies" class="chip" onclick="toggleHamburgerMenu()">🔍 Explorer</a>
   </div>
 
-  <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">🤖 AI & Interactive</div>
+  <div style="font-size:11px;font-weight:900;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">🤖 AI & Interactive Games</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
     <a href="#/ai" class="chip" onclick="toggleHamburgerMenu()">🤖 AI Guide</a>
-    <a href="#/trivia" class="chip" onclick="toggleHamburgerMenu()">🧠 Trivia</a>
+    <a href="#/trivia" class="chip" onclick="toggleHamburgerMenu()">🧠 Trivia Quiz</a>
+    <a href="#/penalty" class="chip" onclick="toggleHamburgerMenu()">🎮 Penalty Game</a>
     <button class="chip" style="color:#c084fc;border-color:#a855f744" onclick="surpriseMe(); toggleHamburgerMenu();">🎲 Surprise Me</button>
   </div>
 
@@ -312,7 +314,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   </p>
 </footer>
 
-<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/osn" data-nav="osn">🔥<br>OSN+</a><a href="#/curated" data-nav="curated">★<br>MUBI</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/football" data-nav="football">⚽<br>Football</a><a href="#/torrent" data-nav="torrent">🧲<br>Torrent</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
+<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/vj" data-nav="vj">🎧<br>VJ</a><a href="#/football" data-nav="football">⚽<br>Sports</a><a href="#/iptv" data-nav="iptv">📺<br>IPTV</a><a href="#/penalty" data-nav="penalty">🎮<br>Game</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/settings" data-nav="settings">⚙️<br>Settings</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
 
 <script>
 'use strict';

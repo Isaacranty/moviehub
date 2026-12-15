@@ -236,7 +236,7 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   <button type="button" class="btn ghost" style="position:absolute;right:8px;top:6px;padding:3px 7px;font-size:13px;border-radius:50%" onclick="startVoiceSearch()" title="Search by Voice">🎙️</button>
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/vj" data-nav="vj">🎧 VJ Cinema</a><a href="#/football" data-nav="football">⚽ Football</a><a href="#/iptv" data-nav="iptv">📺 Live IPTV</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">♡ My List (0)</a><button id="installAppBtn" class="btn secondary" style="padding:5px 12px;font-size:11px;background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;display:none;align-items:center;gap:4px" onclick="installPwaApp()">📥 Download App</button><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/vj" data-nav="vj">🎧 VJ Cinema</a><a href="#/football" data-nav="football">⚽ Football</a><a href="#/iptv" data-nav="iptv">📺 Live IPTV</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">♡ My List (0)</a><button id="installAppBtn" class="btn secondary" style="padding:5px 12px;font-size:11px;background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;display:inline-flex;align-items:center;gap:4px" onclick="installPwaApp()">📥 Download App</button><button class="btn secondary" style="padding:5px 12px;font-size:11px;background:#a855f722;color:#c084fc;border:1px solid #a855f744" onclick="surpriseMe()">🎲 Surprise Me!</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
 
 <!-- Hamburger Dropdown Drawer -->
 <div id="hamburgerMenu" class="hide" style="position:absolute;top:calc(100% + 8px);right:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 50px #000d;z-index:99;padding:18px;width:min(340px,calc(100vw - 32px))">
@@ -4846,8 +4846,6 @@ let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredPrompt = e;
-  const btn = $('#installAppBtn');
-  if(btn) btn.style.display = 'inline-flex';
 });
 
 function installPwaApp() {
@@ -4858,6 +4856,28 @@ function installPwaApp() {
         console.log('User accepted the install prompt');
       }
       deferredPrompt = null;
+    });
+  } else {
+    const modal = $('#trailerModal');
+    if(!modal) return;
+    modal.innerHTML = `
+      <div style="width:min(450px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="margin:0;color:#00dc82">📥 Install CineSport Hub App</h3>
+          <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        </div>
+        <p class="small muted" style="line-height:1.5;margin-bottom:16px">Install CineSport Hub on your device for fast access, offline support, and a standalone app window:</p>
+        <div style="background:var(--surface2);padding:14px;border-radius:12px;border:1px solid var(--line);font-size:13px;line-height:1.6;margin-bottom:16px">
+          <strong>📱 Android (Chrome / Samsung):</strong> Tap the browser menu (three dots <strong>⋮</strong>) and select <em>"Install app"</em> or <em>"Add to Home Screen"</em>.<br><br>
+          <strong>🍏 iPhone / iPad (Safari):</strong> Tap the Share button <strong>[↗]</strong> at the bottom and select <em>"Add to Home Screen"</em>.<br><br>
+          <strong>💻 Desktop (Chrome / Edge):</strong> Click the install icon <strong>[↓]</strong> in your browser address bar.
+        </div>
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">Got it, Thanks! 👍</button>
+      </div>
+    `;
+    modal.classList.remove('hide');
+  }
+}
     });
   } else {
     alert('📥 To install CineSport Hub, tap your browser menu (three dots in Chrome/Edge or Share in Safari) and select "Install App" or "Add to Home Screen".');

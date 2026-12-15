@@ -656,10 +656,6 @@ async def get_sports_fixtures(
             key=lambda x: x["kickoff_time"]
         )
     ]
-            "kickoff_time": f.kickoff_time
-        }
-        for f in fixtures
-    ]
 
 ADMIN_MASTER_KEY = os.getenv("ADMIN_MASTER_KEY", "cine2026")
 

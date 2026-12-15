@@ -1648,25 +1648,39 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     </div>
   `;
 
-  const select = $('#footballLeague');
-  const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
-  if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
+  const POPULAR_LEAGUES_JS = {
+    "eng.1": "Premier League",
+    "eng.2": "Championship",
+    "esp.1": "La Liga",
+    "ita.1": "Serie A",
+    "ger.1": "Bundesliga",
+    "fra.1": "Ligue 1",
+    "ned.1": "Eredivisie",
+    "por.1": "Primeira Liga",
+    "tur.1": "Turkish Super Lig",
+    "gre.1": "Greek Super League",
+    "usa.1": "MLS",
+    "mex.1": "Liga MX",
+    "bra.1": "Brazil Serie A",
+    "arg.1": "Argentina Primera Division",
+    "ksa.1": "Saudi Pro League",
+    "jpn.1": "J1 League",
+    "kor.1": "K League 1",
+    "aus.1": "A-League",
+    "uefa.champions": "UEFA Champions League",
+    "uefa.europa": "UEFA Europa League",
+    "caf.champions": "CAF Champions League",
+    "conmebol.libertadores": "Copa Libertadores"
+  };
 
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/sports/leagues`);
-    if(res.ok) {
-      const leagues = await res.json();
-      if(select && leagues.length) {
-        select.innerHTML = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues (${leagues.length} Available)</option>` +
-          leagues.map(l => `<option value="${esc(l.id)}" ${state.league===l.id?'selected':''}>${esc(l.name)}</option>`).join('');
-      }
-    }
-  } catch(e) {
-    if(select) {
-      select.innerHTML = `<option value="all">🌍 All Worldwide Leagues</option>` + Object.entries(LEAGUES).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
-    }
+  const select = $('#footballLeague');
+  if(select) {
+    select.innerHTML = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues</option>` +
+      Object.entries(POPULAR_LEAGUES_JS).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
   }
 
+  const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
+  if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
   if(select) select.onchange = refresh;
   refresh();
 }

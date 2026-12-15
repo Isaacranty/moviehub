@@ -2085,17 +2085,7 @@ function playIptvStream(url, channelName) {
   if(status) status.textContent = 'Streaming Live';
 
   const proxyUrl = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(url)}`;
-
-  if (typeof Hls !== 'undefined' && Hls.isSupported() && /\.m3u8$/i.test(url)) {
-    const hls = new Hls();
-    hls.loadSource(proxyUrl);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-  } else {
-    video.src = proxyUrl;
-    video.play().catch(() => {});
-  }
-
+  attachHlsPlayer(video, proxyUrl);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -3420,11 +3410,36 @@ function attachHlsPlayer(player, url) {
   if (!player || !url) return;
   if (window.Hls && Hls.isSupported()) {
     stopTorrent();
-    state.hls = new Hls();
+    if(state.hls){try{state.hls.destroy()}catch(e){}}
+    state.hls = new Hls({
+      startLevel: 0,
+      maxBufferLength: 15,
+      maxMaxBufferLength: 30,
+      liveSyncDurationCount: 2,
+      enableWorker: true,
+      lowLatencyMode: true,
+      fragLoadingTimeOut: 15000,
+      manifestLoadingTimeOut: 15000
+    });
     state.hls.loadSource(url);
     state.hls.attachMedia(player);
     state.hls.on(Hls.Events.MANIFEST_PARSED, () => {
       player.play().catch(() => {});
+    });
+    state.hls.on(Hls.Events.ERROR, (event, data) => {
+      if (data.fatal) {
+        switch (data.type) {
+          case Hls.ErrorTypes.NETWORK_ERROR:
+            state.hls.startLoad();
+            break;
+          case Hls.ErrorTypes.MEDIA_ERROR:
+            state.hls.recoverMediaError();
+            break;
+          default:
+            state.hls.destroy();
+            break;
+        }
+      }
     });
   } else if (player.canPlayType('application/vnd.apple.mpegurl')) {
     player.src = url;

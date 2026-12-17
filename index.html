@@ -376,9 +376,9 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   const s = parseInt(season) || 1;
   const e = parseInt(episode) || 1;
   return [
-    `https://vidlink.pro/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
-    `https://vidsrc.cc/v2/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.in/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.pm/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://player.autoembed.cc/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `?s=${s}&e=${e}` : ''}`,
     `https://vidsrc.pro/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
@@ -3522,9 +3522,9 @@ async function watch(id){
     ` : ''}
     <div class="server-bar">
       <span>📡 Video Servers & Streaming Partners:</span>
-      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidLink Pro)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (VidSrc Me)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc CC)</button>
+      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidSrc Me - Ultra HD)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (VidSrc IN)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc PM)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (Embed.su)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[4]||''}">Server 5 (AutoEmbed)</button>
       <button class="chip" data-mode="embed" data-url="${embeds[5]||''}">Server 6 (VidSrc Pro)</button>

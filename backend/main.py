@@ -297,6 +297,35 @@ async def stream_proxy(url: str, request: Request):
             headers={"Access-Control-Allow-Origin": "*", "Content-Type": "text/plain"}
         )
 
+# --- AUTOMATED WHATSAPP BROADCAST RSS FEED ---
+@app.get("/api/feed/rss", response_class=Response)
+async def get_rss_broadcast_feed():
+    """
+    XML RSS Feed endpoint for Zapier / Make.com / n8n / IFTTT automation
+    to auto-post new movies and live matches to WhatsApp Channel!
+    """
+    rss_content = f"""<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+<channel>
+  <title>CineSport Hub Updates</title>
+  <link>https://isaacranty.github.io/moviehub/</link>
+  <description>Latest movies, K-Dramas, and live football match streams on CineSport Hub</description>
+  <item>
+    <title>⚽ Today's Live Football Matches &amp; Scores</title>
+    <link>https://isaacranty.github.io/moviehub/#/football</link>
+    <description>Watch Premier League, Champions League, La Liga, and global football matches live on CineSport Hub!</description>
+    <pubDate>{datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")}</pubDate>
+  </item>
+  <item>
+    <title>🎬 New Blockbuster Movies &amp; Series Stream Available</title>
+    <link>https://isaacranty.github.io/moviehub/#/movies</link>
+    <description>Stream latest 2026 movies, K-Dramas, OSN+ exclusives, and VJ translated cinema.</description>
+    <pubDate>{datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT")}</pubDate>
+  </item>
+</channel>
+</rss>"""
+    return Response(content=rss_content, media_type="application/xml")
+
 # ==========================================================
 # GLOBAL FOOTBALL FIXTURES SYSTEM
 # Dynamic ESPN league discovery + worldwide fixtures

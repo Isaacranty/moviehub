@@ -598,6 +598,7 @@ function currentFilm(id){
 
 function clearTimer(){
   if(state.timer){clearTimeout(state.timer);state.timer=null;}
+  if(window._heroMotionTimer){clearInterval(window._heroMotionTimer);window._heroMotionTimer=null;}
 }
 
 function stopTorrent(){
@@ -976,12 +977,18 @@ function home(){
   if(window._heroMotionTimer) clearInterval(window._heroMotionTimer);
   window._heroMotionTimer = setInterval(() => {
     if(state.page === 'home') {
+      const carouselEl = $('#lookMovieHeroCarousel');
+      if(!carouselEl) {
+        clearInterval(window._heroMotionTimer);
+        window._heroMotionTimer = null;
+        return;
+      }
       const films = state.films.length ? state.films.slice(0, 8) : FILMS.slice(0, 8);
       window._heroIndex = ((window._heroIndex || 0) + 1) % films.length;
-      const carouselEl = $('#lookMovieHeroCarousel');
-      if(carouselEl) {
-        carouselEl.innerHTML = renderLookMovieHeroCarousel();
-      }
+      carouselEl.innerHTML = renderLookMovieHeroCarousel();
+    } else {
+      clearInterval(window._heroMotionTimer);
+      window._heroMotionTimer = null;
     }
   }, 5000);
 

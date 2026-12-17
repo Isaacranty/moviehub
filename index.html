@@ -3551,6 +3551,24 @@ async function watch(id){
       </div>
     </div>
 
+    <!-- Advanced Player Controls: Aspect Ratio & Speed Selector -->
+    <div class="toolbar-row" style="margin:12px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="small muted">Aspect Ratio:</span>
+        <button class="tool-chip active" onclick="setPlayerAspectRatio('16/9')">16:9 Widescreen</button>
+        <button class="tool-chip" onclick="setPlayerAspectRatio('21/9')">21:9 Ultrawide</button>
+        <button class="tool-chip" onclick="setPlayerAspectRatio('4/3')">4:3 Retro</button>
+        <button class="tool-chip" onclick="setPlayerAspectRatio('fill')">Fill Screen</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="small muted">Speed:</span>
+        <button class="tool-chip" onclick="setPlayerSpeed(0.75)">0.75x</button>
+        <button class="tool-chip active" onclick="setPlayerSpeed(1.0)">1.0x Normal</button>
+        <button class="tool-chip" onclick="setPlayerSpeed(1.25)">1.25x</button>
+        <button class="tool-chip" onclick="setPlayerSpeed(1.5)">1.5x</button>
+      </div>
+    </div>
+
     <!-- Video Stage: Embed iFrame with Fullscreen & Anti-Pop-up Shield -->
     <div id="mediaContainer">
       ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title, dlUrl) : `<div class="empty">Stream unavailable for this title.</div>`}
@@ -4845,6 +4863,46 @@ function requestWirelessCasting() {
   } else {
     alert('📡 Wireless Casting: Open this page in Google Chrome on Android or Desktop and click the Cast icon in your browser menu to cast to any Chromecast or AirPlay TV.');
   }
+}
+
+function setPlayerAspectRatio(ratio) {
+  const stage = document.querySelector('.player-stage');
+  const iframe = document.querySelector('#embedPlayer') || document.querySelector('video');
+  if(!stage || !iframe) return;
+
+  if (ratio === 'fill') {
+    stage.style.aspectRatio = 'unset';
+    stage.style.height = '75vh';
+    iframe.style.objectFit = 'cover';
+  } else {
+    stage.style.height = 'auto';
+    stage.style.aspectRatio = ratio;
+    iframe.style.objectFit = 'contain';
+  }
+}
+
+function setPlayerSpeed(speed) {
+  const iframe = document.querySelector('#embedPlayer');
+  if (iframe) {
+    try {
+      const v = iframe.contentDocument?.querySelector('video');
+      if (v) v.playbackRate = speed;
+    } catch(e) {}
+  }
+  const video = document.querySelector('video');
+  if (video) video.playbackRate = speed;
+}
+
+if (!window._popupShieldActive) {
+  window._popupShieldActive = true;
+  const originalOpen = window.open;
+  window.open = function(url, name, features) {
+    if (location.hash.includes('watch') || location.hash.includes('stream')) {
+      console.log('Shielded popup blocked:', url);
+      return null;
+    }
+    return originalOpen.apply(this, arguments);
+  };
 }
 
 let deferredPrompt = null;

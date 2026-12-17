@@ -377,6 +377,7 @@ const getEmbedServers = (tmdbId, isTv = false, season = 1, episode = 1) => {
   const e = parseInt(episode) || 1;
   return [
     `https://vidsrc.me/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
+    `https://vidsrc.sh/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.in/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://vidsrc.pm/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
     `https://embed.su/embed/${isTv ? 'tv' : 'movie'}/${tmdbId}${isTv ? `/${s}/${e}` : ''}`,
@@ -3522,13 +3523,14 @@ async function watch(id){
     ` : ''}
     <div class="server-bar">
       <span>📡 Video Servers & Streaming Partners:</span>
-      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidSrc Me - Ultra HD)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (VidSrc IN)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc PM)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (Embed.su)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[4]||''}">Server 5 (AutoEmbed)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[5]||''}">Server 6 (VidSrc Pro)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[6]||''}">Server 7 (2Embed)</button>
+      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidSrc Me)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (VidSrc SH - 1080p)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc IN)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (VidSrc PM)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[4]||''}">Server 5 (Embed.su)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[5]||''}">Server 6 (AutoEmbed)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[6]||''}">Server 7 (VidSrc Pro)</button>
+      <button class="chip" data-mode="embed" data-url="${embeds[7]||''}">Server 8 (2Embed)</button>
     </div>
 
     <div class="notice" style="margin:12px 0;display:none">

@@ -1,7 +1,7 @@
 {
   "appId": "com.cinesporthub.app",
   "appName": "CineSport Hub",
-  "webDir": ".",
+  "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
     "url": "https://isaacranty.github.io/moviehub/",

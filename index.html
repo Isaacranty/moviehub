@@ -163,6 +163,39 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 .movie {
   position: relative;
   min-width: 0;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.movie:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(0, 220, 130, 0.15), 0 0 20px rgba(0, 0, 0, 0.8);
+  z-index: 5;
+}
+body {
+  background-color: #0c0d12 !important;
+  color: #f8fafc !important;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+header {
+  background: rgba(12, 13, 18, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+}
+.panel {
+  background: linear-gradient(145deg, #12141c, #0f1015) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.5) !important;
+  border-radius: 20px !important;
+}
+.chip, .tool-chip, .btn {
+  transition: all 0.2s ease !important;
+}
+.chip:hover, .tool-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 220, 130, 0.25);
 }
 .poster-preview-overlay {
   position: absolute;

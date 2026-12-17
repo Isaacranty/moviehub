@@ -334,6 +334,7 @@ const LEAGUES = {
 };
 
 const LEGAL_SITES = [
+  {name:'KHBox HD Movies', badge:'HD Movies & Series', desc:'Comprehensive library of HD movies, trending series, and international cinema.', url:'https://khboxhd.net/movies/'},
   {name:'Tubi', badge:'Best Overall', desc:'Thousands of free ad-supported movies, shows, Rotten Tomatoes picks & Tubi Kids.', url:'https://tubitv.com/'},
   {name:'YouTube Free Movies', badge:'Real Viewer Ratings', desc:'Full-length studio films curated by YouTube with captions and community feedback.', url:'https://www.youtube.com/feed/storefront?c=movies'},
   {name:'Pluto TV', badge:'Live TV Cable Feel', desc:'Paramount ad-supported platform with 24/7 live TV channels & thousands of on-demand movies.', url:'https://pluto.tv/'},
@@ -3561,6 +3562,7 @@ async function watch(id){
       <div class="actions">
         <a id="directServer1" class="btn" style="background:#a855f7;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[0]}">Open Server 1 Direct ↗</a>
         <a id="directServer2" class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${embeds[1]}">Open Server 2 Direct ↗</a>
+        <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="https://khboxhd.net/movies/">🎬 KHBox HD Movies Directory ↗</a>
         <a id="directDownload" class="btn" style="background:#10b981;color:#fff;padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="${dlUrl}">📥 Direct High-Speed Download ↗</a>
         <a class="btn secondary" style="padding:8px 14px;font-size:12px" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/${f.isTv ? 'tv' : 'movie'}/${f.tmdb}">TMDB Source ↗</a>
       </div>

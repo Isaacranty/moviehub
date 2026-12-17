@@ -913,6 +913,44 @@ function checkReleaseAlerts() {
   `;
 }
 
+function renderLookMovieHeroCarousel() {
+  const films = state.films.length ? state.films.slice(0, 8) : FILMS.slice(0, 8);
+  if(!films.length) return '';
+  window._heroIndex = window._heroIndex || 0;
+  if(window._heroIndex >= films.length) window._heroIndex = 0;
+  const current = films[window._heroIndex] || films[0];
+
+  return `
+    <div style="position:relative;width:100%;min-height:460px;border-radius:24px;overflow:hidden;margin-bottom:24px;background:linear-gradient(90deg, #0c0d12 40%, rgba(12,13,18,0.4) 100%), url('${esc(current.poster || 'https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg')}') center/cover no-repeat;box-shadow:0 25px 60px #000b;border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;padding:40px">
+      <div style="max-width:550px;z-index:2">
+        <span class="tag" style="background:#e50914;color:#fff;font-weight:900;margin-bottom:12px;display:inline-block">FHD · TRENDING BLOCKBUSTER</span>
+        <h1 style="font-size:clamp(28px, 4vw, 46px);font-weight:900;color:#fff;margin:0 0 10px;line-height:1.1">${esc(current.title)}</h1>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:13px;font-weight:800;color:#facc15">
+          <span>⭐ ${esc(current.imdbRating || '7.5')}</span>
+          <span style="color:var(--muted)">·</span>
+          <span style="color:#cbd5e1">${esc(current.genre || 'Action / Drama')}</span>
+          <span style="color:var(--muted)">·</span>
+          <span style="color:#cbd5e1">${esc(current.year || '2026')}</span>
+        </div>
+        <p style="font-size:13px;line-height:1.6;color:#cbd5e1;margin-bottom:20px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(current.plot || 'Experience cinematic excellence with multi-server HD streaming.')}</p>
+        <div style="display:flex;gap:12px;align-items:center">
+          <a class="btn" style="background:#e50914;color:#fff;font-weight:900;padding:12px 24px;border-radius:12px;font-size:14px;box-shadow:0 8px 25px rgba(229,9,20,0.5)" href="#/watch/${esc(current.id)}">▶ PLAY NOW</a>
+          <button class="btn secondary" style="padding:12px 20px;border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)" onclick="window._heroIndex=(window._heroIndex+1)%${films.length}; home();">Next ❯</button>
+        </div>
+      </div>
+
+      <!-- Right Poster Thumbnails Carousel -->
+      <div style="position:absolute;right:24px;bottom:24px;display:flex;gap:10px;z-index:3;overflow-x:auto;max-width:50vw;padding-bottom:10px">
+        ${films.map((f, idx) => `
+          <div style="width:100px;height:150px;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid ${idx===window._heroIndex?'#e50914':'rgba(255,255,255,0.2)'};box-shadow:0 8px 20px #0008;transition:transform 0.2s ease;flex-shrink:0" onclick="window._heroIndex=${idx}; home();">
+            <img src="${esc(f.poster)}" alt="${esc(f.title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -924,7 +962,7 @@ function home(){
   const history = loadWatchHistory();
 
   app.innerHTML=`<div id="releaseAlertsBanner"></div>
-  <section class="hero"><div class="eyebrow">★ OSN+ · MUBI · JUSTWATCH · TMDB · MTDB</div><h1>${esc(h.title)}</h1><p>${esc(h.plot)}</p>${h.quote?`<div class="mubi-quote">${esc(h.quote)}</div>`:''}<div class="actions"><a class="btn" href="#/watch/${esc(h.id)}">▶ Stream full title <span>→</span></a><a class="btn secondary" href="#/osn">Explore OSN+ Exclusives</a><a class="btn ghost" href="#/curated">Explore MUBI Curated</a></div></section>
+  ${renderLookMovieHeroCarousel()}
 
   <!-- Continue Watching Shelf -->
   ${history.length ? grid('▶ Continue Watching', history, 'Resume watching where you left off.') : ''}

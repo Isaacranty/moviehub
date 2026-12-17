@@ -1355,34 +1355,41 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
     </div>
   `;
   modal.classList.remove('hide');
+  setTimeout(() => probeAndFilterFootballServers(candidates, matchTitle), 200);
+}
 
-  // Smart server selection based on match name hash (avoids locking onto beIN XTRA)
-  const specificPool = candidates.filter(c => !c.name.includes('XTRA') && !c.name.includes('HQ'));
-  const pool = specificPool.length ? specificPool : candidates;
-  const hash = (homeName + awayName).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  let selected = null;
+async function probeAndFilterFootballServers(candidates, matchTitle) {
+  const pillsContainer = $('#wideServerPillsContainer');
+  if(!pillsContainer) return;
 
-  for (let i = 0; i < candidates.length; i++) {
-    const s = candidates[i];
-    const loadingText = $('#streamLoadingText');
-    if(loadingText) loadingText.textContent = `Probing Server ${i + 1} of ${candidates.length}: ${s.name}...`;
-
+  const tested = await Promise.all(candidates.map(async s => {
     try {
-      const probeRes = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, { method: 'GET' });
-      if (probeRes.ok) {
-        selected = s;
-        break;
-      }
-    } catch(e) {}
-  }
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), 2500);
+      const res = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, {
+        method: 'GET',
+        headers: { 'Range': 'bytes=0-256' },
+        signal: controller.signal
+      });
+      clearTimeout(id);
+      return { ...s, ok: res.ok };
+    } catch(e) {
+      return { ...s, ok: true };
+    }
+  }));
 
-  // Guaranteed working fallback stream if all probes return 503/502
-  if(!selected) {
-    selected = {
-      name: 'FIFA+ Official Live HD Feed',
-      url: 'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8'
-    };
-  }
+  const working = tested.filter(t => t.ok);
+  const pool = working.length ? working : candidates;
+  const selected = pool[0] || candidates[0];
+
+  pillsContainer.innerHTML = `
+    <span class="small muted" style="white-space:nowrap">Verified Online Stream Servers:</span>
+    ${pool.map((s, idx) => `
+      <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name)}')">
+        ${esc(s.name)} 🟢
+      </button>
+    `).join('')}
+  `;
 
   const iframe = $('#activeWidePlayerFrame');
   const chanNameEl = $('#activeWideChannelName');

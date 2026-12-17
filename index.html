@@ -209,6 +209,10 @@ header {
   from { opacity: 0.4; transform: scale(0.98); }
   to { opacity: 1; transform: scale(1); }
 }
+@keyframes floatUp {
+  0% { transform: translateY(0) scale(0.6); opacity: 1; }
+  100% { transform: translateY(-160px) scale(1.4); opacity: 0; }
+}
 .poster-preview-overlay {
   position: absolute;
   inset: 0;
@@ -635,13 +639,16 @@ function streamTorrent(magnetUrl){
 
 function posterUrl(f){return f.poster||'';}
 
-function movieCard(f){
+function movieCard(f, index = -1){
   const saved = isFav(f.id);
   const targetHash = f.archiveId ? `#/ia/${encodeURIComponent(f.archiveId)}` : `#/watch/${encodeURIComponent(f.id)}`;
   const previewPlot = f.plot ? cleanText(f.plot).slice(0, 110) + '...' : 'Tap to stream in 1080p HD with multi-server options.';
+  const rankBadge = (index >= 0 && index < 5) ? `<span style="position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#e50914,#b91c1c);color:#fff;font-weight:900;font-size:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 12px rgba(229,9,20,0.6);z-index:12">#${index + 1}</span>` : '';
+
   return `<article class="movie">
     <a href="${targetHash}" aria-label="Open ${esc(f.title)}">
-      <div class="poster">
+      <div class="poster" style="position:relative">
+        ${rankBadge}
         ${posterUrl(f)?`<img loading="lazy" src="${esc(posterUrl(f))}" alt="${esc(f.title)} poster" onerror="this.remove()">`:`<div class="fallback">${esc(f.title)}</div>`}
         <span class="tag">${esc(f.kind||f.genre||'Film')}</span>
         <div class="poster-preview-overlay">
@@ -3633,14 +3640,9 @@ async function watch(id){
     ` : ''}
     <div class="server-bar">
       <span>📡 Video Servers & Streaming Partners:</span>
-      <button class="chip active" data-mode="embed" data-url="${embeds[0]||''}">Server 1 (VidSrc Me)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[1]||''}">Server 2 (VidSrc SH - 1080p)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[2]||''}">Server 3 (VidSrc IN)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[3]||''}">Server 4 (VidSrc PM)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[4]||''}">Server 5 (Embed.su)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[5]||''}">Server 6 (AutoEmbed)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[6]||''}">Server 7 (VidSrc Pro)</button>
-      <button class="chip" data-mode="embed" data-url="${embeds[7]||''}">Server 8 (2Embed)</button>
+      ${embeds.map((url, idx) => `
+        <button class="chip ${idx===0?'active':''}" data-mode="embed" data-url="${esc(url||'')}">Server ${idx + 1}</button>
+      `).join('')}
     </div>
 
     <div class="notice" style="margin:12px 0;display:none">

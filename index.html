@@ -292,7 +292,7 @@ header {
   <button type="button" class="btn ghost" style="position:absolute;right:8px;top:6px;padding:3px 7px;font-size:13px;border-radius:50%" onclick="startVoiceSearch()" title="Search by Voice">🎙️</button>
   <div id="liveSearchDropdown" class="hide"></div>
 </div>
-<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">♡ My List (0)</a><button id="installAppBtn" class="btn secondary" style="padding:5px 12px;font-size:11px;background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;display:inline-flex;align-items:center;gap:4px" onclick="installPwaApp()">📥 Download App</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
+<nav class="toplinks" aria-label="Main navigation"><a href="#/" data-nav="home">Home</a><a href="#/series" data-nav="series">Series</a><a href="#/movies" data-nav="movies">Explorer</a><a href="#/list" data-nav="list" id="myListNav">♡ My List (0)</a><button id="installAppBtn" class="btn secondary" style="padding:5px 12px;font-size:11px;background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;display:inline-flex;align-items:center;gap:4px" onclick="installPwaApp()">📥 Download App</button><button class="btn secondary" style="padding:5px 10px;font-size:12px" onclick="openNotificationCenter()" title="Notifications">🔔</button><button id="authBtn" class="btn secondary" style="padding:5px 12px;font-size:11px" onclick="$('#authModal').classList.remove('hide')">🔑 Sign In</button><button id="hamburgerBtn" class="btn secondary" style="padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu"><span>☰</span> <span class="small" style="font-weight:800;color:var(--text)">Menu</span></button></nav>
 
 <!-- Hamburger Dropdown Drawer -->
 <div id="hamburgerMenu" class="hide" style="position:absolute;top:calc(100% + 8px);right:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 50px #000d;z-index:99;padding:18px;width:min(340px,calc(100vw - 32px))">
@@ -322,6 +322,7 @@ header {
     <a href="#/torrent" class="chip" onclick="toggleHamburgerMenu()">🧲 Torrents</a>
     <a href="#/music" class="chip" onclick="toggleHamburgerMenu()">🎵 Music</a>
     <a href="#/stats" class="chip" onclick="toggleHamburgerMenu()">📊 Watch Stats</a>
+    <a href="#/leaderboard" class="chip" onclick="toggleHamburgerMenu()">🏆 Leaderboard</a>
     <a href="#/settings" class="chip" onclick="toggleHamburgerMenu()">⚙️ Settings</a>
     <a href="#/list" class="chip" onclick="toggleHamburgerMenu()">♡ My List</a>
     <a href="#/admin" class="chip" onclick="toggleHamburgerMenu()">🔑 Admin</a>
@@ -5508,6 +5509,7 @@ function render(){
   else if(state.page==='penalty')penaltyPage();
   else if(state.page==='stats')statsPage();
   else if(state.page==='chat')chatPage();
+  else if(state.page==='leaderboard')leaderboardPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
@@ -5894,6 +5896,78 @@ if (!window._popupShieldActive) {
     }
     return originalOpen.apply(this, arguments);
   };
+}
+
+function openNotificationCenter() {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+  modal.innerHTML = `
+    <div style="width:min(450px,calc(100% - 32px));background:var(--surface);border:1px solid #3b82f6aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#3b82f6;font-weight:900;font-size:11px">🔔 NOTIFICATION CENTER</span>
+          <h3 style="margin:2px 0 0;color:#fff">Recent Platform Alerts</h3>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--surface2);padding:12px;border-radius:12px;border:1px solid var(--line);font-size:12px">
+          <strong>⚽ Premier League Kickoff Alert</strong>
+          <div class="small muted" style="margin-top:2px">Arsenal vs Manchester City starting in 15 minutes!</div>
+        </div>
+        <div style="background:var(--surface2);padding:12px;border-radius:12px;border:1px solid var(--line);font-size:12px">
+          <strong>🎬 New 4K Blockbuster Added</strong>
+          <div class="small muted" style="margin-top:2px">"Dune: Part Two" and latest K-Dramas are now streaming on Server 1.</div>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
+function leaderboardPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🏆 Global Prediction &amp; Streaming Leaderboard</h2>
+        <p>Top cinephiles and match predictors ranked by weekly points.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+          <thead>
+            <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+              <th style="padding:10px">Rank</th>
+              <th style="padding:10px">Cinephile User</th>
+              <th style="padding:10px;text-align:center">Correct Predictions</th>
+              <th style="padding:10px;text-align:center">Total Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #ffffff11;background:#f5c51811">
+              <td style="padding:10px;font-weight:900;color:var(--gold)">#1 👑</td>
+              <td style="padding:10px;font-weight:900;color:#fff">Isaac Ranty</td>
+              <td style="padding:10px;text-align:center;color:#00dc82">48</td>
+              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">480 pts</td>
+            </tr>
+            <tr style="border-bottom:1px solid #ffffff11">
+              <td style="padding:10px;font-weight:900;color:#c084fc">#2 🥈</td>
+              <td style="padding:10px;font-weight:900;color:#fff">Kampala Fan</td>
+              <td style="padding:10px;text-align:center;color:#00dc82">42</td>
+              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">420 pts</td>
+            </tr>
+            <tr style="border-bottom:1px solid #ffffff11">
+              <td style="padding:10px;font-weight:900;color:#f97316">#3 🥉</td>
+              <td style="padding:10px;font-weight:900;color:#fff">Nollywood Buff</td>
+              <td style="padding:10px;text-align:center;color:#00dc82">39</td>
+              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">390 pts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
 let deferredPrompt = null;

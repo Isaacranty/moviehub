@@ -3520,6 +3520,44 @@ function surpriseMe() {
   }
 }
 
+function triggerMovieDownload(title, url, downloadUrl) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  const targetUrl = downloadUrl || url || '';
+
+  modal.innerHTML = `
+    <div style="width:min(550px,calc(100% - 32px));background:var(--surface);border:1px solid #10b981aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#10b981;font-weight:900;font-size:11px">📥 FULL MOVIE & STREAM DOWNLOADER</span>
+          <h3 style="margin:2px 0 0;color:#fff">${esc(title)}</h3>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <p class="small muted" style="margin-bottom:16px">Choose your preferred download method or stream source file for <em>${esc(title)}</em>:</p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        <a class="btn" style="background:#10b981;color:#fff;font-weight:900;padding:12px;text-align:center;border-radius:12px" target="_blank" rel="noopener noreferrer" href="${esc(targetUrl)}" download="${esc(title)}.mp4">
+          📥 Option 1: Direct High-Speed Download ↗
+        </a>
+        <a class="btn secondary" style="padding:12px;text-align:center;border-radius:12px" target="_blank" rel="noopener noreferrer" href="${esc(url)}">
+          ⚡ Option 2: Open Source Media Stream File ↗
+        </a>
+        <a class="btn secondary" style="padding:12px;text-align:center;border-radius:12px" href="#/torrent">
+          🧲 Option 3: Search P2P Magnet / Torrent Downloader ↗
+        </a>
+      </div>
+
+      <div style="background:var(--surface2);padding:12px;border-radius:12px;border:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.5">
+        💡 <strong>Tip for 1-Click Downloading:</strong> If your browser opens the video in a new tab, right-click the video and select <em>"Save Video As..."</em> or use a free video download extension (IDM / Video DownloadHelper).
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
 const renderPlayerStageHTML = (url, title, downloadUrl) => `
   <div class="player-stage">
     <div class="sleek-bar" id="sleekControlBar">
@@ -3529,7 +3567,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
         <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:9px">1080p HD</span>
       </div>
       <div class="sleek-bar-actions">
-        <a class="sleek-btn green" target="_blank" rel="noopener noreferrer" href="${esc(downloadUrl || url)}" title="Download stream for offline viewing when internet is good">📥 Download Stream</a>
+        <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
         <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>

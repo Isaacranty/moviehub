@@ -299,7 +299,6 @@ header {
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
     <a href="#/" class="chip" onclick="toggleHamburgerMenu()">⌂ Home</a>
     <a href="#/series" class="chip" onclick="toggleHamburgerMenu()">📺 Series</a>
-    <a href="#/vj" class="chip" onclick="toggleHamburgerMenu()">🎧 VJ Cinema</a>
     <a href="#/osn" class="chip" onclick="toggleHamburgerMenu()">🔥 OSN+</a>
     <a href="#/curated" class="chip" onclick="toggleHamburgerMenu()">★ MUBI</a>
     <a href="#/movies" class="chip" onclick="toggleHamburgerMenu()">🔍 Explorer</a>
@@ -370,7 +369,7 @@ header {
   </p>
 </footer>
 
-<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/vj" data-nav="vj">🎧<br>VJ</a><a href="#/football" data-nav="football">⚽<br>Sports</a><a href="#/iptv" data-nav="iptv">📺<br>IPTV</a><a href="#/penalty" data-nav="penalty">🎮<br>Game</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/settings" data-nav="settings">⚙️<br>Settings</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
+<nav class="nav" aria-label="Mobile navigation"><a href="#/" data-nav="home">⌂<br>Home</a><a href="#/series" data-nav="series">📺<br>Series</a><a href="#/movies" data-nav="movies">🔍<br>Explore</a><a href="#/football" data-nav="football">⚽<br>Sports</a><a href="#/iptv" data-nav="iptv">📺<br>IPTV</a><a href="#/penalty" data-nav="penalty">🎮<br>Game</a><a href="#/music" data-nav="music">🎵<br>Music</a><a href="#/settings" data-nav="settings">⚙️<br>Settings</a><a href="#/list" data-nav="list" id="mobileListNav">♡<br>List</a></nav>
 
 <script>
 'use strict';
@@ -4030,16 +4029,6 @@ async function watch(id){
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">
     <h2>Select Stream Server & Watch</h2>
-    <!-- VJ LUGANDA COMMENTARY AUDIO NOTICE & LAUNCHER -->
-    <div style="padding:12px 16px;background:linear-gradient(135deg,#0c2340,#151d2c);border-radius:14px;border:1px solid #00dc8266;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <div>
-        <span style="color:#00dc82;font-weight:900;font-size:11px">🎧 LUGANDA VJ COMMENTARY AUDIO AVAILABLE</span>
-        <div class="small muted" style="margin-top:2px">Want to listen to authentic VJ Junior / VJ Ice P Luganda translation for this movie?</div>
-      </div>
-      <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 14px;font-size:12px" href="#/vj">
-        🎧 Open Luganda VJ Cinema Hub ↗
-      </a>
-    </div>
 
     ${f.isTv ? `
     <div class="toolbar-row" id="tvControls">

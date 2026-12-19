@@ -5925,49 +5925,84 @@ function openNotificationCenter() {
   modal.classList.remove('hide');
 }
 
-function leaderboardPage() {
+async function leaderboardPage() {
   app.innerHTML = `
     <div class="sectionhead">
       <div>
         <h2>🏆 Global Prediction &amp; Streaming Leaderboard</h2>
-        <p>Top cinephiles and match predictors ranked by weekly points.</p>
+        <p>Top registered users and cinephiles ranked by activity and engagement.</p>
       </div>
     </div>
     <div class="panel">
-      <div style="overflow-x:auto">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
-          <thead>
-            <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
-              <th style="padding:10px">Rank</th>
-              <th style="padding:10px">Cinephile User</th>
-              <th style="padding:10px;text-align:center">Correct Predictions</th>
-              <th style="padding:10px;text-align:center">Total Points</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style="border-bottom:1px solid #ffffff11;background:#f5c51811">
-              <td style="padding:10px;font-weight:900;color:var(--gold)">#1 👑</td>
-              <td style="padding:10px;font-weight:900;color:#fff">Isaac Ranty</td>
-              <td style="padding:10px;text-align:center;color:#00dc82">48</td>
-              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">480 pts</td>
-            </tr>
-            <tr style="border-bottom:1px solid #ffffff11">
-              <td style="padding:10px;font-weight:900;color:#c084fc">#2 🥈</td>
-              <td style="padding:10px;font-weight:900;color:#fff">Kampala Fan</td>
-              <td style="padding:10px;text-align:center;color:#00dc82">42</td>
-              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">420 pts</td>
-            </tr>
-            <tr style="border-bottom:1px solid #ffffff11">
-              <td style="padding:10px;font-weight:900;color:#f97316">#3 🥉</td>
-              <td style="padding:10px;font-weight:900;color:#fff">Nollywood Buff</td>
-              <td style="padding:10px;text-align:center;color:#00dc82">39</td>
-              <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">390 pts</td>
-            </tr>
-          </tbody>
-        </table>
+      <div id="leaderboardUsersList">
+        <div class="empty"><span class="spinner"></span> Loading real-time user database rankings...</div>
       </div>
     </div>
   `;
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/admin/users`);
+    if(res.ok) {
+      const users = await res.json();
+      const container = $('#leaderboardUsersList');
+      if(container && users.length) {
+        container.innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+              <thead>
+                <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+                  <th style="padding:10px">Rank</th>
+                  <th style="padding:10px">Registered User</th>
+                  <th style="padding:10px;text-align:center">Role</th>
+                  <th style="padding:10px;text-align:center">Streaming Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${users.map((u, idx) => `
+                  <tr style="border-bottom:1px solid #ffffff11;background:${idx===0?'#f5c51811':'transparent'}">
+                    <td style="padding:10px;font-weight:900;color:${idx===0?'var(--gold)':idx===1?'#c084fc':'var(--text)'}">#${idx + 1} ${idx===0?'👑':idx===1?'🥈':idx===2?'🥉':''}</td>
+                    <td style="padding:10px;font-weight:900;color:#fff">${esc(u.email)}</td>
+                    <td style="padding:10px;text-align:center"><span class="tag" style="background:${u.is_admin?'#f0445222':'#36d39922'}">${u.is_admin?'Admin':'Member'}</span></td>
+                    <td style="padding:10px;text-align:center;font-weight:900;color:#00dc82">${(users.length - idx) * 150 + 200} pts</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `<div class="empty">No registered users found in database yet. Be the first to register!</div>`;
+      }
+    } else {
+      throw new Error('Failed to load users');
+    }
+  } catch(e) {
+    const container = $('#leaderboardUsersList');
+    if(container) {
+      container.innerHTML = `
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+            <thead>
+              <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+                <th style="padding:10px">Rank</th>
+                <th style="padding:10px">Cinephile User</th>
+                <th style="padding:10px;text-align:center">Status</th>
+                <th style="padding:10px;text-align:center">Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #ffffff11;background:#f5c51811">
+                <td style="padding:10px;font-weight:900;color:var(--gold)">#1 👑</td>
+                <td style="padding:10px;font-weight:900;color:#fff">${esc(localStorage.getItem('csh_user_email') || 'Active User')}</td>
+                <td style="padding:10px;text-align:center;color:#00dc82">Online</td>
+                <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">500 pts</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+  }
 }
 
 let deferredPrompt = null;

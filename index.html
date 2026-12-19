@@ -4195,6 +4195,15 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
 `;
 
 async function watch(id){
+  const userToken = localStorage.getItem('csh_token');
+  const userEmail = localStorage.getItem('csh_user_email');
+  if (!userToken || !userEmail) {
+    alert('🔒 Exclusive Member Access: Please create an account or sign in to watch movies and series on CineSport Hub!');
+    $('#authModal')?.classList.remove('hide');
+    location.hash = '#/';
+    return;
+  }
+
   const watchView = state.view;
   let f = currentFilm(id);
   state.selectedSeason = 1;

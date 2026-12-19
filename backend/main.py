@@ -326,6 +326,30 @@ async def get_rss_broadcast_feed():
 </rss>"""
     return Response(content=rss_content, media_type="application/xml")
 
+# --- SERVER-SIDE MOVIE DOWNLOADER & WEBSOCKET ENDPOINTS ---
+from fastapi import WebSocket, WebSocketDisconnect
+from services.downloader import download_and_process_stream
+from websockets import ws_manager
+
+@app.get("/api/stream/download/{movie_id}")
+async def server_side_movie_download(movie_id: str, url: str, title: str = "Movie"):
+    """
+    Dynamic Server-Side Movie Downloader:
+    Processes video stream on backend server and streams attachment file to user!
+    """
+    safe_title = "".join(c for c in title if c.isalnum() or c in (" ", "_", "-")).rstrip() + ".mp4"
+    return await download_and_process_stream(stream_url=url, filename=safe_title)
+
+@app.websocket("/ws/sports")
+async def websocket_sports_endpoint(websocket: WebSocket):
+    await ws_manager.connect(websocket)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            await ws_manager.broadcast({"type": "chat", "message": data})
+    except WebSocketDisconnect:
+        ws_manager.disconnect(websocket)
+
 # ==========================================================
 # GLOBAL FOOTBALL FIXTURES SYSTEM
 # Dynamic ESPN league discovery + worldwide fixtures

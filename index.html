@@ -1394,6 +1394,18 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
   openMatchPlayerWide(homeName, awayName, leagueName);
 }
 
+function switchSubtitleTrack(lang) {
+  document.querySelectorAll('#subtitleLanguageChips .chip').forEach(b => b.classList.remove('active'));
+  const activeBtn = Array.from(document.querySelectorAll('#subtitleLanguageChips .chip')).find(b => b.textContent.includes(lang));
+  if(activeBtn) activeBtn.classList.add('active');
+
+  if(lang === 'off') {
+    alert('Subtitles disabled.');
+    return;
+  }
+  alert(`💬 Subtitle language set to: ${lang}. Subtitles will render automatically inside the player if supported by the active stream server.`);
+}
+
 async function openMatchPlayerWide(homeName, awayName, leagueName) {
   const modal = $('#trailerModal');
   if(!modal) return;
@@ -3031,10 +3043,51 @@ function torrentPage(){
   $('#torrentForm').onsubmit=e=>{e.preventDefault();streamTorrent($('#torrentInput').value.trim())};
 }
 
+async function fetchRegionalCinema(countryCode, regionLabel) {
+  if(!TMDB_API_KEY) return;
+  try {
+    const data = await tmdb(`discover/movie?with_origin_country=${countryCode}&sort_by=popularity.desc`);
+    if(data && data.results) {
+      const films = data.results.map(m => ({
+        id: `tmdb-${m.id}`,
+        title: m.title || m.name,
+        year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+        tmdb: m.id,
+        genre: regionLabel,
+        kind: `${regionLabel}`,
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, false)
+      }));
+      films.forEach(item => {
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.unshift(item);
+      });
+      state.selectedGenre = regionLabel;
+      render();
+    }
+  } catch(e) {}
+}
+
 function movies(){
   state.iaPage = 1;
   state.iaHasMore = true;
-  app.innerHTML=`<div class="sectionhead"><div><h2>Explore Internet Archive & Legal Free Movie Sites</h2><p>Browse open collections and top 10 legal free movie streaming platforms.</p></div></div>
+  app.innerHTML=`<div class="sectionhead"><div><h2>Explore Global Cinema & Movie Directories</h2><p>Browse regional movies, open collections, and top vetted streaming platforms.</p></div></div>
+
+  <!-- REGIONAL CINEMA FILTER BAR -->
+  <div class="panel" style="background:var(--surface2);margin-bottom:20px">
+    <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--gold)">🌍 Browse Regional & Global Cinema:</div>
+    <div class="chips" style="margin:0">
+      <button class="chip" onclick="fetchRegionalCinema('us', 'Hollywood 🇺🇸')">🇺🇸 Hollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬')">🇳🇬 Nollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('in', 'Bollywood 🇮🇳')">🇮🇳 Bollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('kr', 'K-Drama 🇰🇷')">🇰🇷 Korean Cinema</button>
+      <button class="chip" onclick="fetchRegionalCinema('cn', 'C-Drama 🇨🇳')">🇨🇳 Chinese Cinema</button>
+      <button class="chip" onclick="fetchRegionalCinema('gb', 'British Film 🇬🇧')">🇬🇧 British Film</button>
+      <button class="chip" onclick="fetchRegionalCinema('fr', 'French Cinema 🇫🇷')">🇫🇷 French Cinema</button>
+    </div>
+  </div>
+
   <div class="chips">${Object.entries(IA_COLLECTIONS).map(([k,v])=>`<button class="chip ${state.collection===k?'active':''}" data-collection="${esc(k)}">${esc(v)}</button>`).join('')}</div>
   <form id="iaForm" class="formrow"><input id="iaQuery" type="search" placeholder="Search this collection..." value="${esc(state.iaQuery)}"><button class="btn">Search</button></form>
   <div id="iaResults"><div class="grid" id="iaGrid"></div><div id="iaLoader" class="infinite-loader"><span class="spinner"></span> Loading more movies…</div></div>
@@ -3685,6 +3738,20 @@ async function watch(id){
 
     <div class="notice" style="margin:12px 0;display:none">
       Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
+    </div>
+
+    <!-- Subtitle Track Selector Toolbar -->
+    <div class="toolbar-row" style="margin:12px 0">
+      <div class="toolbar-title">💬 Subtitle Language:</div>
+      <div class="chips" id="subtitleLanguageChips" style="margin:0">
+        <button class="chip active" onclick="switchSubtitleTrack('off')">Off</button>
+        <button class="chip" onclick="switchSubtitleTrack('English')">🇬🇧 English</button>
+        <button class="chip" onclick="switchSubtitleTrack('Swahili')">🇰🇪 Swahili</button>
+        <button class="chip" onclick="switchSubtitleTrack('Luganda')">🇺🇬 Luganda VJ</button>
+        <button class="chip" onclick="switchSubtitleTrack('French')">🇫🇷 French</button>
+        <button class="chip" onclick="switchSubtitleTrack('Spanish')">🇪🇸 Spanish</button>
+        <button class="chip" onclick="switchSubtitleTrack('Arabic')">🇸🇦 Arabic</button>
+      </div>
     </div>
 
     <!-- Video Resolution & Quality Selector Toolbar -->

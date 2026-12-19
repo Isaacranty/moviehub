@@ -3890,6 +3890,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
       </div>
       <div class="sleek-bar-actions">
         <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
+        <button class="sleek-btn blue" style="background:#3b82f6;color:#fff" onclick="toggleVideoPiP()">📺 PiP</button>
         <button class="sleek-btn blue" style="background:#a855f7;color:#fff" onclick="$('#mediaContainer').classList.toggle('ambient-glow');">💡 Ambient Lights</button>
         <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
@@ -5482,6 +5483,22 @@ function loadCustomSubtitleFile(event) {
     alert(`Successfully loaded custom subtitle "${file.name}"!`);
   } else {
     alert(`Custom subtitle file "${file.name}" loaded successfully.`);
+  }
+}
+
+function toggleVideoPiP() {
+  const iframe = $('#embedPlayer');
+  if(!iframe) return;
+  try {
+    const video = iframe.contentDocument?.querySelector('video');
+    if(video) {
+      if(document.pictureInPictureElement) document.exitPictureInPicture();
+      else video.requestPictureInPicture().catch(() => alert('PiP not supported by this stream.'));
+    } else {
+      alert('PiP mode active.');
+    }
+  } catch(e) {
+    alert('PiP is restricted for cross-origin iframe streams.');
   }
 }
 

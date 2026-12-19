@@ -213,6 +213,11 @@ header {
   0% { transform: translateY(0) scale(0.6); opacity: 1; }
   100% { transform: translateY(-160px) scale(1.4); opacity: 0; }
 }
+.ambient-glow {
+  box-shadow: 0 0 80px rgba(0, 220, 130, 0.4), 0 0 120px rgba(168, 85, 247, 0.3) !important;
+  transition: box-shadow 0.5s ease;
+  border-radius: 20px;
+}
 .poster-preview-overlay {
   position: absolute;
   inset: 0;
@@ -971,6 +976,51 @@ function renderLookMovieHeroCarousel() {
   `;
 }
 
+function renderWeeklyTop10Shelf() {
+  const top10 = state.films.slice(0, 10);
+  if(!top10.length) return '';
+  return `
+    <section class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #c084fc55;margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">🏆 WEEKLY HALL OF FAME</span>
+          <h2 style="margin:2px 0 0;color:#fff">Top 10 Most Streamed This Week</h2>
+        </div>
+        <span class="tag" style="background:#a855f722;color:#c084fc">🔥 Hot &amp; Trending</span>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        ${top10.map((f, idx) => movieCard(f, idx)).join('')}
+      </div>
+    </section>
+  `;
+}
+
+function getGreetingBanner() {
+  const hour = new Date().getHours();
+  let greeting = 'Welcome back';
+  let emoji = '🍿';
+  if (hour < 12) { greeting = 'Good morning'; emoji = '☀️'; }
+  else if (hour < 17) { greeting = 'Good afternoon'; emoji = '🌤️'; }
+  else { greeting = 'Good evening'; emoji = '🌙'; }
+
+  const email = localStorage.getItem('csh_user_email');
+  const name = email ? email.split('@')[0] : 'Cinephile';
+
+  return `
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#12151e);border:1px solid #c084fc55;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <span style="color:#c084fc;font-weight:900;font-size:11px">${emoji} PERSONALIZED STREAMING SPACE</span>
+        <h2 style="margin:2px 0 0;color:#fff">${greeting}, ${esc(name)}! What are we streaming?</h2>
+        <p class="small muted" style="margin:2px 0 0">Explore 4K blockbusters, live sports, and VJ translated cinema.</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" style="background:#a855f7;color:#fff;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" onclick="surpriseMe()">🎲 Surprise Me!</button>
+        <a class="btn secondary" style="padding:8px 16px;font-size:12px;border-radius:10px" href="#/movies">🔍 Search Explorer</a>
+      </div>
+    </div>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -1000,7 +1050,9 @@ function home(){
   }, 5000);
 
   app.innerHTML=`<div id="releaseAlertsBanner"></div>
+  ${getGreetingBanner()}
   <div id="lookMovieHeroCarousel">${renderLookMovieHeroCarousel()}</div>
+  ${renderWeeklyTop10Shelf()}
 
   <!-- Continue Watching Shelf -->
   ${history.length ? grid('▶ Continue Watching', history, 'Resume watching where you left off.') : ''}
@@ -3755,6 +3807,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
       </div>
       <div class="sleek-bar-actions">
         <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
+        <button class="sleek-btn blue" style="background:#a855f7;color:#fff" onclick="$('#mediaContainer').classList.toggle('ambient-glow');">💡 Ambient Lights</button>
         <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>

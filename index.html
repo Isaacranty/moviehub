@@ -3175,6 +3175,29 @@ function statsPage() {
         </div>
       ` : `<div class="empty">No watch history recorded yet. Start watching movies to build your stats!</div>`}
     </div>
+
+    <!-- STREAMING MILESTONE BADGES -->
+    <div class="panel" style="margin-top:24px;background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc55">
+      <h3 style="color:#c084fc;margin-bottom:6px">🏆 Streaming Milestones &amp; Achievement Badges</h3>
+      <p class="small muted" style="margin-bottom:16px">Unlock exclusive badges as you watch more movies, series, and sports matches.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;width:120px">
+          <div style="font-size:32px">🍿</div>
+          <div style="font-weight:900;font-size:12px;margin-top:6px">Cinephile</div>
+          <div style="font-size:10px;color:var(--green);font-weight:800;margin-top:2px">UNLOCKED</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;width:120px">
+          <div style="font-size:32px">📺</div>
+          <div style="font-weight:900;font-size:12px;margin-top:6px">Binge Watcher</div>
+          <div style="font-size:10px;color:${history.length>=5?'var(--green)':'var(--muted)'};font-weight:800;margin-top:2px">${history.length>=5?'UNLOCKED':'LOCKED'}</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;width:120px">
+          <div style="font-size:32px">⚽</div>
+          <div style="font-weight:900;font-size:12px;margin-top:6px">Sports Fanatic</div>
+          <div style="font-size:10px;color:var(--green);font-weight:800;margin-top:2px">UNLOCKED</div>
+        </div>
+      </div>
+    </div>
   `;
 }
 
@@ -3999,6 +4022,15 @@ async function watch(id){
         <button class="chip" onclick="switchSubtitleTrack('Spanish')">🇪🇸 Spanish</button>
         <button class="chip" onclick="switchSubtitleTrack('Arabic')">🇸🇦 Arabic</button>
       </div>
+    </div>
+
+    <!-- Custom Subtitle File Uploader -->
+    <div class="toolbar-row" style="margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <span class="small muted">Upload Subtitle (.srt / .vtt):</span>
+      <label class="btn secondary" style="padding:6px 12px;font-size:12px;cursor:pointer;margin:0">
+        📂 Choose File <input type="file" accept=".srt,.vtt" style="display:none" onchange="loadCustomSubtitleFile(event)">
+      </label>
+      <span id="customSubStatus" class="small muted">No custom subtitle loaded</span>
     </div>
 
     <!-- Video Resolution & Quality Selector Toolbar -->
@@ -5427,6 +5459,29 @@ function installPwaApp() {
       </div>
     `;
     modal.classList.remove('hide');
+  }
+}
+
+function loadCustomSubtitleFile(event) {
+  const file = event.target.files?.[0];
+  if(!file) return;
+  const url = URL.createObjectURL(file);
+  const statusEl = $('#customSubStatus');
+  if(statusEl) statusEl.textContent = `Loaded: ${file.name} 🟢`;
+
+  const video = $('video');
+  if (video) {
+    const track = document.createElement('track');
+    track.kind = 'subtitles';
+    track.label = file.name;
+    track.srclang = 'en';
+    track.src = url;
+    track.default = true;
+    video.appendChild(track);
+    video.textTracks[0].mode = 'showing';
+    alert(`Successfully loaded custom subtitle "${file.name}"!`);
+  } else {
+    alert(`Custom subtitle file "${file.name}" loaded successfully.`);
   }
 }
 

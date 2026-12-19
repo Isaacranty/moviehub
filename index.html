@@ -3085,6 +3085,35 @@ function vjPage() {
       </div>
     </div>
 
+    <!-- VJ PLATFORMS & ARCHIVE DIRECTORIES -->
+    <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244;margin-bottom:20px">
+      <h3 style="margin:0 0 6px;color:#00dc82">🎧 Official VJ Translated Cinema Platforms</h3>
+      <p class="small muted" style="margin:0 0 14px">Browse and stream authentic Luganda VJ voice-over cuts directly from indexed VJ hubs (UGMovieBox, Ugaflix, LugaFlix).</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px">UGMovieBox (VJ Junior)</div>
+            <p class="small muted" style="margin:4px 0 10px;line-height:1.4">Premier destination for authentic Luganda VJ Junior translated action, drama &amp; thriller movies.</p>
+          </div>
+          <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 10px;font-size:11px;align-self:start" href="https://ugmoviebox.com/" target="_blank" rel="noopener noreferrer">Open UGMovieBox ↗</a>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px">Ugaflix Translated</div>
+            <p class="small muted" style="margin:4px 0 10px;line-height:1.4">Stream Luganda translated blockbusters, series, and local African films.</p>
+          </div>
+          <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 10px;font-size:11px;align-self:start" href="https://ugaflix.com/" target="_blank" rel="noopener noreferrer">Open Ugaflix ↗</a>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px">LugaFlix VJ Archive</div>
+            <p class="small muted" style="margin:4px 0 10px;line-height:1.4">Indexed archives of classic and latest Luganda VJ voice-over cuts (VJ Ice P, VJ Emmy, VJ Jingo).</p>
+          </div>
+          <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 10px;font-size:11px;align-self:start" href="https://lugaflix.com/" target="_blank" rel="noopener noreferrer">Open LugaFlix ↗</a>
+        </div>
+      </div>
+    </div>
+
     <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
         <strong style="color:#00dc82">Select VJ Translator:</strong>
@@ -4007,6 +4036,17 @@ async function watch(id){
   <!-- Multi-Server Video Player Container + Video Quality Selector -->
   <section class="panel">
     <h2>Select Stream Server & Watch</h2>
+    <!-- VJ LUGANDA COMMENTARY AUDIO NOTICE & LAUNCHER -->
+    <div style="padding:12px 16px;background:linear-gradient(135deg,#0c2340,#151d2c);border-radius:14px;border:1px solid #00dc8266;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <span style="color:#00dc82;font-weight:900;font-size:11px">🎧 LUGANDA VJ COMMENTARY AUDIO AVAILABLE</span>
+        <div class="small muted" style="margin-top:2px">Want to listen to authentic VJ Junior / VJ Ice P Luganda translation for this movie?</div>
+      </div>
+      <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 14px;font-size:12px" href="#/vj">
+        🎧 Open Luganda VJ Cinema Hub ↗
+      </a>
+    </div>
+
     ${f.isTv ? `
     <div class="toolbar-row" id="tvControls">
       <div class="toolbar-title">📺 Season & Episode:</div>

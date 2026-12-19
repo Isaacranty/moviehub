@@ -1324,16 +1324,6 @@ async function loadVjSection(selectedVj = 'all'){
     container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming verified VJ Junior & VJ Ice P translated cinema.</p></div>`;
   }
 }
-          <span class="tag" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
-        </div>
-        <div class="movie-title">${esc(m.title)}</div>
-        <div class="movie-meta">${m.isTv ? 'Series' : 'Movie'} · Translated by ${esc(m.vj)} · ⭐ ${m.rating}</div>
-      </div>
-    `).join('');
-  } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>MovieBay Hub Ready</strong><p>Streaming Luganda translated hits from VJ Junior, VJ Ice P & VJ Emmy.</p></div>`;
-  }
-}
 
 function filterVjCatalog(vjName) {
   document.querySelectorAll('[data-vj]').forEach(b => b.classList.remove('active'));

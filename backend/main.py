@@ -352,7 +352,7 @@ async def get_rss_broadcast_feed():
 # --- SERVER-SIDE MOVIE DOWNLOADER & WEBSOCKET ENDPOINTS ---
 from fastapi import WebSocket, WebSocketDisconnect
 from services.downloader import download_and_process_stream
-from websockets import ws_manager
+from csh_websockets import ws_manager
 
 @app.get("/api/stream/download/{movie_id}")
 async def server_side_movie_download(movie_id: str, url: str, title: str = "Movie"):

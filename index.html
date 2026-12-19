@@ -320,6 +320,7 @@ header {
     <a href="#/free-sites" class="chip" onclick="toggleHamburgerMenu()">🌐 Free Sites</a>
     <a href="#/torrent" class="chip" onclick="toggleHamburgerMenu()">🧲 Torrents</a>
     <a href="#/music" class="chip" onclick="toggleHamburgerMenu()">🎵 Music</a>
+    <a href="#/stats" class="chip" onclick="toggleHamburgerMenu()">📊 Watch Stats</a>
     <a href="#/settings" class="chip" onclick="toggleHamburgerMenu()">⚙️ Settings</a>
     <a href="#/list" class="chip" onclick="toggleHamburgerMenu()">♡ My List</a>
     <a href="#/admin" class="chip" onclick="toggleHamburgerMenu()">🔑 Admin</a>
@@ -3138,6 +3139,45 @@ function shootPenalty(target) {
   }, 450);
 }
 
+function statsPage() {
+  const history = loadWatchHistory();
+  const totalHours = Math.round((history.length * 110) / 60 * 10) / 10;
+  const favsCount = state.favs.length;
+
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>📊 My Watch Stats &amp; Streaming Analytics</h2>
+        <p>Personalized viewing statistics, watch time, and favorite genres.</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px">
+      <div class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);text-align:center;padding:24px">
+        <div style="font-size:36px;font-weight:900;color:#c084fc">${totalHours} hrs</div>
+        <div class="small muted" style="margin-top:4px">Total Watch Time</div>
+      </div>
+      <div class="panel" style="background:linear-gradient(135deg,#0c2340,#11151e);text-align:center;padding:24px">
+        <div style="font-size:36px;font-weight:900;color:#00dc82">${history.length}</div>
+        <div class="small muted" style="margin-top:4px">Films &amp; Series Watched</div>
+      </div>
+      <div class="panel" style="background:linear-gradient(135deg,#20102b,#11151e);text-align:center;padding:24px">
+        <div style="font-size:36px;font-weight:900;color:var(--gold)">${favsCount}</div>
+        <div class="small muted" style="margin-top:4px">Saved in My List</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📈 Viewing Activity &amp; Recent History</h3>
+      ${history.length ? `
+        <div class="grid" style="margin-top:14px">
+          ${history.map(m => movieCard(m)).join('')}
+        </div>
+      ` : `<div class="empty">No watch history recorded yet. Start watching movies to build your stats!</div>`}
+    </div>
+  `;
+}
+
 async function openCastFilmography(castId, actorName) {
   const modal = $('#trailerModal');
   if(!modal) return;
@@ -5031,6 +5071,7 @@ function render(){
   else if(state.page==='curated')curatedPage();
   else if(state.page==='vj')vjPage();
   else if(state.page==='penalty')penaltyPage();
+  else if(state.page==='stats')statsPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();

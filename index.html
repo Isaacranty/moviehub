@@ -5659,20 +5659,29 @@ function handleGoogleSignIn() {
   }
 }
 
-function handleGoogleCredentialResponse(response) {
+async function handleGoogleCredentialResponse(response) {
   try {
     const base64Url = response.credential.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
     const profile = JSON.parse(jsonPayload);
 
-    localStorage.setItem('csh_token', response.credential);
+    const res = await fetch(`${BACKEND_URL}/api/auth/google`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ email: profile.email, google_token: response.credential })
+    });
+
+    if(!res.ok) throw new Error('Google authorization failed on server');
+    const data = await res.json();
+
+    localStorage.setItem('csh_token', data.access_token);
     localStorage.setItem('csh_user_email', profile.email);
-    alert(`✅ Successfully signed in with Google as ${profile.name} (${profile.email})!`);
+    alert(`✅ Successfully authenticated with Google as ${profile.name} (${profile.email})!`);
     $('#authModal').classList.add('hide');
     updateAuthUI();
   } catch(e) {
-    alert('Google sign-in authentication error.');
+    alert('Google authentication error: ' + e.message);
   }
 }
 

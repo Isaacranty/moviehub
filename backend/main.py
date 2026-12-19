@@ -75,6 +75,28 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 def read_users_me(current_user: User = Depends(get_current_user)):
     return {"email": current_user.email, "is_admin": current_user.is_admin, "id": current_user.id}
 
+class GoogleAuthRequest(BaseModel):
+    email: str
+    google_token: str
+
+@app.post("/api/auth/google", response_model=Token)
+def google_auth(auth_data: GoogleAuthRequest, db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == auth_data.email).first()
+    if not user:
+        hashed_pw = get_password_hash(os.urandom(16).hex())
+        is_first = db.query(User).count() == 0
+        user = User(email=auth_data.email, hashed_password=hashed_pw, is_admin=is_first)
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        default_profile = Profile(user_id=user.id, name="Google Profile")
+        db.add(default_profile)
+        db.commit()
+
+    access_token = create_access_token(data={"sub": user.email})
+    return {"access_token": access_token, "token_type": "bearer"}
+
 # --- PROFILES ---
 @app.get("/api/profiles", response_model=List[ProfileResponse])
 def get_profiles(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):

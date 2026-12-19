@@ -310,6 +310,7 @@ header {
     <a href="#/ai" class="chip" onclick="toggleHamburgerMenu()">🤖 AI Guide</a>
     <a href="#/trivia" class="chip" onclick="toggleHamburgerMenu()">🧠 Trivia Quiz</a>
     <a href="#/penalty" class="chip" onclick="toggleHamburgerMenu()">🎮 Penalty Game</a>
+    <a href="#/chat" class="chip" onclick="toggleHamburgerMenu()">💬 Public Chat</a>
     <button class="chip" style="color:#c084fc;border-color:#a855f744" onclick="surpriseMe(); toggleHamburgerMenu();">🎲 Surprise Me</button>
   </div>
 
@@ -3231,6 +3232,53 @@ async function openFranchiseCollection(collectionId, sagaName) {
   }
 }
 
+function chatPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>💬 Global Cinephile Public Chat Room</h2>
+        <p>Chat with movie lovers worldwide, share recommendations, and discuss your favorite films.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc82aa;padding:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">💬 LIVE GLOBAL MOVIE LOUNGE</span>
+          <h3 style="margin:2px 0 0;color:#fff">🍿 What's Everyone Watching?</h3>
+        </div>
+        <span class="tag" style="background:#00dc8222;color:#00dc82">● Online Community</span>
+      </div>
+      <div id="globalMovieChatMessages" style="height:350px;overflow-y:auto;font-size:13px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface2);padding:16px;border-radius:14px;border:1px solid var(--line)">
+        <div style="padding:10px 14px;background:var(--surface);border-radius:10px;border:1px solid #ffffff11">
+          <strong style="color:var(--gold)">CineBot 🤖:</strong> Welcome to the Global Movie Lounge! Say hello or share your favorite film recommendation below!
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <input id="globalMovieChatInput" type="text" placeholder="Type a message or movie recommendation..." style="flex:1;padding:12px 16px;font-size:13px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:#fff" onkeydown="if(event.key==='Enter') sendGlobalMovieChatMessage()" />
+        <button class="btn" style="padding:12px 24px;font-size:13px;background:#00dc82;color:#000;font-weight:900;border-radius:12px" onclick="sendGlobalMovieChatMessage()">Send 🚀</button>
+      </div>
+    </div>
+  `;
+}
+
+function sendGlobalMovieChatMessage() {
+  const input = $('#globalMovieChatInput');
+  const box = $('#globalMovieChatMessages');
+  if(!input || !box || !input.value.trim()) return;
+
+  const msg = input.value.trim();
+  const email = localStorage.getItem('csh_user_email') || 'Cinephile';
+  const name = email.split('@')[0];
+
+  const div = document.createElement('div');
+  div.style.cssText = 'padding:10px 14px;background:var(--surface);border-radius:10px;border:1px solid #ffffff11';
+  div.innerHTML = `<strong style="color:#00dc82">${esc(name)}:</strong> ${esc(msg)} <span class="small muted" style="float:right">${new Date().toLocaleTimeString()}</span>`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  input.value = '';
+}
+
 function loadTriviaQuestion() {
   const qEl = $('#quizQuestion');
   const optsEl = $('#quizOptions');
@@ -5409,6 +5457,7 @@ function render(){
   else if(state.page==='vj')vjPage();
   else if(state.page==='penalty')penaltyPage();
   else if(state.page==='stats')statsPage();
+  else if(state.page==='chat')chatPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();

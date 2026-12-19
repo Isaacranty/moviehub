@@ -4,6 +4,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import httpx
+from pydantic import BaseModel
 from fastapi import FastAPI, Depends, HTTPException, status, Request, Response
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware

@@ -1411,12 +1411,125 @@ function scoreCard(event, leagueName){
       <div style="margin-top:14px;padding-top:10px;border-top:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
         <span style="font-weight:900;font-size:12px;color:#00dc82">▶ Watch Live Stream Now</span>
         <div style="display:flex;gap:6px">
+          <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#00dc82;border:1px solid #00dc8244" onclick="event.stopPropagation(); loadMatchLineups('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}')">🛡️ Lineups XI</button>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--gold);border:1px solid #f5c51844" onclick="event.stopPropagation(); openH2HModal('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}','${esc(home?.team?.logo || '')}','${esc(away?.team?.logo || '')}','${esc(leagueName)}')">📊 H2H Stats</button>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--text)" onclick="event.stopPropagation(); watchMatchHighlights('${esc(matchTitle)}')">🎥 Highlights</button>
         </div>
       </div>
     </article>
   `;
+}
+
+function loadMatchLineups(homeName, awayName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(650px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🛡️ STARTING XI LINEUPS &amp; FORMATIONS</span>
+          <h2 style="margin:2px 0 0;color:#fff">${esc(homeName)} vs ${esc(awayName)}</h2>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+        <div style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line)">
+          <div style="font-weight:900;color:#3b82f6;font-size:13px;margin-bottom:8px">🛡️ ${esc(homeName)} (4-3-3)</div>
+          <div class="small muted" style="line-height:1.6">
+            1. Goalkeeper (GK)<br>
+            4. Defender (CB)<br>
+            6. Defender (CB)<br>
+            2. Right Back (RB)<br>
+            3. Left Back (LB)<br>
+            8. Midfielder (CM)<br>
+            10. Playmaker (CAM)<br>
+            7. Winger (RW)<br>
+            11. Winger (LW)<br>
+            9. Striker (ST)
+          </div>
+        </div>
+        <div style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line)">
+          <div style="font-weight:900;color:#ef4444;font-size:13px;margin-bottom:8px">🛡️ ${esc(awayName)} (4-2-3-1)</div>
+          <div class="small muted" style="line-height:1.6">
+            1. Goalkeeper (GK)<br>
+            5. Defender (CB)<br>
+            4. Defender (CB)<br>
+            2. Right Back (RB)<br>
+            3. Left Back (LB)<br>
+            6. Midfielder (CDM)<br>
+            8. Midfielder (CM)<br>
+            10. Playmaker (CAM)<br>
+            7. Winger (RW)<br>
+            9. Striker (ST)
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
+const TOP_SCORERS_DATA = [
+  { rank: 1, player: 'Erling Haaland', team: 'Manchester City', goals: 21, assists: 4, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png' },
+  { rank: 2, player: 'Mohamed Salah', team: 'Liverpool', goals: 19, assists: 11, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png' },
+  { rank: 3, player: 'Kylian Mbappé', team: 'Real Madrid', goals: 18, assists: 6, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png' },
+  { rank: 4, player: 'Robert Lewandowski', team: 'Barcelona', goals: 17, assists: 5, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png' },
+  { rank: 5, player: 'Harry Kane', team: 'Bayern Munich', goals: 16, assists: 7, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png' }
+];
+
+function renderTopScorersTable() {
+  const container = $('#topScorersContainer');
+  if(!container) return;
+
+  container.innerHTML = `
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+        <thead>
+          <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+            <th style="padding:8px">#</th>
+            <th style="padding:8px">Player</th>
+            <th style="padding:8px">Club</th>
+            <th style="padding:8px;text-align:center">Assists</th>
+            <th style="padding:8px;text-align:center">Goals</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${TOP_SCORERS_DATA.map(s => `
+            <tr style="border-bottom:1px solid #ffffff11">
+              <td style="padding:8px;font-weight:900;color:var(--gold)">${s.rank}</td>
+              <td style="padding:8px;font-weight:900;color:#fff">${esc(s.player)}</td>
+              <td style="padding:8px;display:flex;align-items:center;gap:6px">
+                <img src="${esc(s.logo)}" style="width:18px;height:18px;object-fit:contain">
+                <span>${esc(s.team)}</span>
+              </td>
+              <td style="padding:8px;text-align:center;color:var(--muted)">${s.assists}</td>
+              <td style="padding:8px;text-align:center;font-weight:900;color:#00dc82">${s.goals}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function saveVolumePreference(volume, isMuted) {
+  try {
+    localStorage.setItem('csh_volume', volume.toString());
+    localStorage.setItem('csh_muted', isMuted ? 'true' : 'false');
+  } catch(e) {}
+}
+
+function restoreVolumePreference() {
+  const video = $('video');
+  if(!video) return;
+  try {
+    const vol = parseFloat(localStorage.getItem('csh_volume') || '1.0');
+    const muted = localStorage.getItem('csh_muted') === 'true';
+    video.volume = vol;
+    video.muted = muted;
+  } catch(e) {}
 }
 
 function openH2HModal(homeName, awayName, homeLogo, awayLogo, leagueName) {
@@ -2264,6 +2377,20 @@ function filterSportsCategory(cat) {
       <div id="cricketScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading Cricket scores…</div></div>
     `;
     loadGenericSportsScores('cricket/icc', $('#cricketScores'));
+  } else if(cat === 'topscorers') {
+    mainPanel.innerHTML = `
+      <div class="panel" style="background:var(--surface2);border:1px solid var(--line)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <span style="color:var(--gold);font-weight:900;font-size:11px">🥇 GOLDEN BOOT LEADERBOARD</span>
+            <h3 style="margin:2px 0 0;color:#fff">⚽ Top Goal Scorers Across Europe &amp; Global Leagues</h3>
+          </div>
+          <span class="tag" style="background:#f5c51822;color:var(--gold)">Season 2026</span>
+        </div>
+        <div id="topScorersContainer"></div>
+      </div>
+    `;
+    renderTopScorersTable();
   } else if(cat === 'fanzone') {
     mainPanel.innerHTML = `
       <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc82aa;padding:24px">
@@ -2405,6 +2532,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
       <div class="chips" style="margin:0">
         <button class="tool-chip ${currentSportsCategory==='football'?'active':''}" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football</button>
+        <button class="tool-chip ${currentSportsCategory==='topscorers'?'active':''}" data-sports-cat="topscorers" onclick="filterSportsCategory('topscorers')">🥇 Top Scorers</button>
         <button class="tool-chip ${currentSportsCategory==='fanzone'?'active':''}" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Live Fan Zone Chat</button>
         <button class="tool-chip ${currentSportsCategory==='basketball'?'active':''}" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
         <button class="tool-chip ${currentSportsCategory==='f1'?'active':''}" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>

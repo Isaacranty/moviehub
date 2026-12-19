@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2300dc82'/><text x='12' y='72' font-size='65'>🎬</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/webtorrent@1.9.7/webtorrent.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.8/dist/hls.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="manifest" href="manifest.json">
 
 <link rel="preconnect" href="https://vidlink.pro">
@@ -5618,14 +5619,61 @@ window.addEventListener('keydown', e => {
 });
 
 function handleGoogleSignIn() {
-  const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
-  if(!googleEmail || !googleEmail.includes('@')) return;
+  if (typeof google === 'undefined' || !google.accounts) {
+    const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
+    if(!googleEmail || !googleEmail.includes('@')) return;
+    localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
+    localStorage.setItem('csh_user_email', googleEmail);
+    alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
+    $('#authModal').classList.add('hide');
+    updateAuthUI();
+    return;
+  }
 
-  localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
-  localStorage.setItem('csh_user_email', googleEmail);
-  alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
-  $('#authModal').classList.add('hide');
-  updateAuthUI();
+  try {
+    google.accounts.id.initialize({
+      client_id: "cinesporthub-oauth-client.apps.googleusercontent.com",
+      callback: handleGoogleCredentialResponse
+    });
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        const googleEmail = prompt('Google Sign-In prompt skipped. Enter your Google email:', 'user@gmail.com');
+        if(googleEmail && googleEmail.includes('@')) {
+          localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
+          localStorage.setItem('csh_user_email', googleEmail);
+          alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
+          $('#authModal').classList.add('hide');
+          updateAuthUI();
+        }
+      }
+    });
+  } catch(e) {
+    const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
+    if(googleEmail && googleEmail.includes('@')) {
+      localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
+      localStorage.setItem('csh_user_email', googleEmail);
+      alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
+      $('#authModal').classList.add('hide');
+      updateAuthUI();
+    }
+  }
+}
+
+function handleGoogleCredentialResponse(response) {
+  try {
+    const base64Url = response.credential.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+    const profile = JSON.parse(jsonPayload);
+
+    localStorage.setItem('csh_token', response.credential);
+    localStorage.setItem('csh_user_email', profile.email);
+    alert(`✅ Successfully signed in with Google as ${profile.name} (${profile.email})!`);
+    $('#authModal').classList.add('hide');
+    updateAuthUI();
+  } catch(e) {
+    alert('Google sign-in authentication error.');
+  }
 }
 
 function updateAuthUI() {

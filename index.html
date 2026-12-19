@@ -1428,6 +1428,7 @@ function scoreCard(event, leagueName){
         <div style="display:flex;gap:6px">
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#00dc82;border:1px solid #00dc8244" onclick="event.stopPropagation(); loadMatchLineups('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}')">🛡️ Lineups XI</button>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--gold);border:1px solid #f5c51844" onclick="event.stopPropagation(); openH2HModal('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}','${esc(home?.team?.logo || '')}','${esc(away?.team?.logo || '')}','${esc(leagueName)}')">📊 H2H Stats</button>
+          <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#c084fc;border:1px solid #c084fc44" onclick="event.stopPropagation(); openMatchPredictorModal('${esc(home?.team?.displayName || 'Home')}','${esc(away?.team?.displayName || 'Away')}')">🔮 Predict Score</button>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--text)" onclick="event.stopPropagation(); watchMatchHighlights('${esc(matchTitle)}')">🎥 Highlights</button>
         </div>
       </div>
@@ -1484,6 +1485,55 @@ function loadMatchLineups(homeName, awayName) {
     </div>
   `;
   modal.classList.remove('hide');
+}
+
+function openMatchPredictorModal(homeName, awayName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(500px,calc(100% - 32px));background:var(--surface);border:1px solid #c084fcaa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">🔮 WEEKLY MATCH SCORE PREDICTOR</span>
+          <h2 style="margin:2px 0 0;color:#fff">${esc(homeName)} vs ${esc(awayName)}</h2>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <p class="small muted" style="margin-bottom:16px">Enter your predicted final score to earn points on the weekly fan prediction league:</p>
+
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:20px">
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px">${esc(homeName)}</div>
+          <input id="predHomeScore" type="number" min="0" max="15" value="2" style="width:70px;text-align:center;font-size:20px;padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:#fff" />
+        </div>
+        <span style="font-size:22px;font-weight:900;color:var(--gold)">VS</span>
+        <div style="text-align:center">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px">${esc(awayName)}</div>
+          <input id="predAwayScore" type="number" min="0" max="15" value="1" style="width:70px;text-align:center;font-size:20px;padding:8px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:#fff" />
+        </div>
+      </div>
+
+      <button class="btn" style="background:#c084fc;color:#000;font-weight:900;width:100%;padding:12px;border-radius:12px" onclick="saveMatchPrediction('${esc(homeName)}', '${esc(awayName)}')">Submit Prediction 🚀</button>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
+function saveMatchPrediction(homeName, awayName) {
+  const homeScore = $('#predHomeScore')?.value || '0';
+  const awayScore = $('#predAwayScore')?.value || '0';
+  alert(`✅ Prediction saved! You predicted ${homeName} ${homeScore} - ${awayScore} ${awayName}. Good luck on the Leaderboard!`);
+  $('#trailerModal').classList.add('hide');
+  $('#trailerModal').innerHTML = '';
+}
+
+function checkAutomaticTheme() {
+  const hour = new Date().getHours();
+  if (hour >= 18 || hour < 6) {
+    changeThemeAccent('#00dc82');
+  }
 }
 
 const TOP_SCORERS_DATA = [

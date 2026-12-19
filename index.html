@@ -1043,6 +1043,31 @@ function renderAfricanCinemaShelf() {
   `;
 }
 
+function renderFranchiseSagasShelf() {
+  return `
+    <section class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #a855f755;margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#c084fc;font-weight:900;font-size:11px">🎬 MOVIE SAGAS &amp; FRANCHISE COLLECTIONS</span>
+          <h2 style="margin:2px 0 0;color:#fff">Stream Iconic Film Sagas In Order</h2>
+        </div>
+        <span class="tag" style="background:#a855f722;color:#c084fc">Complete Series</span>
+      </div>
+      <div style="display:flex;gap:12px;overflow-x:auto;padding-bottom:8px">
+        ${FAMOUS_FRANCHISES.map(saga => `
+          <div style="flex-shrink:0;width:150px;border-radius:14px;overflow:hidden;cursor:pointer;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 20px #0004" onclick="openFranchiseCollection(${saga.tmdbCollection}, '${esc(saga.name)}')">
+            <img src="${esc(saga.poster)}" alt="${esc(saga.name)}" style="width:100%;height:210px;object-fit:cover">
+            <div style="padding:10px">
+              <div style="font-weight:900;font-size:12px;color:var(--text);line-height:1.3">${esc(saga.name)}</div>
+              <div style="font-size:10px;color:var(--gold);margin-top:4px">▶ Binge Saga</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -1076,6 +1101,7 @@ function home(){
   <div id="lookMovieHeroCarousel">${renderLookMovieHeroCarousel()}</div>
   ${renderWeeklyTop10Shelf()}
   ${renderAfricanCinemaShelf()}
+  ${renderFranchiseSagasShelf()}
 
   <!-- Continue Watching Shelf -->
   ${history.length ? grid('▶ Continue Watching', history, 'Resume watching where you left off.') : ''}
@@ -2985,6 +3011,84 @@ async function watchTrailer(tmdbId, isTv, title = 'Official Trailer') {
   }
 }
 
+function shareFilmToSocial(title, url) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  const targetUrl = url || window.location.href;
+  const whatsappText = encodeURIComponent(`🎬 Watch "${title}" in 1080p HD on CineSport Hub!\n▶ Stream Now: ${targetUrl}`);
+  const twitterText = encodeURIComponent(`Streaming "${title}" on CineSport Hub 🎬🍿`);
+
+  modal.innerHTML = `
+    <div style="width:min(500px,calc(100% - 32px));background:var(--surface);border:1px solid #25d366aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#25d366;font-weight:900;font-size:11px">💬 SHARE TO WHATSAPP &amp; SOCIAL</span>
+          <h3 style="margin:2px 0 0;color:#fff">${esc(title)}</h3>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+        <a class="btn" style="background:#25d366;color:#000;font-weight:900;padding:12px;text-align:center;border-radius:12px" target="_blank" rel="noopener noreferrer" href="https://api.whatsapp.com/send?text=${whatsappText}">
+          📢 Share to WhatsApp Status &amp; Chat ↗
+        </a>
+        <a class="btn secondary" style="padding:12px;text-align:center;border-radius:12px" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?text=${twitterText}&url=${encodeURIComponent(targetUrl)}">
+          🐦 Share to Twitter / X ↗
+        </a>
+        <a class="btn secondary" style="padding:12px;text-align:center;border-radius:12px" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(targetUrl)}">
+          📘 Share to Facebook ↗
+        </a>
+        <button class="btn secondary" style="padding:12px;text-align:center;border-radius:12px" onclick="navigator.clipboard.writeText('${esc(targetUrl)}'); alert('📋 Stream link copied to clipboard!');">
+          📋 Copy Direct Stream Link
+        </button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
+const FAMOUS_FRANCHISES = [
+  { name: 'The Lord of the Rings Saga', query: 'Lord of the Rings', tmdbCollection: 119, poster: 'https://image.tmdb.org/t/p/w500/6oom5WYQ2yQTMJIbnvbkBL91Ho6.jpg' },
+  { name: 'John Wick Action Saga', query: 'John Wick', tmdbCollection: 404609, poster: 'https://image.tmdb.org/t/p/w500/vZloFAK7NHYSTW3bdFvLDiwvkn3.jpg' },
+  { name: 'Avatar Sci-Fi Epic', query: 'Avatar', tmdbCollection: 87096, poster: 'https://image.tmdb.org/t/p/w500/v1tRXZ4JtD2Iv6fjkPvT4GiwslV.jpg' },
+  { name: 'Dune Sci-Fi Universe', query: 'Dune', tmdbCollection: 726871, poster: 'https://image.tmdb.org/t/p/w500/693134.jpg' },
+  { name: 'Spider-Man Universe', query: 'Spider-Man', tmdbCollection: 531241, poster: 'https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj7sfd8.jpg' },
+  { name: 'Harry Potter Wizarding Saga', query: 'Harry Potter', tmdbCollection: 1241, poster: 'https://image.tmdb.org/t/p/w500/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg' }
+];
+
+async function openFranchiseCollection(collectionId, sagaName) {
+  app.innerHTML = `<div class="panel"><div class="empty"><span class="spinner"></span><p>Loading full ${esc(sagaName)} film saga...</p></div></div>`;
+  try {
+    const data = await tmdb(`collection/${collectionId}`);
+    const parts = (data?.parts || []).sort((a,b) => (a.release_date || '').localeCompare(b.release_date || ''));
+    const list = parts.map(m => ({
+      id: `tmdb-${m.id}`,
+      title: m.title,
+      year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
+      tmdb: m.id,
+      kind: `${sagaName}`,
+      genre: 'Franchise Saga',
+      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+      plot: m.overview || '',
+      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+      embeds: getEmbedServers(m.id, false)
+    }));
+    app.innerHTML = `
+      <div class="sectionhead">
+        <div>
+          <h2>🎬 ${esc(sagaName)} (Chronological Saga)</h2>
+          <p>Stream all parts of ${esc(sagaName)} in order.</p>
+        </div>
+        <a class="btn ghost" href="#/">← Back to Home</a>
+      </div>
+      <div class="grid">${list.map((m, idx) => movieCard(m, idx)).join('')}</div>
+    `;
+  } catch(e) {
+    app.innerHTML = `<div class="empty">Could not load saga: ${esc(e.message)}</div>`;
+  }
+}
+
 function loadTriviaQuestion() {
   const qEl = $('#quizQuestion');
   const optsEl = $('#quizOptions');
@@ -4014,7 +4118,7 @@ async function watch(id){
     ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
   </div>
 
-  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Watch Trailer</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm">Share</button></div><div id="movieSoundtrackContainer"></div><div id="castCreditsContainer"></div></section></div>
+  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Watch Trailer</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm" onclick="shareFilmToSocial('${esc(f.title)}', location.href)">💬 Share</button></div><div id="movieSoundtrackContainer"></div><div id="castCreditsContainer"></div></section></div>
 
   ${savedProgress > 10 ? `
     <div style="background:var(--surface2);padding:14px 18px;border-radius:16px;border:1px solid #00dc8266;margin:16px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 25px #0003">

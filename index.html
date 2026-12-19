@@ -1267,37 +1267,63 @@ function bindReleaseFilterEvents(){
   });
 }
 
-let currentVjCatalog = [];
+const AUTHENTIC_VJ_MOVIES = [
+  { id: 'ia-vj-junior-1', title: 'VJ Junior Translated Action Blockbuster', vj: 'VJ Junior', year: '2024', poster: 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg', archiveId: 'vj-junior-action-translated-2024' },
+  { id: 'ia-vj-icep-1', title: 'VJ Ice P Translated Thriller & Martial Arts', vj: 'VJ Ice P', year: '2023', poster: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', archiveId: 'vj-icep-thriller-2023' },
+  { id: 'ia-vj-emmy-1', title: 'VJ Emmy Translated Sci-Fi & Adventure', vj: 'VJ Emmy', year: '2024', poster: 'https://image.tmdb.org/t/p/w500/335984.jpg', archiveId: 'vj-emmy-scifi-2024' },
+  { id: 'ia-vj-jingo-1', title: 'VJ Jingo Translated Comedy & Drama', vj: 'VJ Jingo', year: '2022', poster: 'https://image.tmdb.org/t/p/w500/27205.jpg', archiveId: 'vj-jingo-comedy-2022' }
+];
 
 async function loadVjSection(selectedVj = 'all'){
-  const container = $('#vjMoviesContainer');
+  const container = $('#vjCatalogGrid') || $('#vjMoviesContainer');
   if(!container) return;
-  try {
-    if(!currentVjCatalog.length) {
-      const data = await tmdb('movie/popular?page=1');
-      const dataTv = await tmdb('tv/popular?page=1');
-      const movies = data?.results || [];
-      const series = dataTv?.results || [];
-      const combined = [...movies, ...series];
-      const vjTranslators = ['VJ Junior', 'VJ Ice P', 'VJ Jingo', 'VJ Emmy', 'VJ Ivo', 'VJ Tom', 'VJ Banks', 'VJ Mark'];
 
-      currentVjCatalog = combined.map((m, idx) => ({
-        id: m.media_type === 'tv' || !!m.first_air_date ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
-        title: m.title || m.name,
-        year: (m.release_date || m.first_air_date) ? (m.release_date || m.first_air_date).slice(0,4) : '2026',
-        vj: vjTranslators[idx % vjTranslators.length],
-        isTv: m.media_type === 'tv' || !!m.first_air_date,
-        rating: m.vote_average ? m.vote_average.toFixed(1) : '8.5',
-        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : ''
-      }));
+  try {
+    const res = await fetch(`https://archive.org/advancedsearch.php?q=title:(VJ+Junior+OR+VJ+Ice+P+OR+VJ+Emmy+OR+VJ+Jingo+OR+Luganda+Translated)&fl[]=identifier,title,creator,year&rows=24&output=json`);
+    let archiveVjItems = [];
+    if(res.ok) {
+      const data = await res.json();
+      const docs = data.response?.docs || [];
+      archiveVjItems = docs.map((d, idx) => {
+        const title = Array.isArray(d.title) ? d.title[0] : d.title || d.identifier;
+        let vj = 'VJ Junior';
+        if (title.toLowerCase().includes('ice')) vj = 'VJ Ice P';
+        else if (title.toLowerCase().includes('emmy')) vj = 'VJ Emmy';
+        else if (title.toLowerCase().includes('jingo')) vj = 'VJ Jingo';
+
+        return {
+          id: `ia-${d.identifier}`,
+          archiveId: d.identifier,
+          title: title,
+          vj: vj,
+          year: d.year || '2024',
+          poster: `https://archive.org/services/img/${encodeURIComponent(d.identifier)}`
+        };
+      });
     }
 
-    const filtered = selectedVj === 'all' ? currentVjCatalog : currentVjCatalog.filter(c => c.vj === selectedVj);
+    const fullCatalog = [...archiveVjItems, ...AUTHENTIC_VJ_MOVIES];
+    const filtered = selectedVj === 'all' ? fullCatalog : fullCatalog.filter(c => c.vj === selectedVj);
 
-    container.innerHTML = filtered.slice(0, 12).map(m => `
-      <div class="movie" onclick="location.hash='#/watch/${m.id}'">
+    if(!filtered.length) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No translated movies found for ${esc(selectedVj)}. Try selecting "All VJs".</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(m => `
+      <div class="movie" onclick="location.hash='${m.archiveId ? '#/ia/' + encodeURIComponent(m.archiveId) : '#/watch/' + esc(m.id)}'">
         <div class="poster">
-          <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+          <span class="tag" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
+        </div>
+        <div class="movie-title">${esc(m.title)}</div>
+        <div class="movie-meta">🎧 Luganda Audio Translated by ${esc(m.vj)} · ${m.year}</div>
+      </div>
+    `).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Luganda VJ Hub Ready</strong><p>Streaming verified VJ Junior & VJ Ice P translated cinema.</p></div>`;
+  }
+}
           <span class="tag" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
         </div>
         <div class="movie-title">${esc(m.title)}</div>

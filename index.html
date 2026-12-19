@@ -843,17 +843,20 @@ function grid(title,items,desc=''){
     if (targetGenre === 'detective') {
       return genreStr.includes('detective') || genreStr.includes('crime') || genreStr.includes('mystery') || plotStr.includes('detective') || genreIds.includes(80) || genreIds.includes(9648);
     }
-    if (targetGenre === 'k-drama') {
-      return genreStr.includes('k-drama') || kindStr.includes('k-drama') || (genreStr.includes('drama') && (genreStr.includes('korean') || plotStr.includes('korea')));
+    if (targetGenre === 'k-drama' || targetGenre.includes('korean')) {
+      return (i.country === 'KR') || genreStr.includes('k-drama') || kindStr.includes('k-drama') || (genreStr.includes('drama') && (genreStr.includes('korean') || plotStr.includes('korea')));
     }
-    if (targetGenre === 'c-drama') {
-      return genreStr.includes('c-drama') || kindStr.includes('c-drama') || (genreStr.includes('drama') && (genreStr.includes('chinese') || plotStr.includes('china')));
+    if (targetGenre === 'c-drama' || targetGenre.includes('chinese')) {
+      return (i.country === 'CN') || genreStr.includes('c-drama') || kindStr.includes('c-drama') || (genreStr.includes('drama') && (genreStr.includes('chinese') || plotStr.includes('china')));
     }
     if (targetGenre === 'anime') {
       return genreStr.includes('anime') || kindStr.includes('anime') || (genreStr.includes('animation') && plotStr.includes('anime'));
     }
     if (targetGenre === 'bollywood') {
-      return genreStr.includes('bollywood') || kindStr.includes('bollywood') || plotStr.includes('hindi') || plotStr.includes('bollywood');
+      return (i.country === 'IN') || genreStr.includes('bollywood') || kindStr.includes('bollywood') || plotStr.includes('hindi') || plotStr.includes('bollywood');
+    }
+    if (targetGenre.includes('nollywood') || targetGenre.includes('nigerian')) {
+      return (i.country === 'NG') || genreStr.includes('nollywood') || kindStr.includes('nollywood') || plotStr.includes('nollywood') || plotStr.includes('nigeria');
     }
 
     return genreStr.includes(targetGenre) || kindStr.includes(targetGenre);
@@ -3360,13 +3363,14 @@ function torrentPage(){
 async function fetchRegionalCinema(countryCode, regionLabel) {
   if(!TMDB_API_KEY) return;
   try {
-    const data = await tmdb(`discover/movie?with_origin_country=${countryCode}&sort_by=popularity.desc`);
+    const data = await tmdb(`discover/movie?with_origin_country=${countryCode.toUpperCase()}&sort_by=popularity.desc`);
     if(data && data.results) {
       const films = data.results.map(m => ({
         id: `tmdb-${m.id}`,
         title: m.title || m.name,
         year: m.release_date ? parseInt(m.release_date.slice(0,4)) : 2024,
         tmdb: m.id,
+        country: countryCode.toUpperCase(),
         genre: regionLabel,
         kind: `${regionLabel}`,
         imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',

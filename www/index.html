@@ -1105,8 +1105,26 @@ function getGreetingBanner() {
 }
 
 function renderAfricanCinemaShelf() {
-  const africanFilms = state.films.filter(f => f.genre && (f.genre.includes('Nollywood') || f.genre.includes('African') || f.genre.includes('VJ') || f.kind?.includes('Nollywood')));
-  const displayList = africanFilms.length ? africanFilms.slice(0, 8) : state.films.slice(0, 8);
+  const africanFilms = state.films.filter(f => (f.country === 'NG') || (f.genre && (f.genre.includes('Nollywood') || f.genre.includes('African'))) || (f.kind && f.kind.includes('Nollywood')));
+
+  if(!africanFilms.length) {
+    setTimeout(() => fetchRegionalCinema('ng', 'Nollywood 🇳🇬'), 100);
+    return `
+      <section class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8255;margin-bottom:24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <div>
+            <span style="color:#00dc82;font-weight:900;font-size:11px">🇳🇬 AFRICAN CINEMA &amp; NOLLYWOOD HUB</span>
+            <h2 style="margin:2px 0 0;color:#fff">Top Nigerian Movies &amp; African Blockbusters</h2>
+          </div>
+          <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 12px;font-size:12px" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬')">Load Nollywood 🇳🇬</button>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+          <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading authentic Nollywood &amp; African Cinema...</div>
+        </div>
+      </section>
+    `;
+  }
+
   return `
     <section class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8255;margin-bottom:24px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -1117,7 +1135,7 @@ function renderAfricanCinemaShelf() {
         <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 12px;font-size:12px" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬')">Load Nollywood 🇳🇬</button>
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
-        ${displayList.map((f, idx) => movieCard(f, idx)).join('')}
+        ${africanFilms.slice(0, 8).map((f, idx) => movieCard(f, idx)).join('')}
       </div>
     </section>
   `;

@@ -458,6 +458,33 @@ header {
 // NOTE: This key is visible to every site visitor. Move TMDB requests behind a server-side proxy before public deployment.
 // SECURITY: this browser-side TMDB key is visible to visitors. For production, move TMDB requests behind a server-side proxy; a static HTML file cannot keep this key secret.
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
+
+const WORLD_LIVE_TV = [
+  { name: 'BBC News HD (Global)', group: 'World News', url: 'https://vs-cma-info-p.akamaihd.net/it/bbc_news_1080p.m3u8' },
+  { name: 'Al Jazeera English HD', group: 'World News', url: 'https://live-hls-web-aje.getaj.net/AJE/03.m3u8' },
+  { name: 'Bloomberg TV (Finance)', group: 'Finance', url: 'https://bloomberg.com/media-manifest/streams/us-live.m3u8' },
+  { name: 'Sky News (UK)', group: 'World News', url: 'https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8' },
+  { name: 'France 24 English', group: 'World News', url: 'https://f24hls-i.akamaihd.net/hls/live/221535/F24_EN_HLS/master.m3u8' },
+  { name: 'Bukedde TV 1 (Uganda)', group: 'Local TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde1.m3u8' },
+  { name: 'NTV Uganda (News & Series)', group: 'Local TV', url: 'https://ntv-live.ug/hls/ntvuganda.m3u8' },
+  { name: 'NBS TV (Live News)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/nbstv.m3u8' },
+  { name: 'Sanyuka TV (Entertainment)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/sanyukatv.m3u8' }
+];
+
+const WORLD_LIVE_RADIO = [
+  { name: 'BBC World Service Radio', group: 'Global Radio', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service' },
+  { name: 'Voice of America (VOA)', group: 'Global Radio', url: 'https://voa-ing.akamaized.net/hls/live/203444/voa-ing/playlist.m3u8' },
+  { name: 'Capital FM 91.3 Kampala', group: 'Uganda Radio', url: 'https://audio.voiceofafrica.fm/capitalfm.mp3' },
+  { name: 'Radio Simba 87.3 FM', group: 'Uganda Radio', url: 'https://stream.zeno.fm/43vx839wyseuv' },
+  { name: 'CBS FM 88.8 (Katikkiro)', group: 'Uganda Radio', url: 'https://stream.cbsfm.ug/live' },
+  { name: 'Galaxy FM 100.2', group: 'Uganda Radio', url: 'https://stream.zeno.fm/0r0xa39wyseuv' },
+  { name: 'KFM 93.3', group: 'Uganda Radio', url: 'https://audio.voiceofafrica.fm/kfm.mp3' },
+  { name: 'Akaboozi 87.9 FM', group: 'Uganda Radio', url: 'https://stream.zeno.fm/1r0xa39wyseuv' },
+  { name: 'Dembe FM 90.4', group: 'Uganda Radio', url: 'https://live.nextmedia.ug/hls/dembefm.m3u8' },
+  { name: 'Radiocity 97.0 FM', group: 'Uganda Radio', url: 'https://radiocity.ic.llnwd.net/stream/radiocity' },
+  { name: 'X FM 94.8 Rock & Pop', group: 'Uganda Radio', url: 'https://stream.visiongroup.co.ug/hls/xfm.m3u8' }
+];
+
 const IA_COLLECTIONS = {
   feature_films:'Feature Films', silent_films:'Silent Films',
   SciFi_Horror:'Sci-Fi & Horror', film_noir:'Film Noir',

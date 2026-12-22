@@ -6241,12 +6241,6 @@ function toggleVideoPiP() {
     alert('PiP is restricted for cross-origin iframe streams.');
   }
 }
-const WORLD_LIVE_RADIO = [
-  { name: 'Dembe FM 90.4', group: 'Uganda Radio', url: 'https://live.nextmedia.ug/hls/dembefm.m3u8' },
-  { name: 'Radiocity 97.0 FM', group: 'Uganda Radio', url: 'https://radiocity.ic.llnwd.net/stream/radiocity' },
-  { name: 'X FM 94.8 Rock & Pop', group: 'Uganda Radio', url: 'https://stream.visiongroup.co.ug/hls/xfm.m3u8' }
-];
-
 function worldLiveHubPage() {
   app.innerHTML = `
     <div class="sectionhead">

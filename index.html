@@ -1251,32 +1251,6 @@ function home(){
     <div id="homeScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading football scores…</div></div>
   </section>
 
-  <!-- MovieBay Luganda Translated Movies & Series Hub -->
-  <section class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <div>
-        <h2 style="margin:0;color:#00dc82">🇺🇬 MovieBay — Luganda Translated Movies & Series</h2>
-        <p class="small muted" style="margin:2px 0 0">Watch blockbusters translated by top Ugandan Video Jokers.</p>
-      </div>
-      <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8255">MovieBay Catalog</span>
-    </div>
-
-    <!-- VJ Translators Filter Chips -->
-    <div class="chips" style="margin:10px 0 16px">
-      <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All Translators</button>
-      <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎙️ VJ Junior</button>
-      <button class="tool-chip" data-vj="VJ Ice P" onclick="filterVjCatalog('VJ Ice P')">🎙️ VJ Ice P</button>
-      <button class="tool-chip" data-vj="VJ Jingo" onclick="filterVjCatalog('VJ Jingo')">🎙️ VJ Jingo</button>
-      <button class="tool-chip" data-vj="VJ Emmy" onclick="filterVjCatalog('VJ Emmy')">🎙️ VJ Emmy</button>
-      <button class="tool-chip" data-vj="VJ Ivo" onclick="filterVjCatalog('VJ Ivo')">🎙️ VJ Ivo</button>
-      <button class="tool-chip" data-vj="VJ Tom" onclick="filterVjCatalog('VJ Tom')">🎙️ VJ Tom</button>
-      <button class="tool-chip" data-vj="VJ Banks" onclick="filterVjCatalog('VJ Banks')">🎙️ VJ Banks</button>
-      <button class="tool-chip" data-vj="VJ Mark" onclick="filterVjCatalog('VJ Mark')">🎙️ VJ Mark</button>
-    </div>
-
-    <div id="vjMoviesContainer" class="grid"><div class="empty"><span class="spinner"></span> Loading MovieBay catalog…</div></div>
-  </section>
-
   ${grid('Latest Releases & Trending Movies',state.films,'Stream newly released blockbusters, K-Dramas, C-Dramas, Anime and TV series.')}
   ${grid('OSN+ Exclusives',osnList.length ? osnList : state.films,'Exclusive series and Hollywood blockbusters.')}
   ${grid('MUBI Curated Cinema',mubiList.length ? mubiList : state.films,'Hand-picked auteur cinema and festival highlights.')}
@@ -1285,7 +1259,6 @@ function home(){
   bindGenreEvents();
   bindFavs();
   fetchHomeScores();
-  loadVjSection();
   loadUpcomingReleases();
   checkReleaseAlerts();
   bindReleaseFilterEvents();

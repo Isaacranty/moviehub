@@ -348,6 +348,7 @@ header {
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">
     <a href="#/music" class="chip" onclick="toggleHamburgerMenu()">🎵 Music Hub</a>
     <a href="#/iptv" class="chip" onclick="toggleHamburgerMenu()">📺 Live IPTV</a>
+    <a href="#/world-live" class="chip" onclick="toggleHamburgerMenu()">🌍 World &amp; Local TV</a>
     <a href="#/free-sites" class="chip" onclick="toggleHamburgerMenu()">🌐 Free Sites</a>
     <a href="#/torrent" class="chip" onclick="toggleHamburgerMenu()">🧲 P2P Torrents</a>
   </div>
@@ -5598,6 +5599,7 @@ function render(){
   else if(state.page==='stats')statsPage();
   else if(state.page==='chat')chatPage();
   else if(state.page==='leaderboard')leaderboardPage();
+  else if(state.page==='world-live')worldLiveHubPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
@@ -6199,6 +6201,97 @@ function toggleVideoPiP() {
     }
   } catch(e) {
     alert('PiP is restricted for cross-origin iframe streams.');
+  }
+}
+
+const WORLD_LIVE_TV = [
+  { name: 'BBC News HD (Global)', group: 'World News', url: 'https://vs-cma-info-p.akamaihd.net/it/bbc_news_1080p.m3u8' },
+  { name: 'Al Jazeera English HD', group: 'World News', url: 'https://live-hls-web-aje.getaj.net/AJE/03.m3u8' },
+  { name: 'Bloomberg TV (Finance)', group: 'Finance', url: 'https://bloomberg.com/media-manifest/streams/us-live.m3u8' },
+  { name: 'Sky News (UK)', group: 'World News', url: 'https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8' },
+  { name: 'France 24 English', group: 'World News', url: 'https://f24hls-i.akamaihd.net/hls/live/221535/F24_EN_HLS/master.m3u8' },
+  { name: 'Bukedde TV 1 (Uganda)', group: 'Local TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde1.m3u8' },
+  { name: 'NTV Uganda (News & Series)', group: 'Local TV', url: 'https://ntv-live.ug/hls/ntvuganda.m3u8' },
+  { name: 'NBS TV (Live News)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/nbstv.m3u8' },
+  { name: 'Sanyuka TV (Entertainment)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/sanyukatv.m3u8' }
+];
+
+const WORLD_LIVE_RADIO = [
+  { name: 'BBC World Service Radio', group: 'Global Radio', url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service' },
+  { name: 'Voice of America (VOA)', group: 'Global Radio', url: 'https://voa-ing.akamaized.net/hls/live/203444/voa-ing/playlist.m3u8' },
+  { name: 'Capital FM 91.3 Kampala', group: 'Local Radio', url: 'https://audio.voiceofafrica.fm/capitalfm.mp3' },
+  { name: 'Galaxy FM 100.2', group: 'Local Radio', url: 'https://stream.zeno.fm/0r0xa39wyseuv' },
+  { name: 'KFM 93.3', group: 'Local Radio', url: 'https://audio.voiceofafrica.fm/kfm.mp3' }
+];
+
+function worldLiveHubPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🌍 Worldwide &amp; Local Live TV &amp; FM Radio Hub</h2>
+        <p>Stream live international news networks (BBC, Al Jazeera, Bloomberg, Sky News) and local Ugandan television and radio stations.</p>
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
+      <h3 style="color:#00dc82;margin-bottom:12px">📺 Worldwide &amp; Local Live Television</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        ${WORLD_LIVE_TV.map(ch => `
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(ch.url)}', '${esc(ch.name)}')">
+            <span style="font-size:32px">📺</span>
+            <div>
+              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(ch.name)}</div>
+              <div class="small muted" style="margin-top:2px">${esc(ch.group)} · Live 🔴</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc44">
+      <h3 style="color:#c084fc;margin-bottom:12px">📻 Worldwide &amp; Local FM Radio Stations</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        ${WORLD_LIVE_RADIO.map(rd => `
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(rd.url)}', '${esc(rd.name)}')">
+            <span style="font-size:32px">📻</span>
+            <div>
+              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(rd.name)}</div>
+              <div class="small muted" style="margin-top:2px">${esc(rd.group)} · Audio 🎧</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div id="worldLivePlayerStage" class="panel" style="margin-top:20px;background:#0c0d0f;border:1px solid #00dc8244;display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 id="activeWorldLiveTitle" style="color:#00dc82;margin:0">Now Playing</h3>
+        <button class="btn ghost" style="padding:4px 10px;font-size:11px" onclick="$('#worldLivePlayerStage').style.display='none'; const v=$('#worldLivePlayer'); if(v) v.pause();">Close Player ✕</button>
+      </div>
+      <video id="worldLivePlayer" class="video" controls playsinline autoplay style="width:100%;max-height:450px;background:#000;border-radius:12px"></video>
+    </div>
+  `;
+}
+
+function playWorldLiveStream(url, name) {
+  const stage = $('#worldLivePlayerStage');
+  const titleEl = $('#activeWorldLiveTitle');
+  const video = $('#worldLivePlayer');
+  if(!stage || !video) return;
+
+  titleEl.textContent = `🔴 Streaming Live: ${name}`;
+  stage.style.display = 'block';
+  stage.scrollIntoView({ behavior: 'smooth' });
+
+  if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
+    if(state.hls){try{state.hls.destroy()}catch(e){}}
+    state.hls = new Hls();
+    state.hls.loadSource(url);
+    state.hls.attachMedia(video);
+    state.hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(()=>{}));
+  } else {
+    video.src = url;
+    video.play().catch(() => {});
   }
 }
 

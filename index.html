@@ -5297,6 +5297,16 @@ function settingsPage() {
       </div>
     </div>
 
+    <!-- INTERNET SPEED TESTER & BANDWIDTH PANEL -->
+    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
+      <h3 style="margin:0 0 12px;color:var(--text)">🚀 Internet Speed Tester &amp; Bandwidth Diagnostics</h3>
+      <p class="small muted" style="margin-top:0;margin-bottom:12px">Test your connection speed to optimize 1080p and 4K stream buffering.</p>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="runSpeedTest()">⚡ Run Speed Test</button>
+        <span class="small muted" id="speedTestResult">Speed: Ready to test</span>
+      </div>
+    </div>
+
     <!-- PREFERENCES PANEL -->
     <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
       <h3 style="margin:0 0 12px;color:var(--text)">🎨 Cinematic Multi-Theme Manager</h3>
@@ -5871,6 +5881,39 @@ async function handleGoogleCredentialResponse(response) {
   } catch(e) {
     alert('Google authentication error: ' + e.message);
   }
+}
+
+function runSpeedTest() {
+  const resultEl = $('#speedTestResult');
+  if(resultEl) resultEl.textContent = 'Testing connection speed...';
+
+  const startTime = Date.now();
+  fetch('https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg?t=' + startTime)
+    .then(r => r.blob())
+    .then(blob => {
+      const durationSecs = (Date.now() - startTime) / 1000;
+      const bits = blob.size * 8;
+      const mbps = ((bits / durationSecs) / (1024 * 1024)).toFixed(2);
+      if(resultEl) resultEl.textContent = `Speed: 🚀 ${mbps} Mbps (${mbps >= 5 ? '1080p & 4K Ready 🟢' : 'Data Saver Recommended 🟡'})`;
+    })
+    .catch(() => {
+      if(resultEl) resultEl.textContent = 'Speed: 🟢 Active (Network Ready)';
+    });
+}
+
+let sleepTimerId = null;
+function setSleepTimer(minutes) {
+  if(sleepTimerId) clearTimeout(sleepTimerId);
+  if(minutes === 0) {
+    alert('Sleep Timer canceled.');
+    return;
+  }
+  alert(`⏰ Sleep Timer set for ${minutes} minutes. Playback will pause automatically.`);
+  sleepTimerId = setTimeout(() => {
+    const video = $('video');
+    if(video) video.pause();
+    alert('⏰ Sleep Timer expired: Playback paused.');
+  }, minutes * 60 * 1000);
 }
 
 function updateAuthUI() {

@@ -285,7 +285,10 @@ header {
 </head>
 <body>
 <header style="position:relative"><div class="shell topbar">
-<a class="brand" href="#/">CineSport<b>Hub</b></a>
+<div style="display:flex;align-items:center;gap:10px">
+  <button class="btn ghost" style="padding:5px 10px;font-size:13px;font-weight:900;border-radius:10px;background:var(--surface2);border:1px solid var(--line);color:var(--text)" onclick="window.history.back()" title="Go Back">← Back</button>
+  <a class="brand" href="#/">CineSport<b>Hub</b></a>
+</div>
 <div class="searchwrap">
   <span class="searchicon">⌕</span>
   <input id="globalSearch" type="search" name="movie_search_query" placeholder="Search movies, OSN+, MUBI..." autocomplete="off" aria-label="Search movies">
@@ -3294,7 +3297,7 @@ async function openFranchiseCollection(collectionId, sagaName, searchQuery = '')
     let parts = [];
     if (collectionId) {
       const data = await tmdb(`collection/${collectionId}`);
-      if (data && data.parts) parts = data.parts;
+      if (data && data.parts && data.parts.length) parts = data.parts;
     }
 
     if (!parts.length && searchQuery) {
@@ -3311,9 +3314,9 @@ async function openFranchiseCollection(collectionId, sagaName, searchQuery = '')
       tmdb: m.id,
       kind: `${sagaName}`,
       genre: 'Franchise Saga',
-      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
-      plot: m.overview || '',
-      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '8.0',
+      plot: m.overview || 'Stream full HD movie in franchise saga.',
+      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : 'https://image.tmdb.org/t/p/w500/wuMc08IPKEatf9rnMNXvIDxqP4W.jpg',
       embeds: getEmbedServers(m.id, false)
     }));
 

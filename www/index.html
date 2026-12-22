@@ -170,23 +170,47 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
 }
 .movie:hover {
   transform: translateY(-8px) scale(1.03);
-  box-shadow: 0 20px 40px rgba(0, 220, 130, 0.15), 0 0 20px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 20px 40px rgba(0, 220, 130, 0.25), 0 0 25px rgba(139, 92, 246, 0.2);
   z-index: 5;
 }
+.poster {
+  aspect-ratio: 2 / 3 !important;
+  border-radius: 16px !important;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover !important;
+}
+.frosted-pill {
+  background: rgba(9, 10, 15, 0.75) !important;
+  backdrop-filter: blur(10px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  padding: 3px 8px !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+}
 body {
-  background-color: #0c0d12 !important;
+  background-color: #090a0f !important;
   color: #f8fafc !important;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 header {
-  background: rgba(12, 13, 18, 0.85) !important;
+  background: rgba(9, 10, 15, 0.85) !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
 }
 .panel {
-  background: linear-gradient(145deg, #12141c, #0f1015) !important;
+  background: rgba(18, 20, 30, 0.75) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 15px 35px rgba(0,0,0,0.5) !important;
   border-radius: 20px !important;
@@ -711,9 +735,9 @@ function movieCard(f, index = -1){
       <div class="poster" style="position:relative">
         ${rankBadge}
         ${posterUrl(f)?`<img loading="lazy" src="${esc(posterUrl(f))}" alt="${esc(f.title)} poster" onerror="this.remove()">`:`<div class="fallback">${esc(f.title)}</div>`}
-        <span class="tag">${esc(f.kind||f.genre||'Film')}</span>
+        <span class="tag frosted-pill">${esc(f.kind||f.genre||'Film')}</span>
         <div class="poster-preview-overlay">
-          ${f.imdbRating?`<div class="preview-rating">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
+          ${f.imdbRating?`<div class="preview-rating frosted-pill" style="align-self:flex-start">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
           <div class="preview-plot">${esc(previewPlot)}</div>
           <span class="preview-btn">▶ Stream Now</span>
         </div>

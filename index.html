@@ -4364,7 +4364,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
       <div class="sleek-bar-title">
         <span style="color:#36d399">● STREAMING</span>
         <span style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</span>
-        <span class="tag" style="background:#f0445222;color:#ff8993;border:1px solid #f0445244;font-size:9px">1080p HD</span>
+        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:9px">HD Stream</span>
       </div>
       <div class="sleek-bar-actions">
         <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
@@ -5052,7 +5052,7 @@ function attachHlsPlayer(player, url) {
     stopTorrent();
     if(state.hls){try{state.hls.destroy()}catch(e){}}
     state.hls = new Hls({
-      startLevel: 0,
+      startLevel: -1,
       maxBufferLength: 15,
       maxMaxBufferLength: 30,
       liveSyncDurationCount: 2,

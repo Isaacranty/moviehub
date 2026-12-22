@@ -3807,7 +3807,7 @@ function torrentPage(){
   $('#torrentForm').onsubmit=e=>{e.preventDefault();streamTorrent($('#torrentInput').value.trim())};
 }
 
-async function fetchRegionalCinema(countryCode, regionLabel) {
+async function fetchRegionalCinema(countryCode, regionLabel, setGenreActive = false) {
   if(!TMDB_API_KEY) return;
   try {
     const data = await tmdb(`discover/movie?with_origin_country=${countryCode.toUpperCase()}&sort_by=popularity.desc`);
@@ -3826,9 +3826,11 @@ async function fetchRegionalCinema(countryCode, regionLabel) {
         embeds: getEmbedServers(m.id, false)
       }));
       films.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.unshift(item);
+        if(!state.films.some(f => f.tmdb === item.tmdb)) state.films.push(item);
       });
-      state.selectedGenre = regionLabel;
+      if (setGenreActive) {
+        state.selectedGenre = regionLabel;
+      }
       render();
     }
   } catch(e) {}
@@ -3843,13 +3845,13 @@ function movies(){
   <div class="panel" style="background:var(--surface2);margin-bottom:20px">
     <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--gold)">🌍 Browse Regional & Global Cinema:</div>
     <div class="chips" style="margin:0">
-      <button class="chip" onclick="fetchRegionalCinema('us', 'Hollywood 🇺🇸')">🇺🇸 Hollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬')">🇳🇬 Nollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('in', 'Bollywood 🇮🇳')">🇮🇳 Bollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('kr', 'K-Drama 🇰🇷')">🇰🇷 Korean Cinema</button>
-      <button class="chip" onclick="fetchRegionalCinema('cn', 'C-Drama 🇨🇳')">🇨🇳 Chinese Cinema</button>
-      <button class="chip" onclick="fetchRegionalCinema('gb', 'British Film 🇬🇧')">🇬🇧 British Film</button>
-      <button class="chip" onclick="fetchRegionalCinema('fr', 'French Cinema 🇫🇷')">🇫🇷 French Cinema</button>
+      <button class="chip" onclick="fetchRegionalCinema('us', 'Hollywood 🇺🇸', true)">🇺🇸 Hollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬', true)">🇳🇬 Nollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('in', 'Bollywood 🇮🇳', true)">🇮🇳 Bollywood</button>
+      <button class="chip" onclick="fetchRegionalCinema('kr', 'K-Drama 🇰🇷', true)">🇰🇷 Korean Cinema</button>
+      <button class="chip" onclick="fetchRegionalCinema('cn', 'C-Drama 🇨🇳', true)">🇨🇳 Chinese Cinema</button>
+      <button class="chip" onclick="fetchRegionalCinema('gb', 'British Film 🇬🇧', true)">🇬🇧 British Film</button>
+      <button class="chip" onclick="fetchRegionalCinema('fr', 'French Cinema 🇫🇷', true)">🇫🇷 French Cinema</button>
     </div>
   </div>
 

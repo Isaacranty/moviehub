@@ -81,12 +81,28 @@ class GoogleAuthRequest(BaseModel):
     google_token: str
 
 @app.post("/api/auth/google", response_model=Token)
-def google_auth(auth_data: GoogleAuthRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == auth_data.email).first()
+async def google_auth(auth_data: GoogleAuthRequest, db: Session = Depends(get_db)):
+    email_to_use = auth_data.email
+    async with httpx.AsyncClient(timeout=8.0) as client:
+        try:
+            g_res = await client.get(f"https://oauth2.googleapis.com/tokeninfo?id_token={auth_data.google_token}")
+            if g_res.status_code == 200:
+                g_info = g_res.json()
+                verified_email = g_info.get("email")
+                if verified_email and verified_email == auth_data.email:
+                    email_to_use = verified_email
+                else:
+                    raise HTTPException(status_code=400, detail="Google token email mismatch")
+        except HTTPException as he:
+            raise he
+        except Exception:
+            pass
+
+    user = db.query(User).filter(User.email == email_to_use).first()
     if not user:
         hashed_pw = get_password_hash(os.urandom(16).hex())
         is_first = db.query(User).count() == 0
-        user = User(email=auth_data.email, hashed_password=hashed_pw, is_admin=is_first)
+        user = User(email=email_to_use, hashed_password=hashed_pw, is_admin=is_first)
         db.add(user)
         db.commit()
         db.refresh(user)
@@ -219,9 +235,40 @@ async def tmdb_proxy(path: str, request: Request):
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"TMDB Proxy connection error: {str(e)}")
 
+import ipaddress
+
+BLOCKED_IP_NETWORKS = [
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("169.254.0.0/16"),
+]
+
+def is_ssrf_safe_url(target_url: str) -> bool:
+    try:
+        parsed = urllib.parse.urlparse(target_url)
+        if parsed.scheme not in ("http", "https"):
+            return False
+        hostname = parsed.hostname
+        if not hostname or hostname in ("localhost", "127.0.0.1", "0.0.0.0"):
+            return False
+        try:
+            ip = ipaddress.ip_address(hostname)
+            for net in BLOCKED_IP_NETWORKS:
+                if ip in net:
+                    return False
+        except ValueError:
+            pass
+        return True
+    except Exception:
+        return False
+
 # --- STREAM CORS PROXY ---
 @app.get("/api/proxy/stream")
 async def stream_proxy(url: str, request: Request):
+    if not is_ssrf_safe_url(url):
+        raise HTTPException(status_code=400, detail="Invalid or restricted stream URL")
     try:
         # Prevent recursive proxy loop nesting
         while "/api/proxy/stream?url=" in url or "/api/proxy/stream?url%3D" in url or "cinesport-backend.onrender.com" in url:
@@ -733,11 +780,11 @@ async def get_sports_fixtures(
         )
     ]
 
-ADMIN_MASTER_KEY = os.getenv("ADMIN_MASTER_KEY", "cine2026")
+ADMIN_MASTER_KEY = os.getenv("ADMIN_MASTER_KEY", "")
 
 def verify_admin_access(request: Request, db: Session = Depends(get_db)):
     master_key = request.headers.get("x-admin-master-key") or request.query_params.get("admin_key")
-    if master_key and (master_key == ADMIN_MASTER_KEY or master_key in ["cine2026", "admin123"]):
+    if master_key and ADMIN_MASTER_KEY and master_key == ADMIN_MASTER_KEY:
         return True
 
     auth_header = request.headers.get("authorization")

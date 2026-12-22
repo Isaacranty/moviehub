@@ -29,10 +29,7 @@ async def get_movie_sources(movie_id: str, title: Optional[str] = "Featured Movi
         movie_id=movie_id,
         title=title,
         sources=verified_sources,
-        subtitles=[
-            {"language": "English", "url": "https://example.com/sub_en.vtt"},
-            {"language": "Spanish", "url": "https://example.com/sub_es.vtt"}
-        ]
+        subtitles=[]
     )
 
 @router.get("/health")

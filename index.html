@@ -6535,18 +6535,21 @@ function playWorldLiveStream(url, name) {
   const video = $('#worldLivePlayer');
   if(!stage || !video) return;
 
+  // Prevent mixed content errors over HTTPS by proxying http:// stream URLs
+  const secureUrl = url.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(url)}` : url;
+
   titleEl.textContent = `🔴 Streaming Live: ${name}`;
   stage.style.display = 'block';
   stage.scrollIntoView({ behavior: 'smooth' });
 
-  if (window.Hls && Hls.isSupported() && url.includes('.m3u8')) {
+  if (window.Hls && Hls.isSupported() && secureUrl.includes('.m3u8')) {
     if(state.hls){try{state.hls.destroy()}catch(e){}}
     state.hls = new Hls();
-    state.hls.loadSource(url);
+    state.hls.loadSource(secureUrl);
     state.hls.attachMedia(video);
     state.hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(()=>{}));
   } else {
-    video.src = url;
+    video.src = secureUrl;
     video.play().catch(() => {});
   }
 }

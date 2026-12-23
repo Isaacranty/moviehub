@@ -5676,6 +5676,7 @@ function render(){
   else if(state.page==='chat')chatPage();
   else if(state.page==='leaderboard')leaderboardPage();
   else if(state.page==='world-live')worldLiveHubPage();
+  else if(state.page==='radio')worldLiveHubPage();
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
@@ -6306,6 +6307,22 @@ function worldLiveHubPage() {
       </div>
     </div>
 
+    <!-- FM RADIO STATIONS (TOP) -->
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc44;margin-bottom:20px">
+      <h3 style="color:#c084fc;margin-bottom:12px">📻 Worldwide &amp; Local FM Radio Stations (${WORLD_LIVE_RADIO.length})</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        ${WORLD_LIVE_RADIO.map(rd => `
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(rd.url)}', '${esc(rd.name)}')">
+            <span style="font-size:32px">📻</span>
+            <div>
+              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(rd.name)}</div>
+              <div class="small muted" style="margin-top:2px">${esc(rd.group)} · Audio 🎧</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
     <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
       <h3 style="color:#00dc82;margin-bottom:12px">📺 Ugandan &amp; Featured Live Television</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
@@ -6325,21 +6342,6 @@ function worldLiveHubPage() {
       <h3 style="color:#00dc82;margin-bottom:12px">🌍 Global IPTV Channels (Free-TV Playlist)</h3>
       <div id="dynamicWorldChannelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
         <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading global IPTV channels...</div>
-      </div>
-    </div>
-
-    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc44">
-      <h3 style="color:#c084fc;margin-bottom:12px">📻 Worldwide &amp; Local FM Radio Stations</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        ${WORLD_LIVE_RADIO.map(rd => `
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(rd.url)}', '${esc(rd.name)}')">
-            <span style="font-size:32px">📻</span>
-            <div>
-              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(rd.name)}</div>
-              <div class="small muted" style="margin-top:2px">${esc(rd.group)} · Audio 🎧</div>
-            </div>
-          </div>
-        `).join('')}
       </div>
     </div>
 

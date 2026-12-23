@@ -2886,12 +2886,48 @@ function playMatchM3uStream(url, channelName) {
   if (meta) meta.textContent = `Streaming Live Feed: ${channelName}`;
 }
 
+const LUGANDA_SERIES_ITEMS = [
+  {title: 'Secret Invasion', vj: 'VJ Ice P', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/secret-invasion-vj-ice-p.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Secret%20Invasion%20by%20Vj%20Ice%20P.mp4'},
+  {title: 'Wolves in War', vj: 'VJ Muba', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/wolves-in-war-vj-muba.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Wolves%20in%20War%20by%20Vj%20Muba.mp4'},
+  {title: 'Undercover High School', vj: 'VJ Ivo', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/undercover-high-school-vj-ivo.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Undercover%20High%20School%20by%20Vj%20Ivo.mp4'},
+  {title: 'Fishbowl Wives', vj: 'VJ Lance', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/fishbowl-wives-vj-lance.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Fishbowl%20Wives%20by%20Vj%20Lance.mp4'},
+  {title: 'A Little Thing Called First Love', vj: 'VJ Shao K', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/a-little-thing-called-first-love-vj-shao-k.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/A%20Little%20Thing%20Called%20First%20Love%20by%20Vj%20Shao%20K.mp4'},
+  {title: 'Red Eye', vj: 'VJ Junior', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/red-eye-vj-junior.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Red%20Eye%20by%20Vj%20Junior.mp4'},
+  {title: 'Our Universe', vj: 'VJ Ivo', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/our-universe-vj-ivo.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Our%20Universe%20by%20Vj%20Ivo.mp4'},
+  {title: 'Gangs of London Season 3', vj: 'VJ Junior', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/gangs-of-london-season-3-vj-junior.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Gangs%20of%20London%20Season%203%20by%20Vj%20Junior.mp4'},
+  {title: 'Dont Forget Me', vj: 'VJ Lance', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/dont-forget-me-vj-lance.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Dont%20Forget%20Me%20by%20Vj%20Lance.mp4'},
+  {title: 'Check-in Hanyang', vj: 'VJ KS', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/check-in-hanyang-vj-ks.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Check-in%20Hanyang%20by%20Vj%20KS.mp4'},
+  {title: 'Secret Love', vj: 'VJ Little T', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/secret-love-vj-little-t.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Secret%20Love%20by%20Vj%20Little%20T.mp4'},
+  {title: 'Black Sails', vj: 'VJ Kimuli', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/black-sails-vj-kimuli.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Black%20Sails%20by%20Vj%20Kimuli.mp4'},
+  {title: 'The Terminal List', vj: 'VJ Junior', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/the-terminal-list-vj-junior.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/The%20Terminal%20List%20by%20Vj%20Junior.mp4'},
+  {title: 'Homeland', vj: 'VJ Tom', poster: 'https://pub-7b75faf17883423fb426cb533f205a42.r2.dev/media/series/homeland-vj-tom.jpg', href: 'https://mobifliks.info/downloadmp4.php?file=luganda/Homeland%20by%20Vj%20Tom.mp4'}
+];
+
 function seriesPage(){
-  const seriesList = state.films.filter(f => f.isTv || (f.genre && (f.genre.includes('Drama') || f.genre.includes('Anime') || f.genre.includes('K-Drama') || f.genre.includes('C-Drama'))));
-  const countLabel = seriesList.length === 1 ? '1 title' : `${seriesList.length} titles`;
-  app.innerHTML=`<div class="sectionhead"><div><h2>TV Series, K-Dramas, C-Dramas & Anime</h2><p>Watch full episodes and seasons of top Asian dramas, anime and global TV shows.</p></div><span class="small">${countLabel}</span></div>${genreChipsHtml()}${grid('TV Series & Asian Dramas',seriesList.length ? seriesList : state.films,'Stream hit series and Asian dramas.')}`;
-  bindGenreEvents();
-  bindFavs();
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>📺 Luganda Translated Series &amp; TV Shows</h2>
+        <p>Binge-watch top series translated in Luganda by VJ Junior, VJ Ice P, VJ Muba, and more.</p>
+      </div>
+      <span class="small">${LUGANDA_SERIES_ITEMS.length} translated series</span>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        ${LUGANDA_SERIES_ITEMS.map(s => `
+          <div class="movie" onclick="playVjMovie('${esc(s.href)}', '${esc(s.title)}', '${esc(s.vj)}')">
+            <div class="poster">
+              <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+              <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(s.vj)}</span>
+            </div>
+            <div class="movie-title">${esc(s.title)}</div>
+            <div class="movie-meta">📺 Luganda Series Audio</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
 }
 
 function osnPage(){

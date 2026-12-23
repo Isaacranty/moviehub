@@ -6322,15 +6322,26 @@ function worldLiveHubPage() {
 
     <!-- FILTER & ORGANIZER BAR -->
     <div class="panel" style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:20px">
-      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🔍 Organize &amp; Filter TV Channels &amp; Radio Stations:</div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🎛️ Friendly Customization — Filter by Media Type, Country &amp; Genre:</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input id="liveSearchInput" type="search" placeholder="Search by name (e.g. Bukedde, BBC, Capital)..." style="flex:1;min-width:220px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" oninput="filterWorldLiveChannels()" />
+        <input id="liveSearchInput" type="search" placeholder="Search by name (e.g. Bukedde, BBC, Capital)..." style="flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" oninput="filterWorldLiveChannels()" />
+
+        <select id="mediaTypeSelect" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700" onchange="filterWorldLiveChannels()">
+          <option value="all">📺📻 All Media (TV &amp; Radio)</option>
+          <option value="tv">📺 TV Channels Only</option>
+          <option value="radio">📻 Radio Stations Only</option>
+        </select>
+
+        <select id="liveCountrySelect" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" onchange="filterWorldLiveChannels()">
+          <option value="all">🌐 All Countries</option>
+        </select>
+
         <select id="liveCategorySelect" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" onchange="filterWorldLiveChannels()">
-          <option value="all">📂 All Categories</option>
-          <option value="radio">📻 FM Radio Stations</option>
-          <option value="uganda">🇺🇬 Ugandan TV</option>
-          <option value="news">📰 World News</option>
-          <option value="iptv">🌍 Global IPTV</option>
+          <option value="all">📂 All Genres</option>
+          <option value="news">📰 News &amp; Talk</option>
+          <option value="sports">⚽ Sports</option>
+          <option value="music">🎵 Music &amp; Entertainment</option>
+          <option value="faith">⛪ Faith &amp; Religion</option>
         </select>
       </div>
     </div>
@@ -6356,14 +6367,16 @@ function worldLiveHubPage() {
 }
 
 async function loadAllWorldLiveContent() {
-  const radioItems = WORLD_LIVE_RADIO.map(r => ({name: r.name, url: r.url, group: r.group, type: 'radio', country: 'Uganda/Global'}));
+  const radioItems = WORLD_LIVE_RADIO.map(r => ({name: r.name, url: r.url, group: r.group, type: 'radio', country: r.country || 'Uganda/Global'}));
   const tvItems = WORLD_LIVE_TV.map(t => ({name: t.name, url: t.url, group: t.group, type: 'tv', country: t.group}));
 
   ALL_WORLD_CHANNELS = [...radioItems, ...tvItems];
+  populateCountryDropdown(ALL_WORLD_CHANNELS);
   renderWorldLiveGrid(ALL_WORLD_CHANNELS);
 
   if (GLOBAL_IPTV_CACHE.length > 0) {
     ALL_WORLD_CHANNELS = [...ALL_WORLD_CHANNELS, ...GLOBAL_IPTV_CACHE];
+    populateCountryDropdown(ALL_WORLD_CHANNELS);
     renderWorldLiveGrid(ALL_WORLD_CHANNELS);
     return;
   }
@@ -6375,9 +6388,19 @@ async function loadAllWorldLiveContent() {
       const parsed = parseFreeTvPlaylist(text).map(c => ({name: c.name, url: c.url, group: c.country, type: 'iptv', country: c.country}));
       GLOBAL_IPTV_CACHE = parsed;
       ALL_WORLD_CHANNELS = [...radioItems, ...tvItems, ...parsed];
+      populateCountryDropdown(ALL_WORLD_CHANNELS);
       renderWorldLiveGrid(ALL_WORLD_CHANNELS);
     }
   } catch(e) {}
+}
+
+function populateCountryDropdown(list) {
+  const select = $('#liveCountrySelect');
+  if(!select) return;
+  const currentVal = select.value;
+  const countries = [...new Set(list.map(c => c.country || c.group).filter(Boolean))].sort();
+  select.innerHTML = `<option value="all">🌐 All Countries (${countries.length})</option>` + countries.map(cnt => `<option value="${esc(cnt)}">${esc(cnt)}</option>`).join('');
+  select.value = currentVal;
 }
 
 function renderWorldLiveGrid(list) {
@@ -6415,26 +6438,30 @@ function renderWorldLiveGrid(list) {
 
 function filterWorldLiveChannels() {
   const query = ($('#liveSearchInput')?.value || '').toLowerCase();
-  const category = $('#liveCategorySelect')?.value || 'all';
+  const mediaType = $('#mediaTypeSelect')?.value || 'all';
   const country = $('#liveCountrySelect')?.value || 'all';
+  const category = $('#liveCategorySelect')?.value || 'all';
 
   let filtered = ALL_WORLD_CHANNELS;
-  if (category === 'radio') {
+
+  if (mediaType === 'tv') {
+    filtered = filtered.filter(c => c.type !== 'radio');
+  } else if (mediaType === 'radio') {
     filtered = filtered.filter(c => c.type === 'radio');
-  } else if (category === 'east-africa') {
-    filtered = filtered.filter(c => (c.group && c.group.includes('East Africa')) || (c.country && ['Kenya', 'Tanzania', 'Rwanda', 'Burundi', 'Uganda'].includes(c.country)) || (c.group && c.group.includes('Uganda')));
-  } else if (category === 'uganda') {
-    filtered = filtered.filter(c => (c.group && (c.group.includes('Uganda') || c.group.includes('Local'))) || (c.country && c.country === 'Uganda'));
-  } else if (category === 'news') {
-    filtered = filtered.filter(c => c.group && c.group.includes('News'));
-  } else if (category === 'sports') {
-    filtered = filtered.filter(c => c.group && (c.group.includes('Sport') || c.group.includes('Entertainment') || c.group.includes('Dance')));
-  } else if (category === 'iptv') {
-    filtered = filtered.filter(c => c.type === 'iptv');
   }
 
   if (country !== 'all') {
-    filtered = filtered.filter(c => (c.country && c.country.toLowerCase().includes(country)) || (c.group && c.group.toLowerCase().includes(country)) || (c.name && c.name.toLowerCase().includes(country)));
+    filtered = filtered.filter(c => (c.country && c.country.toLowerCase() === country.toLowerCase()) || (c.group && c.group.toLowerCase() === country.toLowerCase()));
+  }
+
+  if (category === 'news') {
+    filtered = filtered.filter(c => (c.group && c.group.toLowerCase().includes('news')) || (c.name && c.name.toLowerCase().includes('news')));
+  } else if (category === 'sports') {
+    filtered = filtered.filter(c => (c.group && (c.group.toLowerCase().includes('sport') || c.group.includes('dance'))) || (c.name && c.name.toLowerCase().includes('sport')));
+  } else if (category === 'music') {
+    filtered = filtered.filter(c => (c.group && (c.group.includes('Music') || c.group.includes('Audio') || c.group.includes('Radio'))) || c.type === 'radio');
+  } else if (category === 'faith') {
+    filtered = filtered.filter(c => (c.group && (c.group.includes('Faith') || c.group.includes('Religious'))) || (c.name && c.name.toLowerCase().includes('maria')));
   }
 
   if (query) {

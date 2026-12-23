@@ -459,6 +459,9 @@ header {
 // SECURITY: this browser-side TMDB key is visible to visitors. For production, move TMDB requests behind a server-side proxy; a static HTML file cannot keep this key secret.
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 
+let ALL_WORLD_CHANNELS = [];
+let GLOBAL_IPTV_CACHE = [];
+
 const WORLD_LIVE_TV = [
   { name: 'Bukedde TV 1 (Central)', group: 'Ugandan TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde1.m3u8' },
   { name: 'Bukedde TV 2 (General)', group: 'Ugandan TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde2.m3u8' },
@@ -6341,8 +6344,6 @@ function worldLiveHubPage() {
   `;
   loadAllWorldLiveContent();
 }
-
-let ALL_WORLD_CHANNELS = [];
 
 async function loadAllWorldLiveContent() {
   const radioItems = WORLD_LIVE_RADIO.map(r => ({name: r.name, url: r.url, group: r.group, type: 'radio', country: 'Uganda/Global'}));

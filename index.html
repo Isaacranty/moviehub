@@ -6416,20 +6416,29 @@ function renderWorldLiveGrid(list) {
 function filterWorldLiveChannels() {
   const query = ($('#liveSearchInput')?.value || '').toLowerCase();
   const category = $('#liveCategorySelect')?.value || 'all';
+  const country = $('#liveCountrySelect')?.value || 'all';
 
   let filtered = ALL_WORLD_CHANNELS;
   if (category === 'radio') {
     filtered = filtered.filter(c => c.type === 'radio');
+  } else if (category === 'east-africa') {
+    filtered = filtered.filter(c => (c.group && c.group.includes('East Africa')) || (c.country && ['Kenya', 'Tanzania', 'Rwanda', 'Burundi', 'Uganda'].includes(c.country)) || (c.group && c.group.includes('Uganda')));
   } else if (category === 'uganda') {
-    filtered = filtered.filter(c => c.group && (c.group.includes('Uganda') || c.group.includes('Local')));
+    filtered = filtered.filter(c => (c.group && (c.group.includes('Uganda') || c.group.includes('Local'))) || (c.country && c.country === 'Uganda'));
   } else if (category === 'news') {
     filtered = filtered.filter(c => c.group && c.group.includes('News'));
+  } else if (category === 'sports') {
+    filtered = filtered.filter(c => c.group && (c.group.includes('Sport') || c.group.includes('Entertainment') || c.group.includes('Dance')));
   } else if (category === 'iptv') {
     filtered = filtered.filter(c => c.type === 'iptv');
   }
 
+  if (country !== 'all') {
+    filtered = filtered.filter(c => (c.country && c.country.toLowerCase().includes(country)) || (c.group && c.group.toLowerCase().includes(country)) || (c.name && c.name.toLowerCase().includes(country)));
+  }
+
   if (query) {
-    filtered = filtered.filter(c => c.name.toLowerCase().includes(query) || (c.group && c.group.toLowerCase().includes(query)));
+    filtered = filtered.filter(c => c.name.toLowerCase().includes(query) || (c.group && c.group.toLowerCase().includes(query)) || (c.country && c.country.toLowerCase().includes(query)));
   }
 
   renderWorldLiveGrid(filtered);

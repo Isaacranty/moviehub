@@ -6374,6 +6374,8 @@ async function loadAllWorldLiveContent() {
   populateCountryDropdown(ALL_WORLD_CHANNELS);
   renderWorldLiveGrid(ALL_WORLD_CHANNELS);
 
+  loadGlobalRadioStations();
+
   if (GLOBAL_IPTV_CACHE.length > 0) {
     ALL_WORLD_CHANNELS = [...ALL_WORLD_CHANNELS, ...GLOBAL_IPTV_CACHE];
     populateCountryDropdown(ALL_WORLD_CHANNELS);
@@ -6390,6 +6392,44 @@ async function loadAllWorldLiveContent() {
       ALL_WORLD_CHANNELS = [...radioItems, ...tvItems, ...parsed];
       populateCountryDropdown(ALL_WORLD_CHANNELS);
       renderWorldLiveGrid(ALL_WORLD_CHANNELS);
+      loadGlobalRadioStations();
+    }
+  } catch(e) {}
+}
+
+async function loadGlobalRadioStations() {
+  try {
+    const [globalRes, ugRes] = await Promise.all([
+      fetch('https://de1.api.radio-browser.info/json/stations/topclick/200', {signal: AbortSignal.timeout(10000)}),
+      fetch('https://de1.api.radio-browser.info/json/stations/bycountry/Uganda', {signal: AbortSignal.timeout(10000)})
+    ]);
+
+    const globalStations = globalRes.ok ? await globalRes.json() : [];
+    const ugStations = ugRes.ok ? await ugRes.json() : [];
+
+    const mappedGlobal = globalStations.map(s => ({
+      name: s.name.trim(),
+      url: s.url_resolved || s.url,
+      group: s.tags || s.country || 'Global Radio',
+      type: 'radio',
+      country: s.country || 'Global'
+    }));
+
+    const mappedUg = ugStations.map(s => ({
+      name: s.name.trim(),
+      url: s.url_resolved || s.url,
+      group: 'Uganda Radio',
+      type: 'radio',
+      country: 'Uganda'
+    }));
+
+    const existingUrls = new Set(ALL_WORLD_CHANNELS.map(c => c.url));
+    const newItems = [...mappedUg, ...mappedGlobal].filter(r => r.url && !existingUrls.has(r.url));
+
+    if(newItems.length > 0) {
+      ALL_WORLD_CHANNELS = [...newItems, ...ALL_WORLD_CHANNELS];
+      populateCountryDropdown(ALL_WORLD_CHANNELS);
+      filterWorldLiveChannels();
     }
   } catch(e) {}
 }

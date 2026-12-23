@@ -2938,8 +2938,8 @@ function seriesPage(){
 }
 
 async function loadSeriesCatalog(searchQuery = '') {
-  const container = $('#seriesCatalogGrid');
-  const countEl = $('#seriesCount');
+  const container = document.getElementById('seriesCatalogGrid');
+  const countEl = document.getElementById('seriesCount');
   if(!container) return;
 
   const movies = await loadLugandaMoviesData();
@@ -2950,27 +2950,32 @@ async function loadSeriesCatalog(searchQuery = '') {
     series = series.filter(m => m.title.toLowerCase().includes(q) || (m.vj && m.vj.toLowerCase().includes(q)));
   }
 
-  if(countEl) countEl.textContent = `${series.length} translated series`;
+  if(countEl) countEl.textContent = series.length + " translated series";
 
   if(series.length === 0) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No series found matching your search.</div>`;
+    container.innerHTML = '<div class="empty" style="grid-column:1/-1">No series found matching your search.</div>';
     return;
   }
 
-  container.innerHTML = series.slice(0, 150).map(s => `
-    <div class="movie" onclick="playVjMovie('${esc(s.href)}', '${esc(s.title)}', '${esc(s.vj)}')">
-      <div class="poster">
-        <img src="${esc(s.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(s.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
-        <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(s.vj)}</span>
-      </div>
-      <div class="movie-title">${esc(s.title)}</div>
-      <div class="movie-meta">📺 Luganda Series Audio</div>
-    </div>
-  `).join('');
+  container.innerHTML = series.slice(0, 150).map(s => {
+    const title = esc(s.title);
+    const vj = esc(s.vj || 'Translated');
+    const href = esc(s.href);
+    const thumb = esc(s.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg');
+    return '<div class="movie" onclick="playVjMovie(\'' + href + '\', \'' + title + '\', \'' + vj + '\')">' +
+      '<div class="poster">' +
+        '<img src="' + thumb + '" alt="' + title + '" loading="lazy" onerror="this.src=\'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg\'">' +
+        '<span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">' + vj + '</span>' +
+      '</div>' +
+      '<div class="movie-title">' + title + '</div>' +
+      '<div class="movie-meta">📺 Luganda Series Audio</div>' +
+    '</div>';
+  }).join('');
 }
 
 function filterSeriesCatalog() {
-  const query = $('#seriesSearchInput')?.value || '';
+  const input = document.getElementById('seriesSearchInput');
+  const query = input ? input.value : '';
   loadSeriesCatalog(query);
 }
 

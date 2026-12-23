@@ -2973,8 +2973,6 @@ function filterSeriesCatalog() {
   const query = $('#seriesSearchInput')?.value || '';
   loadSeriesCatalog(query);
 }
-  `;
-}
 
 function osnPage(){
   const osnList = state.films.filter(f => f.provider === 'OSN+' || (f.kind && (f.kind.includes('OSN') || f.kind.includes('Original') || f.kind.includes('HBO'))));

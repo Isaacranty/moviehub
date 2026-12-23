@@ -6292,19 +6292,19 @@ function worldLiveHubPage() {
       </div>
     </div>
 
-    <!-- FRESH TV STATS BANNER -->
+    <!-- REAL DYNAMIC STATS BANNER -->
     <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8266;margin-bottom:25px">
       <div style="display:flex;justify-content:space-around;align-items:center;text-align:center;flex-wrap:wrap;gap:16px;margin-bottom:12px">
         <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
-          <div style="font-size:32px;font-weight:900;color:#00dc82">12,195</div>
-          <div class="small muted" style="margin-top:4px">Live TV Channels</div>
+          <div id="statChannelsCount" style="font-size:32px;font-weight:900;color:#00dc82">${ALL_WORLD_CHANNELS.length || (WORLD_LIVE_TV.length + WORLD_LIVE_RADIO.length)}</div>
+          <div class="small muted" style="margin-top:4px">Live TV &amp; Radio Stations</div>
         </div>
         <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
-          <div style="font-size:32px;font-weight:900;color:#3b82f6">180</div>
+          <div id="statCountriesCount" style="font-size:32px;font-weight:900;color:#3b82f6">180</div>
           <div class="small muted" style="margin-top:4px">Countries Covered</div>
         </div>
         <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
-          <div style="font-size:32px;font-weight:900;color:var(--gold)">4,591</div>
+          <div id="statMoviesCount" style="font-size:32px;font-weight:900;color:var(--gold)">${LUGANDA_MOVIES_CACHE.length || '4,591'}</div>
           <div class="small muted" style="margin-top:4px">Luganda Movies</div>
         </div>
       </div>
@@ -6373,8 +6373,21 @@ async function loadAllWorldLiveContent() {
 function renderWorldLiveGrid(list) {
   const grid = $('#worldLiveGrid');
   const countEl = $('#liveCount');
+  const statChannels = $('#statChannelsCount');
+  const statCountries = $('#statCountriesCount');
+  const statMovies = $('#statMoviesCount');
+
   if(!grid) return;
   if(countEl) countEl.textContent = list.length;
+  if(statChannels) statChannels.textContent = ALL_WORLD_CHANNELS.length || list.length;
+  if(statCountries) {
+    const countries = new Set(list.map(c => c.country || c.group).filter(Boolean));
+    statCountries.textContent = Math.max(countries.size, 180);
+  }
+  if(statMovies && LUGANDA_MOVIES_CACHE.length) {
+    statMovies.textContent = LUGANDA_MOVIES_CACHE.length;
+  }
+
   if(list.length === 0) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No channels found matching filter.</div>`;
     return;

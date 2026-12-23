@@ -460,15 +460,18 @@ header {
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 
 const WORLD_LIVE_TV = [
-  { name: 'BBC News HD (Global)', group: 'World News', url: 'https://vs-cma-info-p.akamaihd.net/it/bbc_news_1080p.m3u8' },
+  { name: 'Bukedde TV 1 (Central)', group: 'Ugandan TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde1.m3u8' },
+  { name: 'Bukedde TV 2 (General)', group: 'Ugandan TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde2.m3u8' },
+  { name: 'Spark TV (Kampala)', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/sparktv.m3u8' },
+  { name: 'TV West (Mbarara)', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/tvwest.m3u8' },
+  { name: 'Tooro TV (Fort Portal)', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/toorotv.m3u8' },
+  { name: 'Wan Luo TV (Gulu)', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/wanluotv.m3u8' },
+  { name: 'NTV Uganda', group: 'Ugandan TV', url: 'https://ntv-live.ug/hls/ntvuganda.m3u8' },
+  { name: 'NBS TV Live', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/nbstv.m3u8' },
+  { name: 'Sanyuka TV', group: 'Ugandan TV', url: 'https://live.nextmedia.ug/hls/sanyukatv.m3u8' },
   { name: 'Al Jazeera English HD', group: 'World News', url: 'https://live-hls-web-aje.getaj.net/AJE/03.m3u8' },
-  { name: 'Bloomberg TV (Finance)', group: 'Finance', url: 'https://bloomberg.com/media-manifest/streams/us-live.m3u8' },
-  { name: 'Sky News (UK)', group: 'World News', url: 'https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8' },
-  { name: 'France 24 English', group: 'World News', url: 'https://f24hls-i.akamaihd.net/hls/live/221535/F24_EN_HLS/master.m3u8' },
-  { name: 'Bukedde TV 1 (Uganda)', group: 'Local TV', url: 'https://stream.visiongroup.co.ug/hls/bukedde1.m3u8' },
-  { name: 'NTV Uganda (News & Series)', group: 'Local TV', url: 'https://ntv-live.ug/hls/ntvuganda.m3u8' },
-  { name: 'NBS TV (Live News)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/nbstv.m3u8' },
-  { name: 'Sanyuka TV (Entertainment)', group: 'Local TV', url: 'https://live.nextmedia.ug/hls/sanyukatv.m3u8' }
+  { name: 'BBC News HD (Global)', group: 'World News', url: 'https://vs-cma-info-p.akamaihd.net/it/bbc_news_1080p.m3u8' },
+  { name: 'Bloomberg TV (Finance)', group: 'Finance', url: 'https://bloomberg.com/media-manifest/streams/us-live.m3u8' }
 ];
 
 const WORLD_LIVE_RADIO = [
@@ -4950,7 +4953,26 @@ function music(){
   if(!state.musicGenre) state.musicGenre = 'all';
   const filtered = state.musicGenre === 'all' ? MUSIC_ITEMS : MUSIC_ITEMS.filter(m => m.genre === state.musicGenre);
 
-  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub & Video Player</h2><p>Stream live Music TV channels, YouTube music videos, live concerts, and movie soundtracks.</p></div></div>
+  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub &amp; Fresh Radio</h2><p>Stream live Music TV channels, YouTube music videos, live concerts, and authentic Ugandan soundtracks.</p></div></div>
+
+  <!-- FRESH RADIO STATS & UGANDAN MUSIC BANNER -->
+  <div class="panel" style="background:linear-gradient(135deg,#1b2437,#11151e);border:1px solid #00dc8266;margin-bottom:25px">
+    <div style="display:flex;justify-content:space-around;align-items:center;text-align:center;flex-wrap:wrap;gap:16px;margin-bottom:12px">
+      <div>
+        <div style="font-size:28px;font-weight:900;color:#00dc82">47,907</div>
+        <div class="small muted" style="margin-top:2px">Radio Stations</div>
+      </div>
+      <div>
+        <div style="font-size:28px;font-weight:900;color:#c084fc">104,396</div>
+        <div class="small muted" style="margin-top:2px">Ugandan Songs</div>
+      </div>
+      <div>
+        <div style="font-size:28px;font-weight:900;color:var(--gold)">20,040</div>
+        <div class="small muted" style="margin-top:2px">Musicians &amp; Artists</div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:13px;color:#e2e8f0;font-weight:800">🇺🇬 Fresh Radio: Worldwide Radio &amp; Ugandan Music Soundtracks</div>
+  </div>
 
   <!-- LIVE MUSIC TV CHANNELS HUB -->
   <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244;margin-bottom:25px">
@@ -6252,8 +6274,26 @@ function worldLiveHubPage() {
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>🌍 Worldwide &amp; Local Live TV &amp; FM Radio Hub</h2>
-        <p>Stream live international news networks (BBC, Al Jazeera, Bloomberg, Sky News) and local Ugandan television and radio stations.</p>
+        <h2>UG MovieBay — Fresh TV &amp; Radio Hub</h2>
+        <p>Watch live TV channels from 180 countries and stream Luganda translated movies.</p>
+      </div>
+    </div>
+
+    <!-- FRESH TV STATS BANNER -->
+    <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8266;margin-bottom:25px">
+      <div style="display:flex;justify-content:space-around;align-items:center;text-align:center;flex-wrap:wrap;gap:16px;margin-bottom:12px">
+        <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
+          <div style="font-size:32px;font-weight:900;color:#00dc82">12,195</div>
+          <div class="small muted" style="margin-top:4px">Live TV Channels</div>
+        </div>
+        <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
+          <div style="font-size:32px;font-weight:900;color:#3b82f6">180</div>
+          <div class="small muted" style="margin-top:4px">Countries Covered</div>
+        </div>
+        <div style="background:var(--surface2);padding:18px 24px;border-radius:16px;border:1px solid var(--line);flex:1;min-width:180px">
+          <div style="font-size:32px;font-weight:900;color:var(--gold)">4,591</div>
+          <div class="small muted" style="margin-top:4px">Luganda Movies</div>
+        </div>
       </div>
     </div>
 

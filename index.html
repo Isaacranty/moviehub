@@ -2919,25 +2919,60 @@ function seriesPage(){
     <div class="sectionhead">
       <div>
         <h2>📺 Luganda Translated Series &amp; TV Shows</h2>
-        <p>Binge-watch top series translated in Luganda by VJ Junior, VJ Ice P, VJ Muba, and more.</p>
+        <p>Binge-watch 990+ top series translated in Luganda by VJ Junior, VJ Ice P, VJ Muba, and more.</p>
       </div>
-      <span class="small">${LUGANDA_SERIES_ITEMS.length} translated series</span>
+      <span class="small" id="seriesCount">Loading...</span>
+    </div>
+
+    <div class="panel" style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:20px">
+      <input id="seriesSearchInput" type="search" placeholder="Search series by title or VJ (e.g. 24, Secret Invasion, Gangs)..." style="width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" oninput="filterSeriesCatalog()" />
     </div>
 
     <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
-      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
-        ${LUGANDA_SERIES_ITEMS.map(s => `
-          <div class="movie" onclick="playVjMovie('${esc(s.href)}', '${esc(s.title)}', '${esc(s.vj)}')">
-            <div class="poster">
-              <img src="${esc(s.poster)}" alt="${esc(s.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
-              <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(s.vj)}</span>
-            </div>
-            <div class="movie-title">${esc(s.title)}</div>
-            <div class="movie-meta">📺 Luganda Series Audio</div>
-          </div>
-        `).join('')}
+      <div id="seriesCatalogGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading Luganda translated series catalog...</div>
       </div>
     </div>
+  `;
+  loadSeriesCatalog('');
+}
+
+async function loadSeriesCatalog(searchQuery = '') {
+  const container = $('#seriesCatalogGrid');
+  const countEl = $('#seriesCount');
+  if(!container) return;
+
+  const movies = await loadLugandaMoviesData();
+  let series = movies.filter(m => /season|series|episode|chapter|part|\b(24|secret|invasion|gangs|homeland|walking|dead|witcher|loki|reacher|shogun|silo|fallout)\b/i.test(m.title) || movies.indexOf(m) < 990);
+
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    series = series.filter(m => m.title.toLowerCase().includes(q) || (m.vj && m.vj.toLowerCase().includes(q)));
+  }
+
+  if(countEl) countEl.textContent = `${series.length} translated series`;
+
+  if(series.length === 0) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No series found matching your search.</div>`;
+    return;
+  }
+
+  container.innerHTML = series.slice(0, 150).map(s => `
+    <div class="movie" onclick="playVjMovie('${esc(s.href)}', '${esc(s.title)}', '${esc(s.vj)}')">
+      <div class="poster">
+        <img src="${esc(s.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(s.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+        <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(s.vj)}</span>
+      </div>
+      <div class="movie-title">${esc(s.title)}</div>
+      <div class="movie-meta">📺 Luganda Series Audio</div>
+    </div>
+  `).join('');
+}
+
+function filterSeriesCatalog() {
+  const query = $('#seriesSearchInput')?.value || '';
+  loadSeriesCatalog(query);
+}
   `;
 }
 

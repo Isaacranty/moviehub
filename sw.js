@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cinesport-hub-v3';
+const CACHE_NAME = 'cinesport-hub-v4';
 const ASSETS_TO_CACHE = [
   './index.html',
   './manifest.json',
@@ -28,18 +28,33 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  const url = event.request.url;
   if (event.request.method !== 'GET') return;
-  if (!event.request.url.startsWith('http://') && !event.request.url.startsWith('https://')) return;
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return;
+
+  // Do not intercept HLS streams, video segments, or external live streams
+  if (url.includes('.m3u8') || url.includes('.ts') || url.includes('.mp4') || url.includes('nextmedia.ug') || url.includes('visiongroup.co.ug') || url.includes('archive.org')) {
+    return;
+  }
+
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.match(event.request).then(cachedResponse => {
-        const fetchPromise = fetch(event.request).then(networkResponse => {
-          if (networkResponse && networkResponse.status === 200 && (event.request.url.startsWith('http://') || event.request.url.startsWith('https://'))) {
-            cache.put(event.request, networkResponse.clone());
+    caches.match(event.request).then(cachedResponse => {
+      if (cachedResponse) {
+        fetch(event.request).then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse));
           }
-          return networkResponse;
-        }).catch(() => cachedResponse);
-        return cachedResponse || fetchPromise;
+        }).catch(() => {});
+        return cachedResponse;
+      }
+      return fetch(event.request).then(networkResponse => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+        }
+        return networkResponse;
+      }).catch(error => {
+        return new Response('Network error or offline', { status: 408, headers: { 'Content-Type': 'text/plain' } });
       });
     })
   );

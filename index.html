@@ -886,30 +886,54 @@ async function fetchSpecialCategory(endpoint, genreLabel, isTv = false) {
 async function fetchGenreMovies(genreId, genreName) {
   if(!TMDB_API_KEY) return;
   try {
-    const [p1, p2] = await Promise.all([
+    const tvGenreMap = {
+      14: 10765, // Fantasy -> Sci-Fi & Fantasy
+      878: 10765, // Sci-Fi -> Sci-Fi & Fantasy
+      28: 10759, // Action -> Action & Adventure
+      12: 10759, // Adventure -> Action & Adventure
+      10749: 10766 // Romance -> Soap / Romance
+    };
+    const tvGenreId = tvGenreMap[genreId] || genreId;
+
+    const [pMovie, pTv] = await Promise.all([
       tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc&page=1`),
-      tmdb(`discover/movie?with_genres=${genreId}&sort_by=popularity.desc&page=2`)
+      tmdb(`discover/tv?with_genres=${tvGenreId}&sort_by=popularity.desc&page=1`)
     ]);
-    const results = [...(p1?.results || []), ...(p2?.results || [])];
-    if(results.length) {
-      const films = results.map(m => ({
-        id: `tmdb-${m.id}`,
-        title: m.title || m.name,
-        year: (m.release_date || m.first_air_date) ? parseInt((m.release_date || m.first_air_date).slice(0,4)) : 2024,
-        tmdb: m.id,
-        isTv: false,
-        genre: genreName,
-        kind: `${genreName} Movie`,
-        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
-        plot: m.overview || '',
-        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
-        embeds: getEmbedServers(m.id, false)
-      }));
-      films.forEach(item => {
-        if(!state.films.some(f => f.tmdb === item.tmdb && !f.isTv)) state.films.push(item);
-      });
-      render();
-    }
+
+    const movieFilms = (pMovie?.results || []).map(m => ({
+      id: `tmdb-${m.id}`,
+      title: m.title || m.name,
+      year: (m.release_date || m.first_air_date) ? parseInt((m.release_date || m.first_air_date).slice(0,4)) : 2024,
+      tmdb: m.id,
+      isTv: false,
+      genre: genreName,
+      genre_ids: m.genre_ids || [genreId],
+      kind: `${genreName} Movie`,
+      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+      plot: m.overview || '',
+      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+      embeds: getEmbedServers(m.id, false)
+    }));
+
+    const tvFilms = (pTv?.results || []).map(m => ({
+      id: `tmdb-tv-${m.id}`,
+      title: m.title || m.name,
+      year: (m.release_date || m.first_air_date) ? parseInt((m.release_date || m.first_air_date).slice(0,4)) : 2024,
+      tmdb: m.id,
+      isTv: true,
+      genre: genreName,
+      genre_ids: m.genre_ids || [tvGenreId, genreId],
+      kind: `${genreName} Series`,
+      imdbRating: m.vote_average ? m.vote_average.toFixed(1) : '',
+      plot: m.overview || '',
+      poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+      embeds: getEmbedServers(m.id, true)
+    }));
+
+    [...movieFilms, ...tvFilms].forEach(item => {
+      if(!state.films.some(f => f.id === item.id)) state.films.push(item);
+    });
+    render();
   } catch(e) {}
 }
 
@@ -952,27 +976,30 @@ function grid(title,items,desc=''){
       return true;
     }
 
-    // 2. Specific string & genre ID matches
-    if (targetGenre === 'action') {
-      return genreStr.includes('action') || kindStr.includes('action') || genreIds.includes(28);
-    }
-    if (targetGenre === 'comedy') {
-      return genreStr.includes('comedy') || kindStr.includes('comedy') || genreIds.includes(35);
-    }
-    if (targetGenre === 'horror') {
-      return genreStr.includes('horror') || kindStr.includes('horror') || genreIds.includes(27);
+    // 2. Specific string & genre ID matches (handles both Movie and TV Series IDs)
+    if (targetGenre === 'fantasy') {
+      return genreStr.includes('fantasy') || kindStr.includes('fantasy') || plotStr.includes('fantasy') || genreIds.includes(14) || genreIds.includes(10765);
     }
     if (targetGenre === 'romance') {
-      return genreStr.includes('romance') || kindStr.includes('romance') || genreIds.includes(10749);
+      return genreStr.includes('romance') || genreStr.includes('romantic') || kindStr.includes('romance') || plotStr.includes('romance') || genreIds.includes(10749) || genreIds.includes(10766);
+    }
+    if (targetGenre === 'action') {
+      return genreStr.includes('action') || kindStr.includes('action') || genreIds.includes(28) || genreIds.includes(10759);
+    }
+    if (targetGenre === 'comedy') {
+      return genreStr.includes('comedy') || kindStr.includes('comedy') || plotStr.includes('comedy') || genreIds.includes(35);
+    }
+    if (targetGenre === 'horror') {
+      return genreStr.includes('horror') || kindStr.includes('horror') || plotStr.includes('horror') || genreIds.includes(27);
     }
     if (targetGenre === 'adventure') {
-      return genreStr.includes('adventure') || kindStr.includes('adventure') || genreIds.includes(12);
+      return genreStr.includes('adventure') || kindStr.includes('adventure') || genreIds.includes(12) || genreIds.includes(10759);
     }
     if (targetGenre === 'sci-fi') {
-      return genreStr.includes('sci-fi') || genreStr.includes('science fiction') || kindStr.includes('sci-fi') || genreIds.includes(878);
+      return genreStr.includes('sci-fi') || genreStr.includes('science fiction') || kindStr.includes('sci-fi') || plotStr.includes('sci-fi') || genreIds.includes(878) || genreIds.includes(10765);
     }
     if (targetGenre === 'thriller') {
-      return genreStr.includes('thriller') || kindStr.includes('thriller') || genreIds.includes(53);
+      return genreStr.includes('thriller') || kindStr.includes('thriller') || plotStr.includes('thriller') || genreIds.includes(53) || genreIds.includes(9648);
     }
     if (targetGenre === 'animation') {
       return genreStr.includes('animation') || kindStr.includes('animation') || genreIds.includes(16);
@@ -2888,8 +2915,7 @@ function playMatchM3uStream(url, channelName) {
 
 function seriesPage(){
   const seriesList = state.films.filter(f => f.isTv || (f.genre && (f.genre.includes('Drama') || f.genre.includes('Anime') || f.genre.includes('K-Drama') || f.genre.includes('C-Drama'))));
-  const countLabel = seriesList.length === 1 ? '1 title' : `${seriesList.length} titles`;
-  app.innerHTML=`<div class="sectionhead"><div><h2>TV Series, K-Dramas, C-Dramas & Anime</h2><p>Watch full episodes and seasons of top Asian dramas, anime and global TV shows.</p></div><span class="small">${countLabel}</span></div>${genreChipsHtml()}${grid('TV Series & Asian Dramas',seriesList.length ? seriesList : state.films,'Stream hit series and Asian dramas.')}`;
+  app.innerHTML=`${genreChipsHtml()}${grid('TV Series, K-Dramas & Anime',seriesList.length ? seriesList : state.films,'Watch full episodes and seasons of top Asian dramas, anime and global TV shows.')}`;
   bindGenreEvents();
   bindFavs();
 }

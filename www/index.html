@@ -1442,21 +1442,26 @@ async function loadLugandaMoviesData() {
   return LUGANDA_MOVIES_CACHE;
 }
 
-async function loadVjSection(selectedVj = 'all') {
+async function loadVjSection(selectedVj = 'all', searchQuery = '') {
   const container = $('#vjCatalogGrid') || $('#vjMoviesContainer');
   if(!container) return;
 
   container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading authentic Luganda VJ translated movies...</div>`;
 
   const movies = await loadLugandaMoviesData();
-  const filtered = selectedVj === 'all' ? movies : movies.filter(m => m.vj.toLowerCase() === selectedVj.toLowerCase());
+  let filtered = selectedVj === 'all' ? movies : movies.filter(m => m.vj.toLowerCase() === selectedVj.toLowerCase());
+
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    filtered = filtered.filter(m => m.title.toLowerCase().includes(q) || m.vj.toLowerCase().includes(q));
+  }
 
   if (!filtered.length) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No translated movies found for ${esc(selectedVj)}.</div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No translated movies found.</div>`;
     return;
   }
 
-  container.innerHTML = filtered.map(m => `
+  container.innerHTML = filtered.slice(0, 100).map(m => `
     <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
       <div class="poster">
         <img src="${esc(m.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(m.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
@@ -3599,8 +3604,11 @@ function vjPage() {
     </div>
 
     <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-        <strong style="color:#00dc82">Select VJ Translator:</strong>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px">
+          <strong style="color:#00dc82;white-space:nowrap">Search VJ:</strong>
+          <input id="vjSearchInput" type="search" placeholder="Search VJ movies by title..." style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" oninput="searchVjCatalog()" />
+        </div>
         <div class="chips" style="margin:0">
           <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All VJs</button>
           <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎧 VJ Junior</button>
@@ -3614,7 +3622,22 @@ function vjPage() {
       </div>
     </div>
   `;
-  loadVjSection('all');
+  loadVjSection('all', '');
+}
+
+function searchVjCatalog() {
+  const query = $('#vjSearchInput')?.value || '';
+  const activeBtn = document.querySelector('[data-vj].active');
+  const vjName = activeBtn ? activeBtn.dataset.vj : 'all';
+  loadVjSection(vjName, query);
+}
+
+function filterVjCatalog(vjName) {
+  document.querySelectorAll('[data-vj]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-vj="${vjName}"]`);
+  if(btn) btn.classList.add('active');
+  const query = $('#vjSearchInput')?.value || '';
+  loadVjSection(vjName, query);
 }
 
 let penaltyScore = 0;

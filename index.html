@@ -6285,7 +6285,7 @@ function worldLiveHubPage() {
     <div class="sectionhead">
       <div>
         <h2>UG MovieBay — Fresh TV &amp; Radio Hub</h2>
-        <p>Watch live TV channels from 180 countries and stream Luganda translated movies.</p>
+        <p>Watch live TV channels from 180 countries, FM radio, and stream Luganda translated movies.</p>
       </div>
     </div>
 
@@ -6307,79 +6307,108 @@ function worldLiveHubPage() {
       </div>
     </div>
 
-    <!-- FM RADIO STATIONS (TOP) -->
-    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#171d29);border:1px solid #c084fc44;margin-bottom:20px">
-      <h3 style="color:#c084fc;margin-bottom:12px">📻 Worldwide &amp; Local FM Radio Stations (${WORLD_LIVE_RADIO.length})</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        ${WORLD_LIVE_RADIO.map(rd => `
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(rd.url)}', '${esc(rd.name)}')">
-            <span style="font-size:32px">📻</span>
-            <div>
-              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(rd.name)}</div>
-              <div class="small muted" style="margin-top:2px">${esc(rd.group)} · Audio 🎧</div>
-            </div>
-          </div>
-        `).join('')}
+    <!-- FILTER & ORGANIZER BAR -->
+    <div class="panel" style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:20px">
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🔍 Organize &amp; Filter TV Channels &amp; Radio Stations:</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="liveSearchInput" type="search" placeholder="Search by name (e.g. Bukedde, BBC, Capital)..." style="flex:1;min-width:220px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" oninput="filterWorldLiveChannels()" />
+        <select id="liveCategorySelect" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text)" onchange="filterWorldLiveChannels()">
+          <option value="all">📂 All Categories</option>
+          <option value="radio">📻 FM Radio Stations</option>
+          <option value="uganda">🇺🇬 Ugandan TV</option>
+          <option value="news">📰 World News</option>
+          <option value="iptv">🌍 Global IPTV</option>
+        </select>
       </div>
     </div>
 
-    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
-      <h3 style="color:#00dc82;margin-bottom:12px">📺 Ugandan &amp; Featured Live Television</h3>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        ${WORLD_LIVE_TV.map(ch => `
-          <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(ch.url)}', '${esc(ch.name)}')">
-            <span style="font-size:32px">📺</span>
-            <div>
-              <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(ch.name)}</div>
-              <div class="small muted" style="margin-top:2px">${esc(ch.group)} · Live 🔴</div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </div>
-
-    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
-      <h3 style="color:#00dc82;margin-bottom:12px">🌍 Global IPTV Channels (Free-TV Playlist)</h3>
-      <div id="dynamicWorldChannelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
-        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading global IPTV channels...</div>
-      </div>
-    </div>
-
-    <div id="worldLivePlayerStage" class="panel" style="margin-top:20px;background:#0c0d0f;border:1px solid #00dc8244;display:none">
+    <!-- STAGE CONTAINER -->
+    <div id="worldLivePlayerStage" class="panel" style="margin-bottom:20px;background:#0c0d0f;border:1px solid #00dc8244;display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <h3 id="activeWorldLiveTitle" style="color:#00dc82;margin:0">Now Playing</h3>
         <button class="btn ghost" style="padding:4px 10px;font-size:11px" onclick="$('#worldLivePlayerStage').style.display='none'; const v=$('#worldLivePlayer'); if(v) v.pause();">Close Player ✕</button>
       </div>
       <video id="worldLivePlayer" class="video" controls playsinline autoplay style="width:100%;max-height:450px;background:#000;border-radius:12px"></video>
     </div>
+
+    <!-- CHANNELS & STATIONS GRID -->
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
+      <h3 style="color:#00dc82;margin-bottom:12px">📺 Broadcast Channels &amp; Radio Stations (<span id="liveCount">0</span>)</h3>
+      <div id="worldLiveGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading channels and radio stations...</div>
+      </div>
+    </div>
   `;
-  loadDynamicWorldChannels();
+  loadAllWorldLiveContent();
 }
 
-async function loadDynamicWorldChannels() {
-  const container = $('#dynamicWorldChannelsGrid');
-  if(!container) return;
+let ALL_WORLD_CHANNELS = [];
+
+async function loadAllWorldLiveContent() {
+  const radioItems = WORLD_LIVE_RADIO.map(r => ({name: r.name, url: r.url, group: r.group, type: 'radio', country: 'Uganda/Global'}));
+  const tvItems = WORLD_LIVE_TV.map(t => ({name: t.name, url: t.url, group: t.group, type: 'tv', country: t.group}));
+
+  ALL_WORLD_CHANNELS = [...radioItems, ...tvItems];
+  renderWorldLiveGrid(ALL_WORLD_CHANNELS);
+
+  if (GLOBAL_IPTV_CACHE.length > 0) {
+    ALL_WORLD_CHANNELS = [...ALL_WORLD_CHANNELS, ...GLOBAL_IPTV_CACHE];
+    renderWorldLiveGrid(ALL_WORLD_CHANNELS);
+    return;
+  }
+
   try {
     const res = await fetch('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8');
-    if(!res.ok) throw new Error('Playlist unavailable');
-    const text = await res.text();
-    const channels = parseFreeTvPlaylist(text);
-    if(channels.length === 0) {
-      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No global channels found.</div>`;
-      return;
+    if(res.ok) {
+      const text = await res.text();
+      const parsed = parseFreeTvPlaylist(text).map(c => ({name: c.name, url: c.url, group: c.country, type: 'iptv', country: c.country}));
+      GLOBAL_IPTV_CACHE = parsed;
+      ALL_WORLD_CHANNELS = [...radioItems, ...tvItems, ...parsed];
+      renderWorldLiveGrid(ALL_WORLD_CHANNELS);
     }
-    container.innerHTML = channels.slice(0, 36).map(c => `
-      <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(c.url)}', '${esc(c.name)}')">
-        <span style="font-size:32px">📺</span>
-        <div>
-          <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(c.name)}</div>
-          <div class="small muted" style="margin-top:2px">${esc(c.country)} · IPTV Live 🔴</div>
-        </div>
-      </div>
-    `).join('');
-  } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load global IPTV playlist. Using local preloaded stations above.</div>`;
+  } catch(e) {}
+}
+
+function renderWorldLiveGrid(list) {
+  const grid = $('#worldLiveGrid');
+  const countEl = $('#liveCount');
+  if(!grid) return;
+  if(countEl) countEl.textContent = list.length;
+  if(list.length === 0) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No channels found matching filter.</div>`;
+    return;
   }
+  grid.innerHTML = list.slice(0, 100).map(c => `
+    <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(c.url)}', '${esc(c.name)}')">
+      <span style="font-size:32px">${c.type === 'radio' ? '📻' : '📺'}</span>
+      <div style="overflow:hidden">
+        <div style="font-weight:900;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+        <div class="small muted" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.group || c.country)} · ${c.type === 'radio' ? 'Audio 🎧' : 'Live 🔴'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterWorldLiveChannels() {
+  const query = ($('#liveSearchInput')?.value || '').toLowerCase();
+  const category = $('#liveCategorySelect')?.value || 'all';
+
+  let filtered = ALL_WORLD_CHANNELS;
+  if (category === 'radio') {
+    filtered = filtered.filter(c => c.type === 'radio');
+  } else if (category === 'uganda') {
+    filtered = filtered.filter(c => c.group && (c.group.includes('Uganda') || c.group.includes('Local')));
+  } else if (category === 'news') {
+    filtered = filtered.filter(c => c.group && c.group.includes('News'));
+  } else if (category === 'iptv') {
+    filtered = filtered.filter(c => c.type === 'iptv');
+  }
+
+  if (query) {
+    filtered = filtered.filter(c => c.name.toLowerCase().includes(query) || (c.group && c.group.toLowerCase().includes(query)));
+  }
+
+  renderWorldLiveGrid(filtered);
 }
 
 function parseFreeTvPlaylist(text) {

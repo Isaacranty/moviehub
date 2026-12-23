@@ -1258,6 +1258,17 @@ function home(){
   app.innerHTML=`<div id="releaseAlertsBanner"></div>
   ${getGreetingBanner()}
   <div id="lookMovieHeroCarousel">${renderLookMovieHeroCarousel()}</div>
+
+  <!-- LUGANDA TRANSLATED SERIES HUB BANNER -->
+  <div class="panel" style="background:linear-gradient(135deg,#1e1b4b,#0f172a);border:1px solid #3b82f666;margin:20px 0;padding:24px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+    <div>
+      <span style="color:#3b82f6;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:1px">📺 Binge-Worthy Hub</span>
+      <h3 style="margin:4px 0 6px;color:#fff;font-size:22px">Luganda Translated TV Series &amp; Shows</h3>
+      <p class="small muted" style="margin:0;max-width:600px;line-height:1.5">Stream over 990+ full series and seasons translated in Luganda by VJ Junior, VJ Ice P, VJ Muba, and more.</p>
+    </div>
+    <button class="btn" style="background:#3b82f6;color:#fff;font-weight:900;padding:12px 24px;border-radius:14px;box-shadow:0 8px 25px #3b82f655" onclick="location.hash='#/series'; state.page='series'; render();">Open Series Hub ➔</button>
+  </div>
+
   ${renderWeeklyTop10Shelf()}
   ${renderAfricanCinemaShelf()}
   ${renderFranchiseSagasShelf()}

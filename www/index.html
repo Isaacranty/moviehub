@@ -6307,7 +6307,7 @@ function worldLiveHubPage() {
     </div>
 
     <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
-      <h3 style="color:#00dc82;margin-bottom:12px">📺 Worldwide &amp; Local Live Television</h3>
+      <h3 style="color:#00dc82;margin-bottom:12px">📺 Ugandan &amp; Featured Live Television</h3>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
         ${WORLD_LIVE_TV.map(ch => `
           <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(ch.url)}', '${esc(ch.name)}')">
@@ -6318,6 +6318,13 @@ function worldLiveHubPage() {
             </div>
           </div>
         `).join('')}
+      </div>
+    </div>
+
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;margin-bottom:20px">
+      <h3 style="color:#00dc82;margin-bottom:12px">🌍 Global IPTV Channels (Free-TV Playlist)</h3>
+      <div id="dynamicWorldChannelsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading global IPTV channels...</div>
       </div>
     </div>
 
@@ -6344,6 +6351,51 @@ function worldLiveHubPage() {
       <video id="worldLivePlayer" class="video" controls playsinline autoplay style="width:100%;max-height:450px;background:#000;border-radius:12px"></video>
     </div>
   `;
+  loadDynamicWorldChannels();
+}
+
+async function loadDynamicWorldChannels() {
+  const container = $('#dynamicWorldChannelsGrid');
+  if(!container) return;
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8');
+    if(!res.ok) throw new Error('Playlist unavailable');
+    const text = await res.text();
+    const channels = parseFreeTvPlaylist(text);
+    if(channels.length === 0) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No global channels found.</div>`;
+      return;
+    }
+    container.innerHTML = channels.slice(0, 36).map(c => `
+      <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;box-shadow:0 8px 20px #0003" onclick="playWorldLiveStream('${esc(c.url)}', '${esc(c.name)}')">
+        <span style="font-size:32px">📺</span>
+        <div>
+          <div style="font-weight:900;font-size:13px;color:var(--text)">${esc(c.name)}</div>
+          <div class="small muted" style="margin-top:2px">${esc(c.country)} · IPTV Live 🔴</div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load global IPTV playlist. Using local preloaded stations above.</div>`;
+  }
+}
+
+function parseFreeTvPlaylist(text) {
+  const channels = [];
+  let info = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.trim();
+    if (line.startsWith("#EXTINF")) info = line;
+    else if (info && line && !line.startsWith("#")) {
+      const attr = (key) => info.match(new RegExp(`${key}="([^"]*)"`))?.[1] ?? "";
+      const name = info.slice(info.lastIndexOf('",') + 2).replace(/[ⓈⒼⓉⓎ]/g, "").trim();
+      if (name && /^https:\/\/\S+\.m3u8(\?|$)/i.test(line)) {
+        channels.push({ name, url: line, logo: attr("tvg-logo"), country: attr("group-title") || "Global TV" });
+      }
+      info = null;
+    }
+  }
+  return channels;
 }
 
 function playWorldLiveStream(url, name) {

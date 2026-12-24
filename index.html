@@ -1254,6 +1254,34 @@ function renderFranchiseSagasShelf() {
   `;
 }
 
+function renderLugandaVjShelf() {
+  const vjMovies = (LUGANDA_MOVIES_CACHE || []).slice(0, 8);
+  if (!vjMovies.length) return '';
+  return `
+    <section class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8266;margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🎧 AUTHENTIC LUGANDA CINEMA</span>
+          <h2 style="margin:2px 0 0;color:#fff">Featured Luganda VJ Translated Movies</h2>
+        </div>
+        <a class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:6px 14px;font-size:12px" href="#/movies">Explore All 4,500+ Movies →</a>
+      </div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        ${vjMovies.map(m => `
+          <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
+            <div class="poster">
+              <img src="${esc(m.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(m.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+              <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
+            </div>
+            <div class="movie-title">${esc(m.title)}</div>
+            <div class="movie-meta">🎧 Luganda VJ Audio</div>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -1263,6 +1291,16 @@ function home(){
   const classics = state.films.filter(f => f.year && f.year < 2018);
   const recommended = getRecommendedFilms();
   const history = loadWatchHistory();
+
+  // Automatic background data sync if empty
+  if (!LUGANDA_MOVIES_CACHE || !LUGANDA_MOVIES_CACHE.length) {
+    loadLugandaMoviesData().then(() => {
+      if (state.page === 'home') render();
+    });
+  }
+  if (!ALL_WORLD_CHANNELS || !ALL_WORLD_CHANNELS.length) {
+    loadAllWorldLiveContent();
+  }
 
   if(window._heroMotionTimer) clearInterval(window._heroMotionTimer);
   window._heroMotionTimer = setInterval(() => {
@@ -1285,6 +1323,7 @@ function home(){
   app.innerHTML=`<div id="releaseAlertsBanner"></div>
   ${getGreetingBanner()}
   <div id="lookMovieHeroCarousel">${renderLookMovieHeroCarousel()}</div>
+  ${renderLugandaVjShelf()}
   ${renderWeeklyTop10Shelf()}
   ${renderAfricanCinemaShelf()}
   ${renderFranchiseSagasShelf()}

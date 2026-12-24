@@ -1454,17 +1454,26 @@ async function loadUpcomingReleases(){
       }
     });
 
-    const displayUpcoming = upcomingList.slice(0, 12);
-    if (displayUpcoming.length === 0) throw new Error('No upcoming movies');
+    const displayUpcoming = (upcomingList.length ? upcomingList : allItems.map(m => {
+      const relDate = m.release_date || m.first_air_date || '2026';
+      const isTv = !m.title && !!m.name;
+      return {
+        id: isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
+        title: m.title || m.name,
+        releaseDate: relDate,
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : 'New',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : ''
+      };
+    })).slice(0, 12);
 
     container.innerHTML = displayUpcoming.map(m => `
       <div class="movie" onclick="location.hash='#/watch/${esc(m.id)}'">
         <div class="poster">
-          <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          ${m.poster ? `<img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">` : `<div class="fallback">${esc(m.title)}</div>`}
           <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.releaseDate || 'Coming Soon')}</span>
         </div>
         <div class="movie-title">${esc(m.title)}</div>
-        <div class="movie-meta">Release: ${esc(m.releaseDate || 'TBA')} · ⭐ ${esc(m.imdbRating)}</div>
+        <div class="movie-meta">Release: ${esc(m.releaseDate || 'TBA')} · ⭐ ${esc(m.imdbRating || 'New')}</div>
       </div>
     `).join('');
   } catch(e) {
@@ -2560,10 +2569,10 @@ async function loadFootballScores(league, container, limit = 50){
 }
 
 function renderFootballFilteredEvents() {
-  const container = $('#footballScores');
-  if(!container) return;
+  const homeContainer = $('#homeScores');
+  const sportsContainer = $('#footballScores');
 
-  let events = allFootballEvents;
+  let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : FALLBACK_FOOTBALL_MATCHES;
   if(currentFootballFilter === 'live') {
     events = events.filter(e => e.status?.type?.state === 'in');
   } else if(currentFootballFilter === 'upcoming') {
@@ -2572,12 +2581,15 @@ function renderFootballFilteredEvents() {
     events = events.filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed);
   }
 
-  if(!events.length) {
-    container.innerHTML = `<div class="empty"><strong>No matches found</strong>Try selecting a different filter or competition tab.</div>`;
-    return;
-  }
+  const html = events.map(event => scoreCard(event, event._leagueName || 'Football')).join('');
 
-  container.innerHTML = events.map(event => scoreCard(event, event._leagueName || 'Football')).join('');
+  if(homeContainer) {
+    homeContainer.innerHTML = events.slice(0, 3).map(event => scoreCard(event, event._leagueName || 'Football')).join('');
+  }
+  if(sportsContainer) {
+    sportsContainer.innerHTML = html.length ? html : `<div class="empty"><strong>No matches found</strong>Try selecting a different filter or competition tab.</div>`;
+  }
+}
 }
 
 function filterFootballTab(filterName) {

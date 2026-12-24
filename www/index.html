@@ -1302,6 +1302,19 @@ function home(){
     loadAllWorldLiveContent();
   }
 
+  // Genre Filter Isolation: When a specific genre is selected, render ONLY the filtered items for that genre
+  if (state.selectedGenre && state.selectedGenre !== 'All') {
+    app.innerHTML = `
+      <div id="releaseAlertsBanner"></div>
+      ${getGreetingBanner()}
+      ${genreChipsHtml()}
+      ${grid(`${state.selectedGenre} Movies & Series`, state.films, `Stream top ${state.selectedGenre} blockbusters, movies and shows.`)}
+    `;
+    bindGenreEvents();
+    bindFavs();
+    return;
+  }
+
   if(window._heroMotionTimer) clearInterval(window._heroMotionTimer);
   window._heroMotionTimer = setInterval(() => {
     if(state.page === 'home') {
@@ -2446,6 +2459,31 @@ const FALLBACK_FOOTBALL_MATCHES = [
   }
 ];
 
+const POPULAR_LEAGUES_JS = {
+  "eng.1": "Premier League",
+  "eng.2": "Championship",
+  "esp.1": "La Liga",
+  "ita.1": "Serie A",
+  "ger.1": "Bundesliga",
+  "fra.1": "Ligue 1",
+  "ned.1": "Eredivisie",
+  "por.1": "Primeira Liga",
+  "tur.1": "Turkish Super Lig",
+  "gre.1": "Greek Super League",
+  "usa.1": "MLS",
+  "mex.1": "Liga MX",
+  "bra.1": "Brazil Serie A",
+  "arg.1": "Argentina Primera Division",
+  "ksa.1": "Saudi Pro League",
+  "jpn.1": "J1 League",
+  "kor.1": "K League 1",
+  "aus.1": "A-League",
+  "uefa.champions": "UEFA Champions League",
+  "uefa.europa": "UEFA Europa League",
+  "caf.champions": "CAF Champions League",
+  "conmebol.libertadores": "Copa Libertadores"
+};
+
 let allFootballEvents = [];
 let currentFootballFilter = 'all';
 
@@ -2884,31 +2922,6 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
       </div>
     </div>
   `;
-
-  const POPULAR_LEAGUES_JS = {
-    "eng.1": "Premier League",
-    "eng.2": "Championship",
-    "esp.1": "La Liga",
-    "ita.1": "Serie A",
-    "ger.1": "Bundesliga",
-    "fra.1": "Ligue 1",
-    "ned.1": "Eredivisie",
-    "por.1": "Primeira Liga",
-    "tur.1": "Turkish Super Lig",
-    "gre.1": "Greek Super League",
-    "usa.1": "MLS",
-    "mex.1": "Liga MX",
-    "bra.1": "Brazil Serie A",
-    "arg.1": "Argentina Primera Division",
-    "ksa.1": "Saudi Pro League",
-    "jpn.1": "J1 League",
-    "kor.1": "K League 1",
-    "aus.1": "A-League",
-    "uefa.champions": "UEFA Champions League",
-    "uefa.europa": "UEFA Europa League",
-    "caf.champions": "CAF Champions League",
-    "conmebol.libertadores": "Copa Libertadores"
-  };
 
   const select = $('#footballLeague');
   if(select) {

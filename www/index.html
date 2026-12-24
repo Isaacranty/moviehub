@@ -4234,7 +4234,6 @@ async function performLiveSearch(query) {
   const requestId = ++liveSearchRequest;
   const drop = $('#liveSearchDropdown');
 
-  // Ignore autofilled email addresses or empty queries
   if (!query || (query.includes('@') && !query.includes(' '))) {
     if (query && query.includes('@')) $('#globalSearch').value = '';
     drop.classList.add('hide');
@@ -4242,27 +4241,73 @@ async function performLiveSearch(query) {
     return;
   }
 
-  const qLower = query.toLowerCase();
-  // 1. Instant local results matching title, genre, or kind
-  let results = state.films.filter(f =>
+  const qLower = query.toLowerCase().trim();
+  let results = [];
+
+  // 1. Search Luganda Translated Movies & Series Catalog (4,500+ items)
+  if (LUGANDA_MOVIES_CACHE && LUGANDA_MOVIES_CACHE.length) {
+    const lugandaMatches = LUGANDA_MOVIES_CACHE.filter(m =>
+      (m.title && m.title.toLowerCase().includes(qLower)) ||
+      (m.vj && m.vj.toLowerCase().includes(qLower))
+    ).slice(0, 5).map(m => ({
+      id: `vj-${encodeURIComponent(m.title)}`,
+      title: m.title,
+      year: m.year || 2024,
+      vj: m.vj,
+      href: m.href,
+      isVj: true,
+      kind: `🎧 Luganda VJ (${m.vj})`,
+      poster: m.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'
+    }));
+    results.push(...lugandaMatches);
+  }
+
+  // 2. Search Live TV Channels & Radio Stations
+  if (ALL_WORLD_CHANNELS && ALL_WORLD_CHANNELS.length) {
+    const liveMatches = ALL_WORLD_CHANNELS.filter(c =>
+      (c.name && c.name.toLowerCase().includes(qLower)) ||
+      (c.group && c.group.toLowerCase().includes(qLower))
+    ).slice(0, 3).map(c => ({
+      id: `live-${encodeURIComponent(c.name)}`,
+      title: c.name,
+      year: c.country || 'Live',
+      url: c.url,
+      isLiveStream: true,
+      type: c.type,
+      kind: c.type === 'radio' ? '📻 Live Radio' : '📺 Live TV',
+      poster: ''
+    }));
+    results.push(...liveMatches);
+  }
+
+  // 3. Search Local TMDB State Films
+  const filmMatches = state.films.filter(f =>
     (f.title && f.title.toLowerCase().includes(qLower)) ||
     (f.genre && f.genre.toLowerCase().includes(qLower)) ||
     (f.kind && f.kind.toLowerCase().includes(qLower))
-  ).slice(0, 6);
+  ).slice(0, 4);
+
+  const existingIds = new Set(results.map(r => r.id));
+  filmMatches.forEach(fm => {
+    if (!existingIds.has(fm.id)) {
+      results.push(fm);
+      existingIds.add(fm.id);
+    }
+  });
 
   if (results.length > 0) {
-    renderSearchDrop(results, drop);
+    renderSearchDrop(results, drop, query);
   } else {
-    drop.innerHTML = `<div class="small muted" style="padding:10px">🔍 Searching TMDB...</div>`;
+    drop.innerHTML = `<div class="small muted" style="padding:10px">🔍 Searching TMDB &amp; Unseen Africa...</div>`;
     drop.classList.remove('hide');
   }
 
-  let searchError = false;
+  // 4. Query TMDB Search API
   try {
     const data = await tmdb(`search/multi?query=${encodeURIComponent(query)}`);
     if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
     if(data && data.results) {
-      const tmdbResults = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 8).map(m => {
+      const tmdbResults = data.results.filter(m=>m.media_type==='movie'||m.media_type==='tv').slice(0, 6).map(m => {
         const isTv = m.media_type === 'tv';
         return {
           id: isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
@@ -4279,50 +4324,66 @@ async function performLiveSearch(query) {
         };
       });
 
-      const existingIds = new Set(results.map(r => r.id));
       tmdbResults.forEach(tr => {
         if (!existingIds.has(tr.id)) {
           results.push(tr);
           existingIds.add(tr.id);
         }
       });
-    } else if (!data) {
-      searchError = true;
     }
-  } catch(e) {
-    searchError = true;
-    console.warn("TMDB search fallback:", e);
-  }
+  } catch(e) {}
 
   if(requestId !== liveSearchRequest || $('#globalSearch').value.trim() !== query) return;
 
-  results = results.slice(0, 8);
+  results = results.slice(0, 10);
   results.forEach(sr => {
     if(!state.films.some(f => f.id === sr.id)) state.films.push(sr);
   });
-  state.searchResults = results;
 
   if (results.length > 0) {
-    renderSearchDrop(results, drop);
-  } else if (searchError) {
-    drop.innerHTML = `<div class="small muted" style="padding:10px;color:#ef4444">Unable to connect to search service</div>`;
-    drop.classList.remove('hide');
+    renderSearchDrop(results, drop, query);
   } else {
     drop.innerHTML = `<div class="small muted" style="padding:10px">No movies or series found for "${esc(query)}"</div>`;
     drop.classList.remove('hide');
   }
 }
 
-function renderSearchDrop(results, drop) {
-  drop.innerHTML = results.map(r => `
-    <div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
-      ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222;display:grid;place-items:center;font-size:10px">🎬</div>`}
-      <div>
-        <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
-        <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
-      </div>
+function renderSearchDrop(results, drop, query = '') {
+  drop.innerHTML = `
+    ${results.map(r => {
+      if (r.isVj) {
+        return `<div class="search-drop-item" onclick="playVjMovie('${esc(r.href)}', '${esc(r.title)}', '${esc(r.vj)}'); $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
+          ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#00dc8233;color:#00dc82;display:grid;place-items:center;font-size:10px;font-weight:900">VJ</div>`}
+          <div>
+            <div style="font-weight:800;font-size:13px;color:#00dc82">${esc(r.title)}</div>
+            <div class="small">${esc(r.kind)} · In-App Stream 🎧</div>
+          </div>
+        </div>`;
+      }
+      if (r.isLiveStream) {
+        return `<div class="search-drop-item" onclick="location.hash='#/world-live'; playWorldLiveStream('${esc(r.url)}', '${esc(r.title)}'); $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
+          <div style="width:36px;height:52px;background:#3b82f633;color:#3b82f6;display:grid;place-items:center;font-size:18px">${r.type === 'radio' ? '📻' : '📺'}</div>
+          <div>
+            <div style="font-weight:800;font-size:13px;color:#3b82f6">${esc(r.title)}</div>
+            <div class="small">${esc(r.kind)} · ${esc(r.year)}</div>
+          </div>
+        </div>`;
+      }
+      return `<div class="search-drop-item" onclick="location.hash='#/watch/${esc(r.id)}'; $('#liveSearchDropdown').classList.add('hide'); $('#globalSearch').value=''; saveRecentSearch('${esc(r.title)}');">
+        ${r.poster ? `<img src="${esc(r.poster)}" alt="">` : `<div style="width:36px;height:52px;background:#222;display:grid;place-items:center;font-size:10px">🎬</div>`}
+        <div>
+          <div style="font-weight:800;font-size:13px">${esc(r.title)}</div>
+          <div class="small">${esc(r.year)} ${r.imdbRating?`· ⭐ ${esc(r.imdbRating)}`:''} · ${esc(r.kind)}</div>
+        </div>
+      </div>`;
+    }).join('')}
+
+    <!-- IN-APP SERVER SEARCH SHORTCUT -->
+    <div style="padding:8px 12px;background:var(--surface2);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <span class="small muted" style="font-size:11px">Server Search:</span>
+      <button class="btn" style="padding:4px 8px;font-size:11px;background:#00dc82;color:#000;font-weight:900" onclick="playPlatformEmbed('https://unseen.africa/', '${esc(query)}', 'Unseen Africa Server'); $('#liveSearchDropdown').classList.add('hide');">Search Unseen.africa ↗</button>
     </div>
-  `).join('');
+  `;
   drop.classList.remove('hide');
 }
 

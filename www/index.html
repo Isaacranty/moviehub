@@ -1395,45 +1395,67 @@ async function loadAllUpcomingReleases() {
   const container = $('#upcomingContainer');
   if(!container) return;
   container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading all anticipated releases...</div>`;
-  try {
-    const data = await tmdb('movie/upcoming?page=1');
-    const data2 = await tmdb('tv/on_the_air?page=1');
-    const results = [...(data?.results || []), ...(data2?.results || [])];
-    container.innerHTML = results.map(m => `
-      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
-        <div class="poster">
-          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title||m.name)}" loading="lazy" onerror="this.remove()">
-          <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.release_date||m.first_air_date||'Coming Soon')}</span>
-        </div>
-        <div class="movie-title">${esc(m.title||m.name)}</div>
-        <div class="movie-meta">Release: ${esc(m.release_date||m.first_air_date||'TBA')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : 'New'}</div>
-      </div>
-    `).join('');
-  } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load additional anticipated releases.</div>`;
-  }
+  loadUpcomingReleases();
 }
 
 async function loadUpcomingReleases(){
   const container = $('#upcomingContainer');
   if(!container) return;
   try {
-    const data = await tmdb('movie/upcoming');
-    const results = data?.results || [];
-    if(results.length === 0) throw new Error('No upcoming movies');
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const [upcomingData, onAirData] = await Promise.all([
+      tmdb('movie/upcoming?page=1'),
+      tmdb('tv/on_the_air?page=1')
+    ]);
 
-    container.innerHTML = results.slice(0, 12).map(m => `
-      <div class="movie" onclick="location.hash='#/watch/tmdb-${m.id}'">
+    const allItems = [...(upcomingData?.results || []), ...(onAirData?.results || [])];
+    const upcomingList = [];
+
+    allItems.forEach(m => {
+      const relDate = m.release_date || m.first_air_date || '';
+      const isTv = !m.title && !!m.name;
+      const title = m.title || m.name;
+      if (!title) return;
+
+      const filmObj = {
+        id: isTv ? `tmdb-tv-${m.id}` : `tmdb-${m.id}`,
+        title: title,
+        year: relDate ? parseInt(relDate.slice(0,4)) : 2026,
+        releaseDate: relDate,
+        tmdb: m.id,
+        isTv: isTv,
+        kind: relDate && relDate <= todayStr ? 'Latest Release' : 'Upcoming Premiere',
+        genre: (m.genre_ids || []).map(id => GENRE_MAP[id]).filter(Boolean).join(', ') || 'Premiere',
+        imdbRating: m.vote_average ? m.vote_average.toFixed(1) : 'New',
+        plot: m.overview || '',
+        poster: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : '',
+        embeds: getEmbedServers(m.id, isTv)
+      };
+
+      if (relDate && relDate > todayStr) {
+        upcomingList.push(filmObj);
+      } else {
+        if (!state.films.some(f => f.id === filmObj.id)) {
+          state.films.unshift(filmObj);
+        }
+      }
+    });
+
+    const displayUpcoming = upcomingList.slice(0, 12);
+    if (displayUpcoming.length === 0) throw new Error('No upcoming movies');
+
+    container.innerHTML = displayUpcoming.map(m => `
+      <div class="movie" onclick="location.hash='#/watch/${esc(m.id)}'">
         <div class="poster">
-          <img src="${esc(m.poster_path ? 'https://image.tmdb.org/t/p/w500' + m.poster_path : '')}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
-          <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.release_date||'Coming Soon')}</span>
+          <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.remove()">
+          <span class="tag" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🗓️ ${esc(m.releaseDate || 'Coming Soon')}</span>
         </div>
         <div class="movie-title">${esc(m.title)}</div>
-        <div class="movie-meta">Release: ${esc(m.release_date||'TBA')} · ⭐ ${m.vote_average ? m.vote_average.toFixed(1) : 'New'}</div>
+        <div class="movie-meta">Release: ${esc(m.releaseDate || 'TBA')} · ⭐ ${esc(m.imdbRating)}</div>
       </div>
     `).join('');
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Upcoming Events & Anticipated Releases</strong><p>Accessible and streamable the moment they premiere.</p></div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1"><strong>Upcoming Events &amp; Anticipated Releases</strong><p>Accessible and streamable the moment they premiere.</p></div>`;
   }
 }
 

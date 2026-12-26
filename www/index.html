@@ -4962,6 +4962,7 @@ async function watch(id){
   const saved=isFav(f.id);
   const embeds = f.embeds || (f.tmdb ? getEmbedServers(f.tmdb, f.isTv) : []);
   const dlUrl = f.tmdb ? (f.isTv ? `https://vidsrc.me/embed/tv/${f.tmdb}/${state.selectedSeason}/${state.selectedEpisode}` : `https://vidsrc.me/embed/movie/${f.tmdb}`) : (embeds[0] || '#');
+  const recommended = getRecommendedFilms();
 
   app.innerHTML = `
     <!-- 1. CINEMATIC SERIES / MOVIE HEADER -->

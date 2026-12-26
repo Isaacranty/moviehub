@@ -1182,28 +1182,28 @@ function renderLookMovieHeroCarousel() {
   const current = films[window._heroIndex] || films[0];
 
   return `
-    <div class="lookmovie-hero" style="background:linear-gradient(90deg, #0c0d12 40%, rgba(12,13,18,0.3) 100%), url('${esc(current.poster || 'https://image.tmdb.org/t/p/original/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg')}') center/cover no-repeat">
-      <div style="max-width:550px;z-index:2">
-        <span class="tag" style="background:#e50914;color:#fff;font-weight:900;margin-bottom:12px;display:inline-block">FHD · TRENDING BLOCKBUSTER</span>
-        <h1 style="font-size:clamp(28px, 4vw, 46px);font-weight:900;color:#fff;margin:0 0 10px;line-height:1.1">${esc(current.title)}</h1>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:13px;font-weight:800;color:#facc15">
-          <span>⭐ ${esc(current.imdbRating || '7.5')}</span>
-          <span style="color:var(--muted)">·</span>
-          <span style="color:#cbd5e1">${esc(current.genre || 'Action / Drama')}</span>
-          <span style="color:var(--muted)">·</span>
-          <span style="color:#cbd5e1">${esc(current.year || '2026')}</span>
+    <div class="lookmovie-hero" style="position:relative;border-radius:24px;overflow:hidden;padding:clamp(24px,5vw,48px);background:linear-gradient(90deg, #0a0f1d 45%, rgba(10,15,29,0.3) 100%), url('${esc(current.poster || 'https://image.tmdb.org/t/p/original/uD2S5qToY7S1w6u2G4sHnC82pL8.jpg')}') center/cover no-repeat;min-height:380px;display:flex;align-items:center;border:1px solid #3b82f633;box-shadow:0 25px 70px #000c">
+      <div style="max-width:580px;z-index:2">
+        <span class="tag" style="background:#3b82f6;color:#fff;font-weight:900;font-size:11px;letter-spacing:1px;margin-bottom:12px;display:inline-block;padding:4px 12px;border-radius:6px">FEATURED SERIES</span>
+        <h1 style="font-size:clamp(30px, 4.5vw, 52px);font-weight:900;color:#fff;margin:0 0 10px;line-height:1.05;letter-spacing:-1px">${esc(current.title)}</h1>
+        <p style="font-size:14px;line-height:1.6;color:#d1d5db;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(current.plot || 'A gripping journey of survival across cinematic worlds.')}</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;font-size:13px;font-weight:800;color:#f6c453">
+          <span>⭐ ${esc(current.imdbRating || '8.8/10')}</span>
+          <span style="color:var(--muted)">•</span>
+          <span style="color:#e5e7eb">${esc(current.year || '2026')}</span>
+          <span style="color:var(--muted)">•</span>
+          <span style="color:#e5e7eb">${esc(current.genre || 'Drama')}</span>
         </div>
-        <p style="font-size:13px;line-height:1.6;color:#cbd5e1;margin-bottom:20px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(current.plot || 'Experience cinematic excellence with multi-server HD streaming.')}</p>
         <div style="display:flex;gap:12px;align-items:center">
-          <a class="btn" style="background:#e50914;color:#fff;font-weight:900;padding:12px 24px;border-radius:12px;font-size:14px;box-shadow:0 8px 25px rgba(229,9,20,0.5)" href="#/watch/${esc(current.id)}">▶ PLAY NOW</a>
-          <button class="btn secondary" style="padding:12px 20px;border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;border:1px solid rgba(255,255,255,0.2)" onclick="window._heroIndex=(window._heroIndex+1)%${films.length}; home();">Next ❯</button>
+          <a class="btn" style="background:#3b82f6;color:#fff;font-weight:900;padding:12px 28px;border-radius:12px;font-size:14px;box-shadow:0 8px 25px #3b82f666" href="#/watch/${esc(current.id)}">▶ Watch Now</a>
+          <a class="btn secondary" style="background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(255,255,255,0.25);padding:12px 24px;border-radius:12px;font-size:14px;font-weight:800" href="#/watch/${esc(current.id)}">More Info</a>
         </div>
       </div>
 
       <!-- Right Poster Thumbnails Carousel -->
-      <div style="position:absolute;right:24px;bottom:24px;display:flex;gap:10px;z-index:3;overflow-x:auto;max-width:50vw;padding-bottom:10px">
+      <div style="position:absolute;right:24px;bottom:24px;display:flex;gap:10px;z-index:3;overflow-x:auto;max-width:45vw;padding-bottom:10px">
         ${films.map((f, idx) => `
-          <div style="width:100px;height:150px;border-radius:12px;overflow:hidden;cursor:pointer;border:2px solid ${idx===window._heroIndex?'#e50914':'rgba(255,255,255,0.2)'};box-shadow:0 8px 20px #0008;transition:all 0.3s ease;flex-shrink:0;transform:${idx===window._heroIndex?'scale(1.05)':'scale(1)'}" onclick="window._heroIndex=${idx}; home();">
+          <div style="width:105px;height:155px;border-radius:14px;overflow:hidden;cursor:pointer;border:2px solid ${idx===window._heroIndex?'#3b82f6':'rgba(255,255,255,0.2)'};box-shadow:0 8px 20px #000a;transition:all 0.3s ease;flex-shrink:0;transform:${idx===window._heroIndex?'scale(1.05)':'scale(1)'}" onclick="window._heroIndex=${idx}; home();">
             <img src="${esc(f.poster)}" alt="${esc(f.title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
           </div>
         `).join('')}

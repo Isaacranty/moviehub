@@ -34,44 +34,27 @@
     return null;
   };
 
-  // Enterprise Source Code Protection & DevTools Deterrence
-  document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-    return false;
-  });
+  // Enterprise Source Code Protection (Bypassed if dev mode is active)
+  const isDevMode = localStorage.getItem('csh_dev_mode') === 'true' || window.location.search.includes('dev=true');
 
-  document.addEventListener('keydown', function(e) {
-    if (
-      e.keyCode === 123 || // F12
-      (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) || // Ctrl+Shift+I/J/C
-      (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 80)) // Ctrl+U, Ctrl+S, Ctrl+P
-    ) {
+  if (!isDevMode) {
+    document.addEventListener('contextmenu', function(e) {
       e.preventDefault();
-      e.stopPropagation();
       return false;
-    }
-  });
+    });
 
-  let devtoolsOpen = false;
-  const threshold = 160;
-  setInterval(() => {
-    if (window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold) {
-      if (!devtoolsOpen) {
-        devtoolsOpen = true;
-        if (document.body) {
-          document.body.innerHTML = `
-            <div style="position:fixed;top:0;left:0;right:0;bottom:0;background:#090b10;color:#00dc82;display:grid;place-items:center;font-family:sans-serif;text-align:center;z-index:9999999;padding:20px">
-              <div>
-                <div style="font-size:64px;margin-bottom:14px">🛡️</div>
-                <h1 style="margin:0 0 10px;color:#fff">Source Code Protection Active</h1>
-                <p style="color:#9ca3af;max-width:400px;margin:0 auto">Developer tools and source inspection are restricted on CineSport Hub to protect proprietary code and digital rights.</p>
-              </div>
-            </div>
-          `;
-        }
+    document.addEventListener('keydown', function(e) {
+      if (
+        e.keyCode === 123 || // F12
+        (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) ||
+        (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 80))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
       }
-    }
-  }, 1000);
+    });
+  }
 })();
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3250562534470930" crossorigin="anonymous"></script>

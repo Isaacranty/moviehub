@@ -4841,23 +4841,41 @@ function triggerMovieDownload(title, url, downloadUrl) {
 }
 
 const renderPlayerStageHTML = (url, title, downloadUrl) => `
-  <div class="player-stage">
-    <div class="sleek-bar" id="sleekControlBar">
-      <div class="sleek-bar-title">
-        <span style="color:#36d399">● STREAMING</span>
-        <span style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(title)}</span>
-        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:9px">HD Stream</span>
+  <div class="player-stage" style="border-radius:20px;overflow:hidden;box-shadow:0 20px 60px #000a;border:1px solid #00dc8244">
+    <div class="sleek-bar" id="sleekControlBar" style="background:linear-gradient(135deg,#0c1017,#141c2c);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid var(--line)">
+      <div class="sleek-bar-title" style="display:flex;align-items:center;gap:10px">
+        <span style="color:#00dc82;font-weight:900;font-size:11px">● LIVE STREAM</span>
+        <span style="max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800;color:#fff">${esc(title)}</span>
       </div>
-      <div class="sleek-bar-actions">
-        <button class="sleek-btn" style="background:#f59e0b;color:#000;font-weight:900" onclick="switchNextWorkingServer()">⚡ Fix 403 / Switch Server</button>
-        <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
-        <button class="sleek-btn blue" style="background:#3b82f6;color:#fff" onclick="toggleVideoPiP()">📺 PiP</button>
-        <button class="sleek-btn blue" style="background:#a855f7;color:#fff" onclick="$('#mediaContainer').classList.toggle('ambient-glow');">💡 Ambient Lights</button>
-        <button class="sleek-btn blue" onclick="$('#mediaContainer').classList.toggle('theatre-mode');">🎭 Theatre Mode</button>
-        <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
+      <div class="sleek-bar-actions" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="sleek-btn" style="background:#f59e0b;color:#000;font-weight:900;padding:6px 12px;border-radius:8px;font-size:11px" onclick="switchNextWorkingServer()" title="Switch server if 403 error occurs">⚡ Fix 403</button>
+        <button class="sleek-btn green" style="background:#10b981;color:#fff;font-weight:900;padding:6px 12px;border-radius:8px;font-size:11px" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download</button>
+        <button class="sleek-btn blue" style="background:#3b82f6;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px" onclick="toggleVideoPiP()">📺 PiP</button>
+        <button class="sleek-btn primary" style="background:#00dc82;color:#000;font-weight:900;padding:6px 14px;border-radius:8px;font-size:11px" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>
     </div>
-    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
+    <div style="background:#090b10;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid var(--line);font-size:12px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="color:var(--gold);font-weight:800">📡 Servers:</span>
+        <div id="playerInlineServers" style="display:flex;gap:4px;flex-wrap:wrap">
+          <button class="chip active" style="padding:3px 8px;font-size:11px" onclick="switchNextWorkingServer()">Server 1</button>
+          <button class="chip" style="padding:3px 8px;font-size:11px" onclick="switchNextWorkingServer()">Server 2</button>
+          <button class="chip" style="padding:3px 8px;font-size:11px" onclick="switchNextWorkingServer()">Server 3</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="color:#60a5fa;font-weight:800">💬 Subtitles:</span>
+        <select style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px" onchange="switchSubtitleTrack(this.value)">
+          <option value="off">Off</option>
+          <option value="English">English</option>
+          <option value="Swahili">Swahili</option>
+          <option value="Luganda">Luganda VJ</option>
+          <option value="French">French</option>
+          <option value="Spanish">Spanish</option>
+        </select>
+      </div>
+    </div>
+    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}" style="width:100%;aspect-ratio:16/9;border:0"></iframe>
   </div>
 `;
 

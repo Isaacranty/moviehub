@@ -2957,11 +2957,14 @@ async function loadLeagueStandings(leagueCode = 'eng.1') {
               const gd = getStat('pointDifferential') || getStat('GD');
               const pts = getStat('points') || getStat('PTS');
 
+              const teamLogo = (team.logos && team.logos[0] && team.logos[0].href) ? team.logos[0].href : '';
+              const teamLogoHtml = teamLogo ? '<img src="' + esc(teamLogo) + '" style="width:20px;height:20px;object-fit:contain">' : '';
+
               return `
                 <tr style="border-bottom:1px solid #ffffff11;background:${idx<4?'#00dc820a':idx>16?'#f044520a':'transparent'}">
                   <td style="padding:8px;font-weight:900;color:${idx<4?'#00dc82':'var(--text)'}">${idx + 1}</td>
                   <td style="padding:8px;display:flex;align-items:center;gap:8px;font-weight:800">
-                    ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" style="width:20px;height:20px;object-fit:contain">` : ''}
+                    ${teamLogoHtml}
                     <span>${esc(team.displayName || 'Club')}</span>
                   </td>
                   <td style="padding:8px;text-align:center">${played}</td>

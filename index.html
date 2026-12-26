@@ -4721,6 +4721,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
         <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:9px">HD Stream</span>
       </div>
       <div class="sleek-bar-actions">
+        <button class="sleek-btn" style="background:#f59e0b;color:#000;font-weight:900" onclick="switchNextWorkingServer()">⚡ Fix 403 / Switch Server</button>
         <button class="sleek-btn green" onclick="triggerMovieDownload('${esc(title)}', '${esc(url)}', '${esc(downloadUrl)}')">📥 Download Stream</button>
         <button class="sleek-btn blue" style="background:#3b82f6;color:#fff" onclick="toggleVideoPiP()">📺 PiP</button>
         <button class="sleek-btn blue" style="background:#a855f7;color:#fff" onclick="$('#mediaContainer').classList.toggle('ambient-glow');">💡 Ambient Lights</button>
@@ -4731,6 +4732,14 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
     <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
   </div>
 `;
+
+function switchNextWorkingServer() {
+  const chips = Array.from(document.querySelectorAll('[data-mode]'));
+  if (!chips.length) return;
+  const activeIdx = chips.findIndex(chip => chip.classList.contains('active'));
+  const nextIdx = (activeIdx + 1) % chips.length;
+  chips[nextIdx]?.click();
+}
 
 function selectAndPlaySeriesEpisode(seasonNum, epNum) {
   const sSel = $('#seasonSelect');

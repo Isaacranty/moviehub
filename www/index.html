@@ -4701,6 +4701,21 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
   </div>
 `;
 
+function selectAndPlaySeriesEpisode(seasonNum, epNum) {
+  const sSel = $('#seasonSelect');
+  const eSel = $('#epSelect');
+  if (sSel && sSel.value !== String(seasonNum)) sSel.value = String(seasonNum);
+  if (eSel) eSel.value = String(epNum);
+  state.selectedSeason = Number(seasonNum);
+  state.selectedEpisode = Number(epNum);
+
+  const event = new Event('change');
+  if (eSel) eSel.dispatchEvent(event);
+
+  const stage = $('#mediaContainer');
+  if (stage) stage.scrollIntoView({ behavior: 'smooth' });
+}
+
 async function watch(id){
   const userToken = localStorage.getItem('csh_token');
   const userEmail = localStorage.getItem('csh_user_email');
@@ -4881,6 +4896,22 @@ async function watch(id){
       ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title, dlUrl) : `<div class="empty">Stream unavailable for this title.</div>`}
     </div>
 
+    <!-- All Episodes Grid for Selected Season -->
+    ${f.isTv ? `
+    <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">📺 ALL EPISODES &amp; RESUMABLE DOWNLOADS</span>
+          <h3 style="margin:2px 0 0;color:#fff">Season <span id="activeSeasonTitle">1</span> Episode List</h3>
+        </div>
+        <span class="tag" style="background:#00dc8222;color:#00dc82">Instant Play &amp; Resumable Download</span>
+      </div>
+      <div id="episodesListGrid" style="display:flex;flex-direction:column;gap:12px">
+        <div class="empty"><span class="spinner"></span> Loading season episodes...</div>
+      </div>
+    </div>
+    ` : ''}
+
     <!-- Direct Watch Links Fallback (Guaranteed to work without CORS/iframe blocks) -->
     <div class="panel" style="margin-top:20px;background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
       <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#c084fc">⚡ Open Stream Provider or Download Directly:</div>
@@ -5000,6 +5031,34 @@ async function watch(id){
         eSel.value = exists ? String(preferredEpisode) : (eSel.options[0]?.value || '1');
         eSel.disabled = false;
         renderEpisodeStream();
+
+        // Populate All Episodes Grid below player stage
+        const activeSeasonLabel = $('#activeSeasonTitle');
+        if(activeSeasonLabel) activeSeasonLabel.textContent = String(seasonNum);
+
+        const epGrid = $('#episodesListGrid');
+        if (epGrid) {
+          epGrid.innerHTML = data.episodes.map(ep => {
+            const epNum = ep.episode_number;
+            const epTitle = ep.name || `Episode ${epNum}`;
+            const epStill = ep.still_path ? `https://image.tmdb.org/t/p/w500${ep.still_path}` : f.poster;
+            const epDlUrl = getEmbedServers(f.tmdb, true, seasonNum, epNum)[0] || '#';
+
+            return `
+              <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+                ${epStill ? `<img src="${esc(epStill)}" style="width:110px;height:65px;object-fit:cover;border-radius:10px" alt="${esc(epTitle)}" onerror="this.onerror=null; this.src=NO_POSTER_SVG;">` : ''}
+                <div style="flex:1;min-width:180px">
+                  <div style="font-weight:900;font-size:14px;color:var(--text)">Season ${seasonNum} Ep ${epNum}: ${esc(epTitle)}</div>
+                  <p class="small muted" style="margin:4px 0 0;line-height:1.4">${esc((ep.overview || 'Select to stream or download this episode immediately.').slice(0, 110))}${ep.overview?.length > 110 ? '...' : ''}</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 14px;font-size:12px;border-radius:10px" onclick="selectAndPlaySeriesEpisode(${seasonNum}, ${epNum})">▶ Play Ep ${epNum}</button>
+                  <button class="btn secondary" style="padding:8px 14px;font-size:12px;border-radius:10px" onclick="startNativeBrowserDownload('${esc(epDlUrl)}', '${esc(f.title)} S${seasonNum}E${epNum} ${esc(epTitle)}', true)">📥 Download Ep ${epNum} .mp4 ↗</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
       } catch(error) {
         if(watchView === state.view && requestId === seasonRequest){
           eSel.innerHTML = '<option value="1">Episode 1</option>';

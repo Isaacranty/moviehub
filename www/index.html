@@ -15,6 +15,17 @@
       configurable: true
     });
   }
+
+  // Anti-Popunder & First-Click Shield
+  const originalOpen = window.open;
+  window.open = function(url, target, features) {
+    if (!url || typeof url !== 'string') return null;
+    if (url.includes('unseen.africa') || url.includes('khboxhd.net') || url.includes('nordvpn.com') || url.includes('themoviedb.org') || url.includes('youtube.com')) {
+      return originalOpen.call(window, url, target, features);
+    }
+    console.log('🛡️ CineSport Shield: Blocked popunder attempt:', url);
+    return null;
+  };
 })();
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3250562534470930" crossorigin="anonymous"></script>

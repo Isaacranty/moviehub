@@ -6,6 +6,13 @@
 <meta name="theme-color" content="#090b10">
 <meta name="description" content="CineSport Hub — OSN+, MUBI, TMDB, Open film collections, movie metadata, subtitles & music streaming.">
 <meta name="google-adsense-account" content="ca-pub-3250562534470930">
+<link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+<link rel="dns-prefetch" href="https://aarems.org">
+<link rel="dns-prefetch" href="https://bancadeltempoidea.org">
+<link rel="dns-prefetch" href="https://full-measure.org">
+<link rel="preconnect" href="https://aarems.org" crossorigin>
+<link rel="preconnect" href="https://bancadeltempoidea.org" crossorigin>
+<link rel="preconnect" href="https://full-measure.org" crossorigin>
 <script>
 (function() {
   if (typeof document !== 'undefined' && !document.body) {
@@ -1338,6 +1345,22 @@ function renderAdSenseBanner() {
   `;
 }
 
+function renderBettingTipsAdBanner() {
+  return `
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:2px solid #f59e0b55;margin:16px 0;border-radius:16px;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+      <div>
+        <span style="color:#fbbf24;font-weight:900;font-size:11px;text-transform:uppercase;letter-spacing:1px">⚽ SPONSORED BETTING TIPS &amp; PREDICTIONS</span>
+        <h3 style="margin:4px 0 2px;color:#fff;font-size:18px">🔥 Today's VIP Football Odds &amp; Accumulator Tips</h3>
+        <p class="small muted" style="margin:0">Get expert match predictions, 99% accurate odds, and betting partner offers.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn" style="background:#f59e0b;color:#000;font-weight:900;padding:10px 18px;border-radius:12px" href="https://www.sportpesa.co.ug/" target="_blank" rel="noopener noreferrer">SportPesa VIP ↗</a>
+        <a class="btn" style="background:#eab308;color:#000;font-weight:900;padding:10px 18px;border-radius:12px" href="https://www.betway.ug/" target="_blank" rel="noopener noreferrer">Betway Odds ↗</a>
+      </div>
+    </div>
+  `;
+}
+
 function home(){
   const h=state.films[0]||FILMS[0];
   const osnList=state.films.filter(f=>f.genre && (f.genre.includes('OSN+') || f.kind?.includes('OSN')));
@@ -1393,6 +1416,7 @@ function home(){
   ${getGreetingBanner()}
   <div id="lookMovieHeroCarousel">${renderLookMovieHeroCarousel()}</div>
   ${renderAdSenseBanner()}
+  ${renderBettingTipsAdBanner()}
   ${renderLugandaVjShelf()}
   ${renderWeeklyTop10Shelf()}
   ${renderAfricanCinemaShelf()}

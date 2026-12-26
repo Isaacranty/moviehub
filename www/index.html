@@ -4238,46 +4238,160 @@ async function fetchRegionalCinema(countryCode, regionLabel, setGenreActive = fa
 }
 
 function movies(){
-  state.iaPage = 1;
-  state.iaHasMore = true;
-  app.innerHTML=`<div class="sectionhead"><div><h2>Explore Global Cinema & Movie Directories</h2><p>Browse regional movies, open collections, and top vetted streaming platforms.</p></div></div>
-
-  <!-- REGIONAL CINEMA FILTER BAR -->
-  <div class="panel" style="background:var(--surface2);margin-bottom:20px">
-    <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--gold)">🌍 Browse Regional & Global Cinema:</div>
-    <div class="chips" style="margin:0">
-      <button class="chip" onclick="fetchRegionalCinema('us', 'Hollywood 🇺🇸', true)">🇺🇸 Hollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('ng', 'Nollywood 🇳🇬', true)">🇳🇬 Nollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('in', 'Bollywood 🇮🇳', true)">🇮🇳 Bollywood</button>
-      <button class="chip" onclick="fetchRegionalCinema('kr', 'K-Drama 🇰🇷', true)">🇰🇷 Korean Cinema</button>
-      <button class="chip" onclick="fetchRegionalCinema('cn', 'C-Drama 🇨🇳', true)">🇨🇳 Chinese Cinema</button>
-      <button class="chip" onclick="fetchRegionalCinema('gb', 'British Film 🇬🇧', true)">🇬🇧 British Film</button>
-      <button class="chip" onclick="fetchRegionalCinema('fr', 'French Cinema 🇫🇷', true)">🇫🇷 French Cinema</button>
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🔍 Global Movie &amp; Series Explorer</h2>
+        <p>Explore over 4,500+ movies, regional blockbusters, K-Dramas, Anime, and VJ translated cinema with instant search.</p>
+      </div>
+      <span class="small" id="explorerCount">Loading catalog...</span>
     </div>
-  </div>
 
-  <div class="chips">${Object.entries(IA_COLLECTIONS).map(([k,v])=>`<button class="chip ${state.collection===k?'active':''}" data-collection="${esc(k)}">${esc(v)}</button>`).join('')}</div>
-  <form id="iaForm" class="formrow"><input id="iaQuery" type="search" placeholder="Search this collection..." value="${esc(state.iaQuery)}"><button class="btn">Search</button></form>
-  <div id="iaResults"><div class="grid" id="iaGrid"></div><div id="iaLoader" class="infinite-loader"><span class="spinner"></span> Loading more movies…</div></div>
+    <!-- REGIONAL CINEMA FILTER BAR -->
+    <div class="panel" style="background:var(--surface2);margin-bottom:20px">
+      <div style="font-weight:800;font-size:13px;margin-bottom:10px;color:var(--gold)">🌍 Browse Regional &amp; Global Cinema:</div>
+      <div class="chips" style="margin:0">
+        <button class="chip active" data-exp-region="all" onclick="filterExplorerRegion('all')">🌟 All Regions</button>
+        <button class="chip" data-exp-region="vj" onclick="filterExplorerRegion('vj')">🎧 VJ Translated</button>
+        <button class="chip" data-exp-region="us" onclick="filterExplorerRegion('us')">🇺🇸 Hollywood</button>
+        <button class="chip" data-exp-region="ng" onclick="filterExplorerRegion('ng')">🇳🇬 Nollywood</button>
+        <button class="chip" data-exp-region="in" onclick="filterExplorerRegion('in')">🇮🇳 Bollywood</button>
+        <button class="chip" data-exp-region="kr" onclick="filterExplorerRegion('kr')">🇰🇷 Korean Cinema</button>
+        <button class="chip" data-exp-region="cn" onclick="filterExplorerRegion('cn')">🇨🇳 Chinese Cinema</button>
+        <button class="chip" data-exp-region="gb" onclick="filterExplorerRegion('gb')">🇬🇧 British Film</button>
+      </div>
+    </div>
 
-  <div class="panel" style="margin-top:24px;background:linear-gradient(135deg,#11151e,#171d29);border:1px solid #36d39944">
-    <h2 style="color:var(--green);margin-bottom:6px">🍿 Top 10 Vetted Legal Free Movie Streaming Sites</h2>
-    <p class="small muted" style="margin-bottom:16px">Carefully vetted, virus-free, ad-supported streaming platforms offering thousands of studio movies and indie classics.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
-      ${LEGAL_SITES.map(s => `
-        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-              <span style="font-weight:900;font-size:14px;color:var(--text)">${esc(s.name)}</span>
-              <span class="tag" style="background:#36d39922;color:var(--green);border:1px solid #36d39944;font-size:9px">${esc(s.badge)}</span>
+    <!-- INSTANT SEARCH & GENRE CHIPS -->
+    <div class="panel" style="background:var(--surface);margin-bottom:20px">
+      <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <input id="explorerSearchInput" type="search" placeholder="Instant search 4,500+ movies by title, actor, or genre..." style="flex:1;padding:12px 16px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font-size:14px" oninput="filterExplorerCatalog()" />
+      </div>
+      ${genreChipsHtml()}
+    </div>
+
+    <!-- INSTANT EXPLORER GRID -->
+    <div class="panel" style="background:linear-gradient(135deg,#0c1017,#141c2c);border:1px solid #3b82f644">
+      <div id="explorerGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading instant movie explorer...</div>
+      </div>
+    </div>
+
+    <!-- TOP VETTED FREE STREAMING SITES DIRECTORY -->
+    <div class="panel" style="margin-top:24px;background:linear-gradient(135deg,#11151e,#171d29);border:1px solid #36d39944">
+      <h2 style="color:var(--green);margin-bottom:6px">🍿 Top 10 Vetted Free Streaming Sites</h2>
+      <p class="small muted" style="margin-bottom:16px">Carefully vetted, virus-free streaming platforms offering thousands of studio movies and indie classics.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">
+        ${LEGAL_SITES.map(s => `
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;justify-content:space-between">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <span style="font-weight:900;font-size:14px;color:var(--text)">${esc(s.name)}</span>
+                <span class="tag" style="background:#36d39922;color:var(--green);border:1px solid #36d39944;font-size:9px">${esc(s.badge)}</span>
+              </div>
+              <p class="small muted" style="margin:4px 0 10px;line-height:1.4">${esc(s.desc)}</p>
             </div>
-            <p class="small muted" style="margin:4px 0 10px;line-height:1.4">${esc(s.desc)}</p>
+            <a class="btn ghost" style="padding:6px 10px;font-size:11px;align-self:start" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Stream on ${esc(s.name)} ↗</a>
           </div>
-          <a class="btn ghost" style="padding:6px 10px;font-size:11px;align-self:start" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Stream on ${esc(s.name)} ↗</a>
-        </div>
-      `).join('')}
+        `).join('')}
+      </div>
     </div>
-  </div>
+  `;
+
+  bindGenreEvents();
+  loadExplorerCatalog();
+}
+
+let currentExplorerRegion = 'all';
+async function filterExplorerRegion(region) {
+  currentExplorerRegion = region;
+  document.querySelectorAll('[data-exp-region]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-exp-region="${region}"]`);
+  if (btn) btn.classList.add('active');
+
+  if (region !== 'all' && region !== 'vj') {
+    fetchRegionalCinema(region, region.toUpperCase() + ' Cinema', false);
+  }
+  loadExplorerCatalog();
+}
+
+async function loadExplorerCatalog() {
+  const container = $('#explorerGrid');
+  const countEl = $('#explorerCount');
+  if (!container) return;
+
+  const lugandaMovies = await loadLugandaMoviesData();
+  let pool = [];
+
+  if (currentExplorerRegion === 'vj') {
+    pool = lugandaMovies.map(m => ({
+      id: `vj-${encodeURIComponent(m.title)}`,
+      title: m.title,
+      year: m.year || 2024,
+      vj: m.vj,
+      href: m.href,
+      isVj: true,
+      kind: `🎧 Luganda VJ (${m.vj})`,
+      poster: m.thumbnail || window.NO_POSTER_SVG
+    }));
+  } else {
+    pool = [...state.films];
+    if (currentExplorerRegion === 'us') pool = pool.filter(f => f.country === 'US' || (f.year >= 2020 && !f.vj));
+    else if (currentExplorerRegion === 'ng') pool = pool.filter(f => f.country === 'NG' || (f.genre && f.genre.includes('Nollywood')));
+    else if (currentExplorerRegion === 'in') pool = pool.filter(f => f.country === 'IN' || (f.genre && f.genre.includes('Bollywood')));
+    else if (currentExplorerRegion === 'kr') pool = pool.filter(f => f.country === 'KR' || (f.genre && f.genre.includes('K-Drama')));
+    else if (currentExplorerRegion === 'cn') pool = pool.filter(f => f.country === 'CN' || (f.genre && f.genre.includes('C-Drama')));
+    else if (currentExplorerRegion === 'gb') pool = pool.filter(f => f.country === 'GB' || (f.genre && f.genre.includes('British')));
+  }
+
+  const query = ($('#explorerSearchInput')?.value || '').toLowerCase().trim();
+  const selectedGenre = (state.selectedGenre || 'All').replace('🕵️ ', '').replace('⚽ ', '').toLowerCase();
+
+  let filtered = pool;
+
+  if (query) {
+    filtered = filtered.filter(f =>
+      (f.title && f.title.toLowerCase().includes(query)) ||
+      (f.vj && f.vj.toLowerCase().includes(query)) ||
+      (f.genre && f.genre.toLowerCase().includes(query))
+    );
+  }
+
+  if (selectedGenre !== 'all') {
+    filtered = filtered.filter(f => {
+      const gStr = (f.genre || '').toLowerCase();
+      const kStr = (f.kind || '').toLowerCase();
+      return gStr.includes(selectedGenre) || kStr.includes(selectedGenre);
+    });
+  }
+
+  if (countEl) countEl.textContent = `${filtered.length} titles available`;
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No titles found matching your selection. Try clearing search or choosing another region chip.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.slice(0, 100).map((m, idx) => {
+    if (m.isVj) {
+      return `
+        <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
+          <div class="poster">
+            <img src="${esc(m.poster)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+            <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
+          </div>
+          <div class="movie-title">${esc(m.title)}</div>
+          <div class="movie-meta">🎧 Luganda VJ Audio</div>
+        </div>
+      `;
+    }
+    return movieCard(m, idx);
+  }).join('');
+}
+
+function filterExplorerCatalog() {
+  loadExplorerCatalog();
+}
 
   <div class="panel" style="margin-top:24px;background:linear-gradient(135deg,#20102b,#11151e);border:1px solid #c084fc44">
     <h2 style="color:#c084fc;margin-bottom:6px">🇰🇷 & 🇨🇳 Korean & Chinese Dramas (iQIYI, WeTV & Rakuten Viki)</h2>

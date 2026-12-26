@@ -8,6 +8,8 @@
 <meta name="google-adsense-account" content="ca-pub-3250562534470930">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3250562534470930" crossorigin="anonymous"></script>
 <script data-cfasync="false" src="https://aarems.org/1/49ddee3b9ff51a7e252555e19bc0efe1"></script>
+<script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/9b334f8fed4978a467614b6577623853"></script>
+<script data-cfasync="false" src="https://bancadeltempoidea.org/22/a0fcb331ae0810893390c5cc60527977"></script>
 <title>CineSport Hub | Movies, Series & Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -460,7 +462,8 @@ header {
 'use strict';
 // NOTE: This key is visible to every site visitor. Move TMDB requests behind a server-side proxy before public deployment.
 // SECURITY: this browser-side TMDB key is visible to visitors. For production, move TMDB requests behind a server-side proxy; a static HTML file cannot keep this key secret.
-const NO_POSTER_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect width='300' height='450' fill='%231f2937'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2300dc82' font-family='sans-serif' font-size='20' font-weight='bold'%3ECineSport Hub%3C/text%3E%3C/svg%3E";
+window.NO_POSTER_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect width='300' height='450' fill='%231f2937'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2300dc82' font-family='sans-serif' font-size='20' font-weight='bold'%3ECineSport Hub%3C/text%3E%3C/svg%3E";
+const NO_POSTER_SVG = window.NO_POSTER_SVG;
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 
 let ALL_WORLD_CHANNELS = [];
@@ -1290,8 +1293,20 @@ function renderAdSenseBanner() {
   return `
     <div class="panel" style="text-align:center;padding:12px;background:var(--surface2);border:1px solid var(--line);margin:16px 0;border-radius:14px">
       <div class="small muted" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Advertisement</div>
+      <div id="container-9b334f8fed4978a467614b6577623853"></div>
+      <div style="margin-top:10px">
+        <script>
+          atOptions = {
+            'key' : 'a0fcb331ae0810893390c5cc60527977',
+            'format' : 'iframe',
+            'height' : 90,
+            'width' : 728,
+            'params' : {}
+          };
+        </script>
+      </div>
       <ins class="adsbygoogle"
-           style="display:block;min-height:90px"
+           style="display:block;min-height:90px;margin-top:10px"
            data-ad-client="ca-pub-3250562534470930"
            data-ad-slot="auto"
            data-ad-format="auto"

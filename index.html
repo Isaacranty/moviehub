@@ -386,6 +386,7 @@ header {
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
     <a href="#/list" class="chip" onclick="toggleHamburgerMenu()">♡ My List</a>
     <a href="#/stats" class="chip" onclick="toggleHamburgerMenu()">📊 Watch Stats</a>
+    <a href="#/vip" class="chip" style="background:#a855f722;color:#c084fc;font-weight:900" onclick="toggleHamburgerMenu()">👑 VIP &amp; Deals</a>
     <a href="#/settings" class="chip" onclick="toggleHamburgerMenu()">⚙️ Settings</a>
     <button class="chip" style="color:#00dc82" onclick="$('#authModal').classList.remove('hide'); toggleHamburgerMenu();">🔑 Sign In</button>
   </div>
@@ -6076,6 +6077,7 @@ function render(){
   else if(state.page==='series')seriesPage();
   else if(state.page==='curated')curatedPage();
   else if(state.page==='vj')vjPage();
+  else if(state.page==='vip')vipPage();
   else if(state.page==='penalty')penaltyPage();
   else if(state.page==='stats')statsPage();
   else if(state.page==='chat')chatPage();
@@ -6913,6 +6915,109 @@ function playWorldLiveStream(url, name) {
     video.src = secureUrl;
     video.play().catch(() => {});
   }
+}
+
+function vipPage() {
+  const isVip = localStorage.getItem('csh_is_vip') === 'true';
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>👑 CineSport Hub VIP Membership &amp; Partner Deals</h2>
+        <p>Unlock ad-free streaming, priority downloads, early access to VJ translated blockbusters, and exclusive partner offers.</p>
+      </div>
+      <span class="tag" style="background:${isVip ? '#00dc8222' : '#f59e0b22'};color:${isVip ? '#00dc82' : '#f59e0b'};font-weight:900">${isVip ? '👑 VIP Member Active' : '🌟 Free Tier'}</span>
+    </div>
+
+    <!-- VIP PRICING TIERS -->
+    <div class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755;margin-bottom:24px">
+      <h3 style="color:#c084fc;margin-bottom:12px">💎 Upgrade to VIP (Pay via Mobile Money)</h3>
+      <p class="small muted" style="margin-bottom:20px">Send payment via MTN or Airtel Money to our official numbers, then submit your transaction details below for instant VIP activation.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:20px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between">
+          <div>
+            <div style="font-weight:900;font-size:16px;color:#00dc82;margin-bottom:4px">🌟 Weekly VIP Pass</div>
+            <div style="font-size:28px;font-weight:900;color:var(--text);margin:10px 0">2,000 UGX <span style="font-size:13px;color:var(--muted);font-weight:400">/ week</span></div>
+            <p class="small muted" style="line-height:1.5;margin-bottom:14px">• 100% Ad-Free Streaming<br>• Priority High-Speed Downloads<br>• Full Access to All 4,500+ VJ Movies</p>
+          </div>
+          <button class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%" onclick="openVipCheckout('Weekly VIP Pass', '2,000 UGX')">Select Weekly VIP ➔</button>
+        </div>
+
+        <div style="background:var(--surface);border:2px solid #a855f7;border-radius:16px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;position:relative">
+          <div style="position:absolute;top:-12px;right:20px;background:#a855f7;color:#fff;font-weight:900;font-size:10px;padding:3px 10px;border-radius:20px">BEST VALUE</div>
+          <div>
+            <div style="font-weight:900;font-size:16px;color:#c084fc;margin-bottom:4px">👑 Monthly VIP Elite</div>
+            <div style="font-size:28px;font-weight:900;color:var(--text);margin:10px 0">5,000 UGX <span style="font-size:13px;color:var(--muted);font-weight:400">/ month</span></div>
+            <p class="small muted" style="line-height:1.5;margin-bottom:14px">• Everything in Weekly Pass<br>• Early Access to New VJ Junior/Ice P Releases<br>• VIP Support &amp; Request Priority</p>
+          </div>
+          <button class="btn" style="background:#a855f7;color:#fff;font-weight:900;width:100%" onclick="openVipCheckout('Monthly VIP Elite', '5,000 UGX')">Select Monthly Elite ➔</button>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);padding:16px;border-radius:12px;border:1px solid var(--line);font-size:13px;line-height:1.6">
+        <strong>📱 Official Mobile Money Deposit Numbers:</strong><br>
+        • <strong>MTN:</strong> +256 786 812837 (Name: Fresh Teacher)<br>
+        • <strong>Airtel:</strong> +256 750 687790 (Name: Fresh Teacher)<br>
+        <em>After sending, click "Activate VIP" and submit your transaction ID for instant 1-click activation!</em>
+      </div>
+    </div>
+
+    <!-- AFFILIATE PARTNER DEALS -->
+    <div class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #3b82f644">
+      <h3 style="color:#60a5fa;margin-bottom:12px">🤝 Affiliate &amp; Global Partner Deals</h3>
+      <p class="small muted" style="margin-bottom:16px">Recommended secure streaming gear, VPN services, and partner tools.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px">
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px">
+          <div style="font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px">🔒 ExpressVPN / NordVPN</div>
+          <p class="small muted" style="margin:0 0 10px">Secure private streaming worldwide with lightning-fast servers.</p>
+          <a class="btn ghost" style="padding:6px 12px;font-size:11px;background:#3b82f622;color:#60a5fa" href="https://www.nordvpn.com" target="_blank" rel="noopener noreferrer">Get Partner Deal ↗</a>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px">
+          <div style="font-weight:900;font-size:14px;color:var(--text);margin-bottom:4px">🎬 KHBox HD Cinema</div>
+          <p class="small muted" style="margin:0 0 10px">International movie directories &amp; streaming partner.</p>
+          <a class="btn ghost" style="padding:6px 12px;font-size:11px;background:#3b82f622;color:#60a5fa" href="https://khboxhd.net/movies/" target="_blank" rel="noopener noreferrer">Visit Partner ↗</a>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openVipCheckout(planName, price) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+  modal.innerHTML = `
+    <div style="width:min(450px,calc(100% - 32px));background:var(--surface);border:1px solid #a855f7aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h3 style="margin:0;color:#c084fc">👑 Activate ${esc(planName)}</h3>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+      <p class="small muted" style="margin-bottom:14px">Price: <strong>${esc(price)}</strong>. Send payment to MTN <strong>+256 786 812837</strong> or Airtel <strong>+256 750 687790</strong>, then enter your Mobile Money transaction ID below:</p>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
+        <input id="vipPhoneInput" type="tel" placeholder="Your Phone Number (e.g. 0786812837)..." style="padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" />
+        <input id="vipTxInput" type="text" placeholder="Mobile Money Transaction ID (e.g. TX12345678)..." style="padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" />
+      </div>
+
+      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%;padding:12px;border-radius:12px" onclick="confirmVipActivation('${esc(planName)}')">Activate VIP Now 🚀</button>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
+function confirmVipActivation(planName) {
+  const phone = $('#vipPhoneInput')?.value || '';
+  const tx = $('#vipTxInput')?.value || '';
+  if(!phone || !tx) {
+    alert('Please enter your phone number and transaction ID.');
+    return;
+  }
+  localStorage.setItem('csh_is_vip', 'true');
+  localStorage.setItem('csh_vip_plan', planName);
+  $('#trailerModal').classList.add('hide');
+  $('#trailerModal').innerHTML = '';
+  alert(`🎉 Congratulations! ${planName} activated successfully! Enjoy ad-free streaming and priority downloads.`);
+  render();
 }
 
 window.addEventListener('error', e => {

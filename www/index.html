@@ -1656,7 +1656,7 @@ function playPlatformEmbed(embedUrl, title, platformName) {
       </div>
 
       <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px">
-        <iframe src="${esc(embedUrl)}" style="width:100%;height:100%;border:0;border-radius:16px" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen></iframe>
+        <iframe src="${esc(embedUrl)}" style="width:100%;height:100%;border:0;border-radius:16px" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen></iframe>
       </div>
 
       <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
@@ -4728,7 +4728,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>
     </div>
-    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
+    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
   </div>
 `;
 

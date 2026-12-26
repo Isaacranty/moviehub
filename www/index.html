@@ -493,7 +493,7 @@ const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 
 const SUPABASE_URL = "https://c--d391400b-aeab-4654-a525-91d398dd8ac1-prod.lovable.cloud";
 const SUPABASE_KEY = "sb_publishable_KSfUP0fbgEJqnM13aN0Aow_Nr_4Nds5";
-const supabase = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const cshSupabase = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let ALL_WORLD_CHANNELS = [];
 let GLOBAL_IPTV_CACHE = [];
@@ -5701,8 +5701,8 @@ async function handleAuthLogin() {
   if(!agree) return alert('Please agree to the Terms of Service & Privacy Policy.');
   if(!email || !password) return alert('Please enter email and password.');
 
-  if (supabase) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (cshSupabase) {
+    const { data, error } = await cshSupabase.auth.signInWithPassword({ email, password });
     if (error) {
       alert('Login failed: ' + error.message);
       return;
@@ -5750,8 +5750,8 @@ async function handleAuthRegister() {
   if(!agree) return alert('Please agree to the Terms of Service & Privacy Policy.');
   if(!email || !password) return alert('Please enter email and password.');
 
-  if (supabase) {
-    const { data, error } = await supabase.auth.signUp({ email, password });
+  if (cshSupabase) {
+    const { data, error } = await cshSupabase.auth.signUp({ email, password });
     if (error) {
       alert('Registration failed: ' + error.message);
       return;
@@ -5793,8 +5793,8 @@ async function handleGoogleSignIn() {
   const agree = window.confirm('By continuing with Google, you agree to CineSport Hub Terms of Service & Privacy Policy.');
   if (!agree) return;
 
-  if (supabase) {
-    const { error } = await supabase.auth.signInWithOAuth({
+  if (cshSupabase) {
+    const { error } = await cshSupabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.href }
     });

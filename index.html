@@ -1664,6 +1664,14 @@ async function loadVjSection(selectedVj = 'all', searchQuery = '') {
 }
 
 function playVjMovie(videoUrl, title, vjName) {
+  const userToken = localStorage.getItem('csh_token');
+  const userEmail = localStorage.getItem('csh_user_email');
+  if (!userToken || !userEmail) {
+    alert('🔒 Exclusive Member Access: Please create an account or sign in to watch Luganda VJ translated movies on CineSport Hub!');
+    $('#authModal')?.classList.remove('hide');
+    return;
+  }
+
   const modal = $('#trailerModal');
   if(!modal) return;
 

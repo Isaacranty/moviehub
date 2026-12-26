@@ -4963,101 +4963,76 @@ async function watch(id){
   const embeds = f.embeds || (f.tmdb ? getEmbedServers(f.tmdb, f.isTv) : []);
   const dlUrl = f.tmdb ? (f.isTv ? `https://vidsrc.me/embed/tv/${f.tmdb}/${state.selectedSeason}/${state.selectedEpisode}` : `https://vidsrc.me/embed/movie/${f.tmdb}`) : (embeds[0] || '#');
 
-  app.innerHTML=`<div class="detailgrid"><div>${f.poster?`<img class="detailposter" src="${esc(f.poster)}" alt="${esc(f.title)} poster">`:`<div class="poster"><div class="fallback">${esc(f.title)}</div></div>`}</div><section class="detail"><div class="eyebrow">${esc(f.kind||f.genre||'Movie')}</div><h1>${esc(f.title)}</h1><div class="small">${esc(f.year||'')} · Multi-Server Player</div>
-
-  <!-- Multi-Database Rating Badges (IMDb, Trakt, TheTVDB, Letterboxd, SIMKL, OMDb) -->
-  <div class="ratings-strip">
-    ${f.imdbRating?`<div class="rating-badge" title="IMDb Database">⭐ ${esc(f.imdbRating)}/10 IMDb</div>`:''}
-    ${f.traktRating?`<div class="rating-badge" title="Trakt.tv Platform">🔥 ${esc(f.traktRating)} Trakt</div>`:''}
-    ${f.tvdbRating?`<div class="rating-badge" title="TheTVDB Database">📺 ${esc(f.tvdbRating)} TheTVDB</div>`:''}
-    ${f.letterboxdRating?`<div class="rating-badge" title="Letterboxd Social">🎞️ ${esc(f.letterboxdRating)} Letterboxd</div>`:''}
-    ${f.simklRating?`<div class="rating-badge" title="SIMKL Tracking">📡 ${esc(f.simklRating)} SIMKL</div>`:''}
-    ${f.omdbRating?`<div class="rating-badge" title="OMDb API">🌐 ${esc(f.omdbRating)} OMDb</div>`:''}
-    ${f.rotten?`<div class="rating-badge" title="Rotten Tomatoes">🍅 ${esc(f.rotten)} Tomatoes</div>`:''}
-    ${f.metacritic?`<div class="rating-badge" title="Metacritic">Ⓜ️ ${esc(f.metacritic)} Metacritic</div>`:''}
-  </div>
-
-  <p>${esc(f.plot||'Explore this title and stream with your preferred video server.')}</p>${f.quote?`<div class="mubi-quote">${esc(f.quote)}</div>`:''}<div class="actions"><button class="btn secondary" id="saveFilm">${saved?'♥ Saved in My List':'♡ Add to My List'}</button><button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Watch Trailer</button><button class="btn secondary" id="notifyReleaseBtn" style="background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644">🔔 Notify When Available</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://www.justwatch.com/us/search?q=${encodeURIComponent(f.title)}">JustWatch Guide ↗</a><button class="btn ghost" id="shareFilm" onclick="shareFilmToSocial('${esc(f.title)}', location.href)">💬 Share</button></div><div id="movieSoundtrackContainer"></div><div id="castCreditsContainer"></div></section></div>
-
-  ${savedProgress > 10 ? `
-    <div style="background:var(--surface2);padding:14px 18px;border-radius:16px;border:1px solid #00dc8266;margin:16px 0;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 25px #0003">
-      <div>
-        <span style="color:#00dc82;font-weight:900;font-size:13px">▶ Resume Playback Position</span>
-        <div class="small muted" style="margin-top:2px">You left off at <strong>${Math.floor(savedProgress / 60)}m ${Math.floor(savedProgress % 60)}s</strong>. Continue right from where you stopped!</div>
+  app.innerHTML = `
+    <!-- 1. CINEMATIC SERIES / MOVIE HEADER -->
+    <div style="position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(135deg,#0c1017,#141c2c);border:1px solid #00dc8244;margin-bottom:24px;box-shadow:0 30px 80px #000b">
+      <div style="position:absolute;inset:0;background:url('${esc(f.poster)}') center/cover no-repeat;opacity:0.2;filter:blur(20px);transform:scale(1.1);z-index:0"></div>
+      <div style="position:relative;z-index:1;padding:clamp(20px,5vw,40px);display:flex;gap:30px;align-items:center;flex-wrap:wrap">
+        ${f.poster ? `<img src="${esc(f.poster)}" alt="${esc(f.title)}" style="width:min(220px,100%);aspect-ratio:2/3;object-fit:cover;border-radius:18px;box-shadow:0 15px 40px #000c;border:2px solid #ffffff22">` : ''}
+        <div style="flex:1;min-width:280px">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+            <span class="tag" style="background:#00dc82;color:#000;font-weight:900">${esc(f.kind || f.genre || 'Movie')}</span>
+            <span class="small muted">📅 ${esc(f.year || '2026')}</span>
+            ${f.imdbRating ? `<span class="tag" style="background:#f5c518;color:#000;font-weight:900">⭐ ${esc(f.imdbRating)} IMDb</span>` : ''}
+          </div>
+          <h1 style="font-size:clamp(24px,4vw,38px);font-weight:900;color:#fff;margin:0 0 12px;line-height:1.2">${esc(f.title)}</h1>
+          <p style="color:#d1d5db;font-size:14px;line-height:1.6;margin-bottom:20px;max-width:700px">${esc(f.plot || 'Stream in 1080p HD with multi-server support and instant downloads.')}</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:12px 24px;border-radius:14px;box-shadow:0 8px 25px #00dc8255" onclick="$('#mediaContainer').scrollIntoView({behavior:'smooth'})">▶ Watch Now</button>
+            <button class="btn secondary" style="padding:12px 20px;border-radius:14px" id="saveFilm">${saved ? '♥ Saved in My List' : '♡ Add to My List'}</button>
+            <button class="btn secondary" style="background:#f59e0b22;color:#fbbf24;border:1px solid #f59e0b44;padding:12px 20px;border-radius:14px" onclick="watchTrailer(${f.tmdb}, ${!!f.isTv}, '${esc(f.title)}')">🎬 Trailer</button>
+            <button class="btn ghost" style="padding:12px 20px;border-radius:14px" onclick="shareFilmToSocial('${esc(f.title)}', location.href)">💬 Share</button>
+          </div>
+        </div>
       </div>
-      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" onclick="resumeWatchPlayback(${savedProgress}, '${esc(embeds[0]||'')}');">Resume Watching 🚀</button>
     </div>
-  ` : ''}
 
-  <!-- Multi-Server Video Player Container + Video Quality Selector -->
-  <section class="panel">
-    <h2>Select Stream Server & Watch</h2>
+    <!-- 2. PROFESSIONAL VIDEO PLAYER STAGE -->
+    <section class="panel" style="background:#090b10;border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0;font-size:18px;color:#fff">🎬 Professional Media Player</h2>
+        ${f.isTv ? `
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="tool-chip" id="prevEpBtn">◀ Prev Ep</button>
+          <label style="color:var(--muted);font-size:12px">Season:
+            <select id="seasonSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
+              <option value="1">Season 1</option>
+            </select>
+          </label>
+          <label style="color:var(--muted);font-size:12px">Episode:
+            <select id="epSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
+              <option value="1">Episode 1</option>
+            </select>
+          </label>
+          <button class="tool-chip" id="nextEpBtn">Next Ep ▶</button>
+        </div>
+        ` : ''}
+      </div>
 
+      <div id="mediaContainer">
+        ${embeds.length ? renderPlayerStageHTML(embeds[0], f.title, dlUrl) : `<div class="empty">Stream unavailable for this title.</div>`}
+      </div>
+    </section>
+
+    <!-- 3. MODERN EPISODE BROWSER (If TV Series) -->
     ${f.isTv ? `
-    <div class="toolbar-row" id="tvControls">
-      <div class="toolbar-title">📺 Season & Episode:</div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button class="tool-chip" id="prevEpBtn">◀ Prev Ep</button>
-        <label style="color:var(--muted);font-size:12px">Season:
-          <select id="seasonSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
-            <option value="1">Season 1</option>
-          </select>
-        </label>
-        <label style="color:var(--muted);font-size:12px">Episode:
-          <select id="epSelect" style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
-            <option value="1">Episode 1</option>
-          </select>
-        </label>
-        <button class="tool-chip" id="nextEpBtn">Next Ep ▶</button>
+    <section class="panel" style="background:linear-gradient(135deg,#0c2340,#151d2c);border:1px solid #00dc8244;border-radius:24px;padding:24px;margin-bottom:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">📺 MODERN EPISODE BROWSER</span>
+          <h3 style="margin:2px 0 0;color:#fff">Season <span id="activeSeasonTitle">1</span> Episodes</h3>
+        </div>
+        <span class="tag" style="background:#00dc8222;color:#00dc82">Watched Indicators &amp; Downloads</span>
       </div>
-    </div>
+      <div id="episodesListGrid" style="display:flex;flex-direction:column;gap:12px">
+        <div class="empty"><span class="spinner"></span> Loading episodes...</div>
+      </div>
+    </section>
     ` : ''}
-    <div class="server-bar">
-      <span>📡 Video Servers & Streaming Partners:</span>
-      ${embeds.map((url, idx) => `
-        <button class="chip ${idx===0?'active':''}" data-mode="embed" data-url="${esc(url||'')}">Server ${idx + 1}</button>
-      `).join('')}
-    </div>
 
-    <div class="notice" style="margin:12px 0;display:none">
-      Video quality and subtitles are controlled by the selected external streaming provider. CineSport Hub cannot change those settings inside a cross-origin player. Use the provider's own player controls when available.
-    </div>
-
-    <!-- Subtitle Track Selector Toolbar -->
-    <div class="toolbar-row" style="margin:12px 0">
-      <div class="toolbar-title">💬 Subtitle Language:</div>
-      <div class="chips" id="subtitleLanguageChips" style="margin:0">
-        <button class="chip active" onclick="switchSubtitleTrack('off')">Off</button>
-        <button class="chip" onclick="switchSubtitleTrack('English')">🇬🇧 English</button>
-        <button class="chip" onclick="switchSubtitleTrack('Swahili')">🇰🇪 Swahili</button>
-        <button class="chip" onclick="switchSubtitleTrack('Luganda')">🇺🇬 Luganda VJ</button>
-        <button class="chip" onclick="switchSubtitleTrack('French')">🇫🇷 French</button>
-        <button class="chip" onclick="switchSubtitleTrack('Spanish')">🇪🇸 Spanish</button>
-        <button class="chip" onclick="switchSubtitleTrack('Arabic')">🇸🇦 Arabic</button>
-      </div>
-    </div>
-
-    <!-- Custom Subtitle File Uploader -->
-    <div class="toolbar-row" style="margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <span class="small muted">Upload Subtitle (.srt / .vtt):</span>
-      <label class="btn secondary" style="padding:6px 12px;font-size:12px;cursor:pointer;margin:0">
-        📂 Choose File <input type="file" accept=".srt,.vtt" style="display:none" onchange="loadCustomSubtitleFile(event)">
-      </label>
-      <span id="customSubStatus" class="small muted">No custom subtitle loaded</span>
-    </div>
-
-    <!-- Video Resolution & Quality Selector Toolbar -->
-    <div class="toolbar-row" style="margin:12px 0">
-      <div class="toolbar-title">🎚️ Resolution & Quality:</div>
-      <div class="chips" id="streamQualityChips" style="margin:0">
-        <button class="chip active" data-quality="auto">Auto (Adaptive)</button>
-        <button class="chip" data-quality="4k">4K Ultra HD</button>
-        <button class="chip" data-quality="1080p">1080p Full HD</button>
-        <button class="chip" data-quality="720p">720p HD</button>
-        <button class="chip" data-quality="480p">480p SD</button>
-        <button class="chip" data-quality="360p">360p Data Saver</button>
-      </div>
-    </div>
+    <!-- 4. MORE TO DISCOVER -->
+    ${recommended.length ? grid('🔥 Similar Series & Recommended Movies', recommended, 'Hand-picked recommendations based on this title.') : ''}
+  `;
 
     <!-- Advanced Player Controls: Aspect Ratio & Speed Selector -->
     <div class="toolbar-row" style="margin:12px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">

@@ -1641,13 +1641,44 @@ Enjoy watching ${cleanTitle}!
   }, 1000);
 }
 
+function playPlatformEmbed(embedUrl, title, platformName) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(1000px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🎬 IN-APP SERVER EMBED · ${esc(platformName || 'Server')}</span>
+          <h2 style="margin:2px 0 0;color:#fff">${esc(title || platformName || 'Streaming Server')}</h2>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px">
+        <iframe src="${esc(embedUrl)}" style="width:100%;height:100%;border:0;border-radius:16px" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" allowfullscreen></iframe>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn secondary" style="padding:10px 20px;border-radius:10px" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">Close Player ✕</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+}
+
 function startNativeBrowserDownload(videoUrl, title, includeSubtitles = true) {
   if (!videoUrl) return;
   const fileName = (title || 'Movie').replace(/[^a-zA-Z0-9\s_-]/g, '') + '.mp4';
 
-  const downloadUrl = videoUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(videoUrl)}` : videoUrl;
+  let downloadUrl = videoUrl;
+  if (videoUrl.includes('embed') || videoUrl.includes('vidsrc') || videoUrl.includes('autoembed')) {
+    downloadUrl = `${BACKEND_URL}/api/stream/download/movie?url=${encodeURIComponent(videoUrl)}&title=${encodeURIComponent(title)}`;
+  } else if (videoUrl.startsWith('http://')) {
+    downloadUrl = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(videoUrl)}`;
+  }
 
-  // 1. Download Video
+  // 1. Download Video via Native Browser Download Manager
   const a = document.createElement('a');
   a.style.display = 'none';
   a.href = downloadUrl;
@@ -4697,7 +4728,7 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
         <button class="sleek-btn primary" onclick="const p=$('#embedPlayer'); if(p.requestFullscreen) p.requestFullscreen(); else if(p.webkitRequestFullscreen) p.webkitRequestFullscreen(); else if(p.msRequestFullscreen) p.msRequestFullscreen();">⛶ Fullscreen</button>
       </div>
     </div>
-    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
+    <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}"></iframe>
   </div>
 `;
 

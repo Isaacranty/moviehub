@@ -457,6 +457,7 @@ header {
 'use strict';
 // NOTE: This key is visible to every site visitor. Move TMDB requests behind a server-side proxy before public deployment.
 // SECURITY: this browser-side TMDB key is visible to visitors. For production, move TMDB requests behind a server-side proxy; a static HTML file cannot keep this key secret.
+const NO_POSTER_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450' viewBox='0 0 300 450'%3E%3Crect width='300' height='450' fill='%231f2937'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2300dc82' font-family='sans-serif' font-size='20' font-weight='bold'%3ECineSport Hub%3C/text%3E%3C/svg%3E";
 const TMDB_API_KEY = '0b534706b58a942991f39348489b67e7';
 
 let ALL_WORLD_CHANNELS = [];
@@ -1270,7 +1271,7 @@ function renderLugandaVjShelf() {
         ${vjMovies.map(m => `
           <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
             <div class="poster">
-              <img src="${esc(m.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(m.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+              <img src="${esc(m.thumbnail || NO_POSTER_SVG)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=NO_POSTER_SVG;">
               <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
             </div>
             <div class="movie-title">${esc(m.title)}</div>
@@ -1574,7 +1575,7 @@ async function loadVjSection(selectedVj = 'all', searchQuery = '') {
   container.innerHTML = filtered.slice(0, 100).map(m => `
     <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
       <div class="poster">
-        <img src="${esc(m.thumbnail || 'https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg')}" alt="${esc(m.title)}" loading="lazy" onerror="this.src='https://image.tmdb.org/t/p/w500/edv5CZvWj09upO2SS2P1AOzO3L0.jpg'">
+        <img src="${esc(m.thumbnail || NO_POSTER_SVG)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=NO_POSTER_SVG;">
         <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
       </div>
       <div class="movie-title">${esc(m.title)}</div>

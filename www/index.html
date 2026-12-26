@@ -34,27 +34,6 @@
     return null;
   };
 
-  // Enterprise Source Code Protection (Bypassed if dev mode is active)
-  const isDevMode = localStorage.getItem('csh_dev_mode') === 'true' || window.location.search.includes('dev=true');
-
-  if (!isDevMode) {
-    document.addEventListener('contextmenu', function(e) {
-      e.preventDefault();
-      return false;
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (
-        e.keyCode === 123 || // F12
-        (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) ||
-        (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 80))
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-      }
-    });
-  }
 })();
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3250562534470930" crossorigin="anonymous"></script>

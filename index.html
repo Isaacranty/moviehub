@@ -1303,16 +1303,22 @@ function renderLugandaVjShelf() {
 }
 
 function renderAdSenseBanner() {
+  setTimeout(() => {
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch(e) {}
+  }, 100);
+
   return `
     <div class="panel" style="text-align:center;padding:12px;background:var(--surface2);border:1px solid var(--line);margin:16px 0;border-radius:14px">
       <div class="small muted" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Advertisement</div>
       <div id="container-9b334f8fed4978a467614b6577623853"></div>
       <ins class="adsbygoogle"
-           style="display:block;min-height:90px;margin-top:10px"
+           style="display:block; text-align:center; margin-top:10px;"
+           data-ad-layout="in-article"
+           data-ad-format="fluid"
            data-ad-client="ca-pub-3250562534470930"
-           data-ad-slot="auto"
-           data-ad-format="auto"
-           data-full-width-responsive="true"></ins>
+           data-ad-slot="3391960682"></ins>
     </div>
   `;
 }
@@ -7007,12 +7013,6 @@ function openVipCheckout(planName, price) {
         <input id="vipPhoneInput" type="tel" placeholder="Your Phone Number (e.g. 0743836859)..." style="padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" />
         <input id="vipTxInput" type="text" placeholder="Mobile Money Transaction ID (e.g. TX12345678)..." style="padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" />
       </div>
-
-      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%;padding:12px;border-radius:12px" onclick="confirmVipActivation('${esc(planName)}')">Activate VIP Now 🚀</button>
-    </div>
-  `;
-  modal.classList.remove('hide');
-}
 
       <button class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%;padding:12px;border-radius:12px" onclick="confirmVipActivation('${esc(planName)}')">Activate VIP Now 🚀</button>
     </div>

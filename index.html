@@ -7049,6 +7049,95 @@ function confirmVipActivation(planName) {
   render();
 }
 
+let midRollTimer = null;
+let watchTimeSeconds = 0;
+const AD_INTERVAL_SECONDS = 15 * 60; // 15 minutes
+
+function startMidRollAdTimer() {
+  const isVip = localStorage.getItem('csh_is_vip') === 'true';
+  if (isVip) return; // VIP users enjoy 100% ad-free streaming!
+
+  if (midRollTimer) clearInterval(midRollTimer);
+  watchTimeSeconds = 0;
+
+  midRollTimer = setInterval(() => {
+    const video = $('video');
+    const isModalOpen = !$('#trailerModal')?.classList.contains('hide');
+    const isWatchPage = state.page === 'watch';
+
+    if ((video && !video.paused) || isModalOpen || isWatchPage) {
+      watchTimeSeconds++;
+      if (watchTimeSeconds >= AD_INTERVAL_SECONDS) {
+        watchTimeSeconds = 0;
+        triggerMidRollAdBreak();
+      }
+    }
+  }, 1000);
+}
+
+function triggerMidRollAdBreak() {
+  const video = $('video');
+  if (video) video.pause();
+
+  const modal = $('#trailerModal');
+  if (!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(600px,calc(100% - 32px));background:var(--surface);border:2px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e;text-align:center">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span style="color:#00dc82;font-weight:900;font-size:12px">⏱️ SPONSORED MID-ROLL AD BREAK (Every 15 Mins)</span>
+        <button id="adCloseBtn" class="btn secondary" style="padding:4px 12px;font-size:12px" disabled>Ad in 5s...</button>
+      </div>
+
+      <div style="background:var(--surface2);padding:20px;border-radius:16px;border:1px solid var(--line);margin-bottom:20px;min-height:160px;display:grid;place-items:center">
+        ${renderAdSenseBanner()}
+      </div>
+
+      <p class="small muted" style="margin-bottom:16px">Supporting our sponsors keeps CineSport Hub free for everyone! (Upgrade to VIP for ad-free streaming)</p>
+
+      <button id="resumeMovieBtn" class="btn" style="background:#00dc82;color:#000;font-weight:900;width:100%;padding:12px;border-radius:12px;opacity:0.5;pointer-events:none" onclick="resumeMovieAfterAd()">Continue Watching ▶</button>
+    </div>
+  `;
+  modal.classList.remove('hide');
+
+  let countdown = 5;
+  const closeBtn = $('#adCloseBtn');
+  const resumeBtn = $('#resumeMovieBtn');
+
+  const timer = setInterval(() => {
+    countdown--;
+    if (countdown > 0) {
+      if (closeBtn) closeBtn.textContent = `Ad in ${countdown}s...`;
+    } else {
+      clearInterval(timer);
+      if (closeBtn) closeBtn.textContent = 'Skip Ad ✕';
+      if (closeBtn) {
+        closeBtn.disabled = false;
+        closeBtn.onclick = () => resumeMovieAfterAd();
+      }
+      if (resumeBtn) {
+        resumeBtn.style.opacity = '1';
+        resumeBtn.style.pointerEvents = 'auto';
+      }
+    }
+  }, 1000);
+}
+
+function resumeMovieAfterAd() {
+  const modal = $('#trailerModal');
+  if (modal) {
+    modal.classList.add('hide');
+    modal.innerHTML = '';
+  }
+  const video = $('video');
+  if (video) video.play().catch(() => {});
+  startMidRollAdTimer();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  startMidRollAdTimer();
+});
+
 window.addEventListener('error', e => {
   if (e.message && (e.message.includes('insertBefore') || e.message.includes('appendChild') || e.message.includes('removeChild') || e.message.includes('extension'))) {
     e.preventDefault();

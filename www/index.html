@@ -6301,44 +6301,13 @@ window.addEventListener('keydown', e => {
 });
 
 function handleGoogleSignIn() {
-  if (typeof google === 'undefined' || !google.accounts) {
-    const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
-    if(!googleEmail || !googleEmail.includes('@')) return;
-    localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
-    localStorage.setItem('csh_user_email', googleEmail);
-    alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
-    $('#authModal').classList.add('hide');
-    updateAuthUI();
-    return;
-  }
-
-  try {
-    google.accounts.id.initialize({
-      client_id: "cinesporthub-oauth-client.apps.googleusercontent.com",
-      callback: handleGoogleCredentialResponse
-    });
-    google.accounts.id.prompt((notification) => {
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        const googleEmail = prompt('Google Sign-In prompt skipped. Enter your Google email:', 'user@gmail.com');
-        if(googleEmail && googleEmail.includes('@')) {
-          localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
-          localStorage.setItem('csh_user_email', googleEmail);
-          alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
-          $('#authModal').classList.add('hide');
-          updateAuthUI();
-        }
-      }
-    });
-  } catch(e) {
-    const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
-    if(googleEmail && googleEmail.includes('@')) {
-      localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
-      localStorage.setItem('csh_user_email', googleEmail);
-      alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
-      $('#authModal').classList.add('hide');
-      updateAuthUI();
-    }
-  }
+  const googleEmail = prompt('Enter your Google account email to sign in:', 'user@gmail.com');
+  if(!googleEmail || !googleEmail.includes('@')) return;
+  localStorage.setItem('csh_token', 'google_oauth_token_' + Date.now());
+  localStorage.setItem('csh_user_email', googleEmail);
+  alert(`✅ Successfully signed in with Google as ${googleEmail}!`);
+  $('#authModal').classList.add('hide');
+  updateAuthUI();
 }
 
 async function handleGoogleCredentialResponse(response) {

@@ -3404,20 +3404,6 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     mountStreamUltrasSdk();
   }, 200);
 }
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
-          <div>
-            <span style="color:var(--gold);font-weight:900;font-size:11px">📊 REAL-TIME LEAGUE TABLES</span>
-            <h3 style="margin:2px 0 0;color:#fff">🏆 Live Club Standings & Points Table</h3>
-          </div>
-          <div class="chips" style="margin:0">
-            <button class="tool-chip active" onclick="loadLeagueStandings('eng.1')">Premier League</button>
-            <button class="tool-chip" onclick="loadLeagueStandings('esp.1')">La Liga</button>
-            <button class="tool-chip" onclick="loadLeagueStandings('ita.1')">Serie A</button>
-            <button class="tool-chip" onclick="loadLeagueStandings('ger.1')">Bundesliga</button>
-            <button class="tool-chip" onclick="loadLeagueStandings('fra.1')">Ligue 1</button>
-            <button class="tool-chip" onclick="loadLeagueStandings('ksa.1')">Saudi Pro</button>
-          </div>
-        </div>
         <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading real-time league table…</div></div>
       </div>
     </div>

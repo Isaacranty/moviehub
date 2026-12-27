@@ -2484,6 +2484,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
   const matchTitle = `${homeName} vs ${awayName}`;
   const candidates = discoverServerForMatch(homeName, awayName, leagueName);
+  const initialUrl = candidates[0]?.url ? (candidates[0].url.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(candidates[0].url)}` : candidates[0].url) : 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p';
 
   modal.innerHTML = `
     <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
@@ -2509,7 +2510,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
           <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
           <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
         </div>
-        <iframe id="activeWidePlayerFrame" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
+        <iframe id="activeWidePlayerFrame" src="${esc(initialUrl)}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
       </div>
 
       <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->
@@ -2517,7 +2518,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
             <span class="small muted">Active Broadcast Channel:</span>
-            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">Resolving...</strong>
+            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${esc(candidates[0]?.name || 'StreamUltrasHQ Live HD')}</strong>
           </div>
           <span class="small muted">${esc(leagueName)}</span>
         </div>
@@ -2589,10 +2590,11 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
   const overlay = $('#streamLoadingOverlay');
 
   if(iframe && selected) {
-    iframe.src = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(selected.url)}`;
+    const finalUrl = selected.url.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(selected.url)}` : selected.url;
+    iframe.src = finalUrl;
     if(chanNameEl) chanNameEl.textContent = selected.name;
     if(overlay) {
-      setTimeout(() => overlay.style.display = 'none', 800);
+      setTimeout(() => overlay.style.display = 'none', 300);
     }
   }
 }
@@ -2604,10 +2606,12 @@ function switchWideStreamServer(streamUrl, channelName) {
 
   if(overlay) overlay.style.display = 'flex';
   if(iframe) {
-    iframe.src = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}`;
+    const finalUrl = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
+    iframe.src = finalUrl;
     if(chanNameEl) chanNameEl.textContent = channelName;
-    setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 700);
+    setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 400);
   }
+}
 }
 
 function sendFanZoneMessage(matchTitle) {

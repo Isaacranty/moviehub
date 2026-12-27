@@ -3404,23 +3404,6 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     mountStreamUltrasSdk();
   }, 200);
 }
-        <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading real-time league table…</div></div>
-      </div>
-    </div>
-  `;
-
-  const select = $('#footballLeague');
-  if(select) {
-    select.innerHTML = `<option value="all" ${!state.league || state.league==='all'?'selected':''}>🌍 All Worldwide Leagues</option>` +
-      Object.entries(POPULAR_LEAGUES_JS).map(([code, name]) => `<option value="${esc(code)}" ${state.league===code?'selected':''}>${esc(name)}</option>`).join('');
-  }
-
-  const refresh = () => { state.league = select.value || 'all'; loadFootballScores(state.league, $('#footballScores'), 50); };
-  if($('#refreshFootball')) $('#refreshFootball').onclick = refresh;
-  if(select) select.onchange = refresh;
-  refresh();
-  loadLeagueStandings('eng.1');
-}
 
 function watchMatchLive(homeName, awayName, leagueName) {
   const matchTitle = `${homeName} vs ${awayName}`;

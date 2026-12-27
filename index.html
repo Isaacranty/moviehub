@@ -3310,64 +3310,80 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>🏆 CineSport Sports Centre — Global Sports Hub</h2>
-        <p>Live scores, fixtures, standings, and IPTV streams across global sports.</p>
+        <h2>🏆 StreamUltras Sports Centre &amp; Live TV</h2>
+        <p>Official live sports broadcasting channels, fixtures, standings, and IPTV streams.</p>
       </div>
     </div>
 
-    <!-- CINESPORT SPORTS CENTRE CATEGORY NAV TABS -->
-    <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
+    <!-- STREAMULTRAS SPORTS CATEGORY TABS -->
+    <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244;margin-bottom:20px">
       <div class="chips" style="margin:0">
-        <button class="tool-chip ${currentSportsCategory==='football'?'active':''}" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football</button>
-        <button class="tool-chip ${currentSportsCategory==='ultratv'?'active':''}" data-sports-cat="ultratv" onclick="filterSportsCategory('ultratv')">📺 Live Ultra TV</button>
-        <button class="tool-chip ${currentSportsCategory==='topscorers'?'active':''}" data-sports-cat="topscorers" onclick="filterSportsCategory('topscorers')">🥇 Top Scorers</button>
-        <button class="tool-chip ${currentSportsCategory==='fanzone'?'active':''}" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Live Fan Zone Chat</button>
-        <button class="tool-chip ${currentSportsCategory==='basketball'?'active':''}" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
-        <button class="tool-chip ${currentSportsCategory==='f1'?'active':''}" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>
-        <button class="tool-chip ${currentSportsCategory==='tennis'?'active':''}" data-sports-cat="tennis" onclick="filterSportsCategory('tennis')">🎾 Tennis</button>
-        <button class="tool-chip ${currentSportsCategory==='cricket'?'active':''}" data-sports-cat="cricket" onclick="filterSportsCategory('cricket')">🏏 Cricket</button>
-        <button class="tool-chip" data-sports-cat="tv" onclick="filterSportsCategory('tv')">📺 Sports TV Directory</button>
+        <button class="tool-chip active" data-sports-cat="ultratv" onclick="filterSportsCategory('ultratv')">📺 Live Ultra TV</button>
+        <button class="tool-chip" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football Scores</button>
+        <button class="tool-chip" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
+        <button class="tool-chip" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>
+        <button class="tool-chip" data-sports-cat="tennis" onclick="filterSportsCategory('tennis')">🎾 Tennis</button>
+        <button class="tool-chip" data-sports-cat="cricket" onclick="filterSportsCategory('cricket')">🏏 Cricket</button>
+        <button class="tool-chip" data-sports-cat="topscorers" onclick="filterSportsCategory('topscorers')">🥇 Top Scorers</button>
+        <button class="tool-chip" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Fan Chat</button>
       </div>
     </div>
 
     <div id="sportsMainContentPanel">
-      <!-- FOOTBALL STATUS FILTER TABS -->
-      <div class="panel" style="background:var(--surface2)">
-        <div class="chips" style="margin:0 0 14px">
-          <button class="tool-chip ${currentFootballFilter==='all'?'active':''}" data-football-tab="all" onclick="filterFootballTab('all')">🌟 All Matches</button>
-          <button class="tool-chip ${currentFootballFilter==='live'?'active':''}" data-football-tab="live" onclick="filterFootballTab('live')">🔴 Live Now</button>
-          <button class="tool-chip ${currentFootballFilter==='upcoming'?'active':''}" data-football-tab="upcoming" onclick="filterFootballTab('upcoming')">🚀 Upcoming</button>
-          <button class="tool-chip ${currentFootballFilter==='finished'?'active':''}" data-football-tab="finished" onclick="filterFootballTab('finished')">✅ Finished / Results</button>
-        </div>
-        <div class="formrow" style="margin:0 0 10px">
-          <label for="footballLeague" style="align-self:center;color:var(--muted);font-weight:800">Competition:</label>
-          <select id="footballLeague"><option value="all">🌍 Loading Worldwide Leagues...</option></select>
-          <button class="btn" style="background:var(--red)" id="refreshFootball">Refresh Scores</button>
-        </div>
-        <div class="formrow" style="margin:0 0 10px">
-          <input id="footballTeamSearch" type="search" placeholder="Search teams (e.g. Arsenal, Real Madrid, Al Nassr)..." style="padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);flex:1" oninput="filterFootballTeamSearch(this.value)" />
-          <button class="btn secondary" style="padding:8px 14px;background:#3b82f622;color:#60a5fa;border:1px solid #3b82f644" onclick="saveMatchReminderAlert()">🔔 Set Match Alert</button>
-        </div>
-        <div class="formrow" style="margin:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:800;color:var(--gold)">📅 Date (EAT):</span>
-          <button class="tool-chip ${state.dateSelection==='yesterday'?'active':''}" onclick="state.dateSelection='yesterday'; footballPage();">Yesterday</button>
-          <button class="tool-chip ${(!state.dateSelection || state.dateSelection==='today')?'active':''}" onclick="state.dateSelection='today'; footballPage();">Today</button>
-          <button class="tool-chip ${state.dateSelection==='tomorrow'?'active':''}" onclick="state.dateSelection='tomorrow'; footballPage();">Tomorrow</button>
+      <div class="sectionhead" style="margin-bottom:14px">
+        <div>
+          <h2>📺 StreamUltrasHQ Live Sports TV Channels</h2>
+          <p>Watch official live sports broadcasting channels in HD &amp; 4K (ESPN, Sky Sports, MUTV, NBA TV, Fox Sports, BeIN Sports, and more).</p>
         </div>
       </div>
-
-      <!-- AUTOMATIC MATCH HIGHLIGHTS VIDEO HUB -->
-      <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
-        <h3 style="margin:0 0 12px;color:#60a5fa;font-size:16px">🎥 Automatic Match Video Highlights</h3>
-        <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading automatic match highlights…</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px">
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">ESPN News HD</div>
+          <div data-su-tv="espnews-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Sky Sports News</div>
+          <div data-su-tv="sky-sports-news" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Premier Sports 1</div>
+          <div data-su-tv="premier-sports-1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">MUTV (Manchester United)</div>
+          <div data-su-tv="mutv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">NBA TV HD</div>
+          <div data-su-tv="nba-tv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Fox Sports 1</div>
+          <div data-su-tv="fox-sports-1-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">BeIN Sports Xtra</div>
+          <div data-su-tv="beinsportsxtra" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Tennis Channel HD</div>
+          <div data-su-tv="tennis-channel-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">DAZN F1 (Formula 1)</div>
+          <div data-su-tv="dazn-f1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Real Madrid TV</div>
+          <div data-su-tv="real-madrid-tv-english" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
       </div>
-
-      <div class="panel">
-        <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading worldwide fixtures…</div></div>
-      </div>
-
-      <!-- LIVE LEAGUE STANDINGS & POINTS TABLES -->
-      <div class="panel" style="background:var(--surface2);margin-top:20px">
+    </div>
+  `;
+  setTimeout(() => {
+    mountStreamUltrasSdk();
+  }, 200);
+}
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
           <div>
             <span style="color:var(--gold);font-weight:900;font-size:11px">📊 REAL-TIME LEAGUE TABLES</span>

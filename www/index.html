@@ -2975,6 +2975,16 @@ function renderFootballFilteredEvents() {
   const homeContainer = $('#homeScores');
   const sportsContainer = $('#footballScores');
 
+  const tickerContainer = $('#streamUltrasTickerContainer');
+  const heroContainer = $('#streamUltrasHeroContainer');
+
+  if (tickerContainer && typeof renderStreamUltrasTicker === 'function') {
+    tickerContainer.innerHTML = renderStreamUltrasTicker();
+  }
+  if (heroContainer && typeof renderStreamUltrasHero === 'function') {
+    heroContainer.innerHTML = renderStreamUltrasHero();
+  }
+
   let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : FALLBACK_FOOTBALL_MATCHES;
   if(currentFootballFilter === 'live') {
     events = events.filter(e => e.status?.type?.state === 'in');

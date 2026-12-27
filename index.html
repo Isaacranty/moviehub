@@ -3306,20 +3306,190 @@ async function loadLeagueStandings(leagueCode = 'eng.1') {
   }
 }
 
+function renderStreamUltrasTicker() {
+  const matches = allFootballEvents.length ? allFootballEvents.slice(0, 6) : FALLBACK_FOOTBALL_MATCHES;
+  return `
+    <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px;scrollbar-width:none">
+      ${matches.map(e => {
+        const [home, away] = matchSides(e);
+        const live = e.status?.type?.state === 'in';
+        const hName = (home.team?.displayName || 'ARS').slice(0, 3).toUpperCase();
+        const aName = (away.team?.displayName || 'CHE').slice(0, 3).toUpperCase();
+        const scoreStr = live ? `${home.score ?? 0} - ${away.score ?? 0}` : 'vs';
+        const minuteStr = e.status?.type?.shortDetail || '78\'';
+
+        return `
+          <div style="background:#121c2f;border:1px solid ${live ? '#00dc82aa' : '#263653'};border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer;flex-shrink:0" onclick="autoLaunchBestMatchStream('${esc(home.team?.displayName || 'Home')}','${esc(away.team?.displayName || 'Away')}','${esc(e._leagueName || 'League')}')">
+            <span style="color:${live ? '#00dc82' : '#9ba8bc'};font-size:10px;font-weight:900">${live ? '• LIVE • ' + minuteStr : '• UPCOMING •'}</span>
+            <span style="font-weight:900;font-size:13px;color:#fff">${hName} ${scoreStr} ${aName}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderStreamUltrasHero() {
+  const main = allFootballEvents[0] || FALLBACK_FOOTBALL_MATCHES[0];
+  const [home, away] = matchSides(main);
+  const hName = home.team?.displayName || 'ARSENAL';
+  const aName = away.team?.displayName || 'CHELSEA';
+  const hLogo = home.team?.logo || 'https://a.espncdn.com/i/teamlogos/soccer/500/359.png';
+  const aLogo = away.team?.logo || 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png';
+  const live = main.status?.type?.state === 'in';
+  const minute = main.status?.type?.shortDetail || '64:12';
+  const score = live ? `${home.score ?? 2} - ${away.score ?? 1}` : 'VS';
+  const league = main._leagueName || 'PREMIER LEAGUE';
+
+  return `
+    <div style="position:relative;width:100%;min-height:380px;border-radius:24px;overflow:hidden;margin-bottom:24px;border:2px solid #00dc82aa;box-shadow:0 0 50px rgba(0,220,130,0.25), 0 25px 70px #000e;background:linear-gradient(90deg, #0b1220 40%, rgba(11,18,32,0.5) 100%), url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;display:flex;align-items:center;padding:clamp(20px,4vw,40px)">
+      <div style="max-width:520px;z-index:2">
+        <div style="color:#00dc82;font-weight:900;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px">${esc(league)} • MATCHDAY 22</div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <img src="${esc(hLogo)}" style="width:48px;height:48px;object-fit:contain" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>'">
+          <h1 style="font-size:clamp(26px,4vw,44px);font-weight:900;color:#fff;margin:0;line-height:1.05;letter-spacing:-1px">${esc(hName)} <span style="font-size:20px;color:var(--muted);font-weight:400">vs</span> ${esc(aName)}</h1>
+          <img src="${esc(aLogo)}" style="width:48px;height:48px;object-fit:contain" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>'">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap">
+          <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-weight:900;font-size:12px;padding:6px 14px;border-radius:999px">🟢 LIVE • ${esc(minute)}</span>
+          <span style="font-size:32px;font-weight:900;color:#fff;letter-spacing:2px">${esc(score)}</span>
+        </div>
+
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:12px 28px;border-radius:12px;font-size:14px;box-shadow:0 8px 25px #00dc8266;display:flex;align-items:center;gap:8px" onclick="autoLaunchBestMatchStream('${esc(hName)}','${esc(aName)}','${esc(league)}')">▶ WATCH LIVE • HD 4K</button>
+          <span class="small" style="color:var(--muted);font-weight:800">👥 1.8M WATCHING</span>
+        </div>
+
+        <div class="small muted" style="font-size:11px">English Commentary • Multi-Cam Stream • Ultra Low Latency</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStreamUltrasGrid() {
+  const matches = allFootballEvents.length ? allFootballEvents.slice(0, 6) : FALLBACK_FOOTBALL_MATCHES;
+  return `
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="margin:0;font-size:18px;color:#fff;display:flex;align-items:center;gap:8px">🔥 POPULAR LIVE STREAMING</h3>
+          <span class="small muted">Live HD Feeds</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+          ${matches.map(e => {
+            const [home, away] = matchSides(e);
+            const title = `${home.team?.displayName || 'Home'} vs ${away.team?.displayName || 'Away'}`;
+            const live = e.status?.type?.state === 'in';
+
+            return `
+              <div style="background:#121c2f;border:1px solid #263653;border-radius:16px;overflow:hidden;cursor:pointer;transition:all 0.3s ease" onclick="autoLaunchBestMatchStream('${esc(home.team?.displayName || 'Home')}','${esc(away.team?.displayName || 'Away')}','${esc(e._leagueName || 'League')}')">
+                <div style="position:relative;aspect-ratio:16/9;background:url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop') center/cover no-repeat">
+                  <span class="tag" style="position:absolute;top:10px;right:10px;background:${live?'#00dc82':'#3b82f6'};color:${live?'#000':'#fff'};font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">${live?'🟢 LIVE':'UPCOMING'}</span>
+                  <div style="position:absolute;bottom:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center">
+                    <span class="frosted-pill" style="font-size:11px">${esc(e._leagueName || 'Soccer')}</span>
+                  </div>
+                </div>
+                <div style="padding:12px">
+                  <div style="font-weight:900;font-size:14px;color:#fff;margin-bottom:4px">${esc(title)}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)">
+                    <span>${esc(kickoffText(e))}</span>
+                    <strong style="color:#00dc82">▶ Stream HD</strong>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: LIVE MATCH STATS -->
+      <div style="background:#121c2f;border:1px solid #263653;border-radius:20px;padding:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="margin:0;font-size:15px;color:#fff;display:flex;align-items:center;gap:6px">📊 MATCH STATS</h3>
+          <span class="tag" style="background:#00dc8222;color:#00dc82;font-weight:900;font-size:10px">LIVE</span>
+        </div>
+
+        <div style="font-weight:800;font-size:12px;color:var(--gold);margin-bottom:12px">Overview</div>
+
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px">
+            <span>Possession</span>
+            <span style="color:#00dc82">54% - 46%</span>
+          </div>
+          <div style="height:6px;background:#18243b;border-radius:3px;overflow:hidden;display:flex">
+            <div style="width:54%;background:#00dc82"></div>
+            <div style="width:46%;background:#3b82f6"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px">
+            <span>Shots</span>
+            <span style="color:#00dc82">12 - 9</span>
+          </div>
+          <div style="height:6px;background:#18243b;border-radius:3px;overflow:hidden;display:flex">
+            <div style="width:57%;background:#00dc82"></div>
+            <div style="width:43%;background:#3b82f6"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px">
+            <span>Corners</span>
+            <span style="color:#00dc82">6 - 4</span>
+          </div>
+          <div style="height:6px;background:#18243b;border-radius:3px;overflow:hidden;display:flex">
+            <div style="width:60%;background:#00dc82"></div>
+            <div style="width:40%;background:#3b82f6"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px;padding-top:14px;border-top:1px solid #263653">
+          <div style="font-weight:800;font-size:12px;color:var(--gold);margin-bottom:10px">🏆 Points Table Standings</div>
+          <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading standings...</div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 async function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
-    <nav class="side-rail" aria-label="Sections">
-      <a href="#/football" title="Match centre" aria-label="Match centre" onclick="event.preventDefault(); goSection('featuredMatch')">🏟️</a><a href="#/football" title="Live and next" aria-label="Live and next" onclick="event.preventDefault(); goSection('liveColumn')">🔴</a><a href="#/football" title="League table" aria-label="League table" onclick="event.preventDefault(); goSection('leagueStandingsContainer')">📊</a><a href="#/football" title="Fixtures and results" aria-label="Fixtures and results" onclick="event.preventDefault(); goSection('footballScores')">📅</a>
-    </nav>
-    <div class="chips sport-bar">
-        ${[['ultratv','📺 Live Ultra TV'], ['football','⚽ Football'], ['basketball','🏀 Basketball'], ['f1','🏎️ Formula 1'], ['tennis','🎾 Tennis'], ['cricket','🏏 Cricket'], ['topscorers','🥇 Top Scorers'], ['fanzone','💬 Fan Chat']]
-          .map(([key, label]) => `<button class="tool-chip ${key==='ultratv'?'active':''}" data-sports-cat="${key}" onclick="filterSportsCategory('${key}')">${label}</button>`).join('')}
+    <!-- STREAMULTRAS TOP LIVE MATCH TICKER -->
+    <div id="streamUltrasTickerContainer">${renderStreamUltrasTicker()}</div>
+
+    <!-- STREAMULTRAS BRAND NAVIGATION BAR -->
+    <div class="panel" style="background:#121c2f;border:1px solid #00dc8244;margin-bottom:20px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <a class="brand" href="#/football" style="display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;color:#fff">
+          <span style="color:#00dc82;font-size:22px">⚡</span> STREAM<b style="color:#00dc82">ULTRAS</b>
+        </a>
+        <div class="chips" style="margin:0">
+          <button class="tool-chip active" onclick="goSport('football')">Live Matches</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('eng.1')">Leagues</button>
+          <button class="tool-chip" onclick="filterSportsCategory('fanzone')">Schedule</button>
+          <button class="tool-chip" onclick="filterSportsCategory('ultratv')">Channels</button>
+          <button class="tool-chip" onclick="filterSportsCategory('topscorers')">Replays</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <input type="search" placeholder="Search matches..." style="padding:6px 12px;border-radius:999px;background:#18243b;border:1px solid #263653;color:#fff;font-size:12px" oninput="filterFootballTeamSearch(this.value)" />
+        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-weight:900;padding:5px 12px;border-radius:999px;font-size:11px">🟢 LIVE</span>
+      </div>
     </div>
-    <div id="sportsMainContentPanel"></div>
+
+    <!-- MAIN STREAMULTRAS HERO STADIUM SHOWCASE -->
+    <div id="streamUltrasHeroContainer">${renderStreamUltrasHero()}</div>
+
+    <!-- POPULAR LIVE STREAMING GRID & MATCH STATS SIDEBAR -->
+    <div id="sportsMainContentPanel">${renderStreamUltrasGrid()}</div>
   `;
-  currentSportsCategory = 'ultratv';
-  document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.toggle('active', b.dataset.sportsCat === 'ultratv'));
-  filterSportsCategory('ultratv');
+
+  loadFootballScores('all', $('#footballScores'), 20);
+  loadLeagueStandings('eng.1');
 }
 
 function watchMatchLive(homeName, awayName, leagueName) {

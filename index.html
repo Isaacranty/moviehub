@@ -3312,6 +3312,15 @@ function matchSides(e){
   return [c.find(t => t.homeAway === 'home') || c[0] || {}, c.find(t => t.homeAway === 'away') || c[1] || {}];
 }
 
+function kickoffText(e){
+  if (!e || !e.date) return 'Schedule unavailable';
+  try {
+    return new Date(e.date).toLocaleString('en-GB', { timeZone:'Africa/Kampala', weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) + ' EAT';
+  } catch(err) {
+    return 'Schedule unavailable';
+  }
+}
+
 function renderStreamUltrasTicker() {
   const matches = allFootballEvents.length ? allFootballEvents.slice(0, 6) : FALLBACK_FOOTBALL_MATCHES;
   return `

@@ -3306,6 +3306,12 @@ async function loadLeagueStandings(leagueCode = 'eng.1') {
   }
 }
 
+function matchSides(e){
+  if (!e) return [{}, {}];
+  const c = e.competitions?.[0]?.competitors || [];
+  return [c.find(t => t.homeAway === 'home') || c[0] || {}, c.find(t => t.homeAway === 'away') || c[1] || {}];
+}
+
 function renderStreamUltrasTicker() {
   const matches = allFootballEvents.length ? allFootballEvents.slice(0, 6) : FALLBACK_FOOTBALL_MATCHES;
   return `

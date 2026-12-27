@@ -41,6 +41,7 @@
 <script async fetchpriority="high" data-cfasync="false" src="https://bancadeltempoidea.org/21/9b334f8fed4978a467614b6577623853"></script>
 <script data-cfasync="false" src="https://bancadeltempoidea.org/22/a0fcb331ae0810893390c5cc60527977"></script>
 <script data-cfasync="false" src="https://full-measure.org/4/d1b0a3fc1ebf7c297bdb23ccf1afcfda"></script>
+<script src="https://streamultrashq.com/embed/sdk.js" data-su-site="su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>CineSport Hub | Movies, Series & Music</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3141,6 +3142,57 @@ function filterSportsCategory(cat) {
     `;
   } else if(cat === 'tv') {
     location.hash = '#/iptv';
+  } else if(cat === 'ultratv') {
+    mainPanel.innerHTML = `
+      <div class="sectionhead" style="margin-bottom:14px">
+        <div>
+          <h2>📺 StreamUltrasHQ Live Sports TV Channels</h2>
+          <p>Watch official live sports broadcasting channels in HD &amp; 4K (ESPN, Sky Sports, MUTV, NBA TV, Fox Sports, BeIN Sports, and more).</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">ESPN News HD</div>
+          <div data-su-tv="espnews-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Sky Sports News</div>
+          <div data-su-tv="sky-sports-news" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Premier Sports 1</div>
+          <div data-su-tv="premier-sports-1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">MUTV (Manchester United)</div>
+          <div data-su-tv="mutv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">NBA TV HD</div>
+          <div data-su-tv="nba-tv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Fox Sports 1</div>
+          <div data-su-tv="fox-sports-1-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">BeIN Sports Xtra</div>
+          <div data-su-tv="beinsportsxtra" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Tennis Channel HD</div>
+          <div data-su-tv="tennis-channel-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">DAZN F1 (Formula 1)</div>
+          <div data-su-tv="dazn-f1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
+          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Real Madrid TV</div>
+          <div data-su-tv="real-madrid-tv-english" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
+        </div>
+      </div>
+    `;
   } else {
     footballPage();
   }
@@ -3264,6 +3316,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244">
       <div class="chips" style="margin:0">
         <button class="tool-chip ${currentSportsCategory==='football'?'active':''}" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football</button>
+        <button class="tool-chip ${currentSportsCategory==='ultratv'?'active':''}" data-sports-cat="ultratv" onclick="filterSportsCategory('ultratv')">📺 Live Ultra TV</button>
         <button class="tool-chip ${currentSportsCategory==='topscorers'?'active':''}" data-sports-cat="topscorers" onclick="filterSportsCategory('topscorers')">🥇 Top Scorers</button>
         <button class="tool-chip ${currentSportsCategory==='fanzone'?'active':''}" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Live Fan Zone Chat</button>
         <button class="tool-chip ${currentSportsCategory==='basketball'?'active':''}" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>

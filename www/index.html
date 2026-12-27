@@ -2436,7 +2436,12 @@ function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
     return g.includes('sport') || name.includes('sky') || name.includes('tnt') || name.includes('espn') || name.includes('canal+') || name.includes('arena') || name.includes('fox');
   });
 
-  const combined = [...matches, ...internationalPool];
+  const suServers = [
+    { name: '🔥 StreamUltrasHQ Live HD', url: 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', group: 'StreamUltras' },
+    { name: '⚽ SofaScore Live Feed', url: 'https://www.sofascore.com/', group: 'SofaScore' }
+  ];
+
+  const combined = [...suServers, ...matches, ...internationalPool];
   const unique = removeDuplicateServers(combined);
 
   const hash = (homeTeam + awayTeam).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -3303,101 +3308,18 @@ async function loadLeagueStandings(leagueCode = 'eng.1') {
 
 async function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
-    <div class="sectionhead">
-      <div>
-        <h2>🏆 StreamUltras Sports Centre &amp; Live TV</h2>
-        <p>Official live sports broadcasting channels, fixtures, standings, and IPTV streams.</p>
-      </div>
+    <nav class="side-rail" aria-label="Sections">
+      <a href="#/football" title="Match centre" aria-label="Match centre" onclick="event.preventDefault(); goSection('featuredMatch')">🏟️</a><a href="#/football" title="Live and next" aria-label="Live and next" onclick="event.preventDefault(); goSection('liveColumn')">🔴</a><a href="#/football" title="League table" aria-label="League table" onclick="event.preventDefault(); goSection('leagueStandingsContainer')">📊</a><a href="#/football" title="Fixtures and results" aria-label="Fixtures and results" onclick="event.preventDefault(); goSection('footballScores')">📅</a>
+    </nav>
+    <div class="chips sport-bar">
+        ${[['ultratv','📺 Live Ultra TV'], ['football','⚽ Football'], ['basketball','🏀 Basketball'], ['f1','🏎️ Formula 1'], ['tennis','🎾 Tennis'], ['cricket','🏏 Cricket'], ['topscorers','🥇 Top Scorers'], ['fanzone','💬 Fan Chat']]
+          .map(([key, label]) => `<button class="tool-chip ${key==='ultratv'?'active':''}" data-sports-cat="${key}" onclick="filterSportsCategory('${key}')">${label}</button>`).join('')}
     </div>
-
-    <!-- STREAMULTRAS SPORTS CATEGORY TABS -->
-    <div class="panel" style="background:linear-gradient(135deg,#0c0d0f,#141923);border:1px solid #00dc8244;margin-bottom:20px">
-      <div class="chips" style="margin:0">
-        <button class="tool-chip active" data-sports-cat="ultratv" onclick="filterSportsCategory('ultratv')">📺 Live Ultra TV</button>
-        <button class="tool-chip" data-sports-cat="football" onclick="filterSportsCategory('football')">⚽ Football Scores</button>
-        <button class="tool-chip" data-sports-cat="basketball" onclick="filterSportsCategory('basketball')">🏀 Basketball</button>
-        <button class="tool-chip" data-sports-cat="f1" onclick="filterSportsCategory('f1')">🏎️ Formula 1</button>
-        <button class="tool-chip" data-sports-cat="tennis" onclick="filterSportsCategory('tennis')">🎾 Tennis</button>
-        <button class="tool-chip" data-sports-cat="cricket" onclick="filterSportsCategory('cricket')">🏏 Cricket</button>
-        <button class="tool-chip" data-sports-cat="topscorers" onclick="filterSportsCategory('topscorers')">🥇 Top Scorers</button>
-        <button class="tool-chip" data-sports-cat="fanzone" onclick="filterSportsCategory('fanzone')">💬 Fan Chat</button>
-      </div>
-    </div>
-
-    <div id="sportsMainContentPanel">
-      <div class="sectionhead" style="margin-bottom:14px">
-        <div>
-          <h2>📺 StreamUltrasHQ Live Sports TV Channels</h2>
-          <p>Watch official live sports broadcasting channels in HD &amp; 4K (ESPN, Sky Sports, MUTV, NBA TV, Fox Sports, BeIN Sports, and more).</p>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:24px">
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">ESPN News HD</div>
-          <div data-su-tv="espnews-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Sky Sports News</div>
-          <div data-su-tv="sky-sports-news" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Premier Sports 1</div>
-          <div data-su-tv="premier-sports-1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">MUTV (Manchester United)</div>
-          <div data-su-tv="mutv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">NBA TV HD</div>
-          <div data-su-tv="nba-tv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Fox Sports 1</div>
-          <div data-su-tv="fox-sports-1-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Fox Sports 2</div>
-          <div data-su-tv="fox-sports-2-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">BeIN Sports Xtra</div>
-          <div data-su-tv="beinsportsxtra" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">BeIN Sports English 1</div>
-          <div data-su-tv="bein-sports-english-1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">NFL Network</div>
-          <div data-su-tv="nfl-network-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Tennis Channel HD</div>
-          <div data-su-tv="tennis-channel-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">DAZN F1 (Formula 1)</div>
-          <div data-su-tv="dazn-f1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">Real Madrid TV</div>
-          <div data-su-tv="real-madrid-tv-english" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">AC Milan TV</div>
-          <div data-su-tv="milan-tv-720p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-        <div class="panel" style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px">
-          <div style="font-weight:900;margin-bottom:8px;color:#00dc82">RMC Sport 1</div>
-          <div data-su-tv="rmc-sport-1-1080p" style="aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden"></div>
-        </div>
-      </div>
-    </div>
+    <div id="sportsMainContentPanel"></div>
   `;
-  setTimeout(() => {
-    mountStreamUltrasSdk();
-  }, 200);
+  currentSportsCategory = 'ultratv';
+  document.querySelectorAll('[data-sports-cat]').forEach(b => b.classList.toggle('active', b.dataset.sportsCat === 'ultratv'));
+  filterSportsCategory('ultratv');
 }
 
 function watchMatchLive(homeName, awayName, leagueName) {

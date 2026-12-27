@@ -3146,7 +3146,7 @@ function filterSportsCategory(cat) {
     mainPanel.innerHTML = `
       <div class="sectionhead" style="margin-bottom:14px">
         <div>
-          <h2>📺 StreamUltrasHQ Live Sports TV Channels</h2>
+          <h2>📺 Live Ultra Sports TV (StreamUltrasHQ)</h2>
           <p>Watch official live sports broadcasting channels in HD &amp; 4K (ESPN, Sky Sports, MUTV, NBA TV, Fox Sports, BeIN Sports, and more).</p>
         </div>
       </div>
@@ -3193,6 +3193,9 @@ function filterSportsCategory(cat) {
         </div>
       </div>
     `;
+    setTimeout(() => {
+      mountStreamUltrasSdk();
+    }, 150);
   } else {
     footballPage();
   }
@@ -6958,6 +6961,17 @@ async function leaderboardPage() {
       `;
     }
   }
+}
+
+function mountStreamUltrasSdk() {
+  const oldScript = document.querySelector('script[src*="streamultrashq.com"]');
+  if (oldScript) oldScript.remove();
+
+  const script = document.createElement('script');
+  script.src = 'https://streamultrashq.com/embed/sdk.js';
+  script.setAttribute('data-su-site', 'su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8');
+  script.defer = true;
+  document.body.appendChild(script);
 }
 
 let deferredPrompt = null;

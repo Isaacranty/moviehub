@@ -2988,7 +2988,7 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
 
     if(requestId !== footballRequestId) return;
 
-    allFootballEvents = events.length ? events : FALLBACK_FOOTBALL_MATCHES;
+    allFootballEvents = events.length ? events : [];
     renderFootballFilteredEvents();
     if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
     if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
@@ -2996,7 +2996,7 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
     loadAutoMatchHighlights(allFootballEvents, 'Global');
   } catch(error) {
     if(requestId === footballRequestId) {
-      allFootballEvents = FALLBACK_FOOTBALL_MATCHES;
+      allFootballEvents = [];
       renderFootballFilteredEvents();
       if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
       if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
@@ -3020,7 +3020,7 @@ function renderFootballFilteredEvents() {
     heroContainer.innerHTML = renderStreamUltrasHero();
   }
 
-  let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : FALLBACK_FOOTBALL_MATCHES;
+  let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : [];
   if(currentFootballFilter === 'live') {
     events = events.filter(e => e.status?.type?.state === 'in');
   } else if(currentFootballFilter === 'upcoming') {
@@ -3692,7 +3692,7 @@ function showReplaysSection() {
       <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading match replays &amp; highlights…</div></div>
     </div>
   `;
-  loadAutoMatchHighlights(allFootballEvents.length ? allFootballEvents : FALLBACK_FOOTBALL_MATCHES, 'Global');
+  loadAutoMatchHighlights(allFootballEvents, 'Global');
   panel.scrollIntoView({ behavior: 'smooth' });
 }
 

@@ -3493,6 +3493,77 @@ function renderStreamUltrasGrid() {
   `;
 }
 
+function showLeaguesSection() {
+  const panel = $('#sportsMainContentPanel');
+  if (!panel) return;
+  panel.innerHTML = `
+    <div class="panel" style="background:var(--surface2);border:1px solid #00dc8266;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 REAL-TIME LEAGUE TABLES &amp; STANDINGS</span>
+          <h3 style="margin:2px 0 0;color:#fff">🏆 Select League Competition</h3>
+        </div>
+        <div class="chips" style="margin:0">
+          <button class="tool-chip active" onclick="loadLeagueStandings('eng.1')">Premier League</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('uefa.champions')">Champions League</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('esp.1')">La Liga</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('ita.1')">Serie A</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('ger.1')">Bundesliga</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('fra.1')">Ligue 1</button>
+          <button class="tool-chip" onclick="loadLeagueStandings('ksa.1')">Saudi Pro League</button>
+        </div>
+      </div>
+      <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading standings...</div></div>
+    </div>
+  `;
+  loadLeagueStandings('eng.1');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showScheduleSection() {
+  const panel = $('#sportsMainContentPanel');
+  if (!panel) return;
+  panel.innerHTML = `
+    <div class="panel" style="background:var(--surface2);border:1px solid #3b82f666;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <div>
+          <span style="color:#60a5fa;font-weight:900;font-size:11px">📅 MATCHDAY FIXTURES &amp; KICKOFF SCHEDULE</span>
+          <h3 style="margin:2px 0 0;color:#fff">⚽ Full Worldwide Match Calendar</h3>
+        </div>
+        <div class="date-strip">${dateStripHtml()}</div>
+      </div>
+      <div class="chips" style="margin:0 0 14px">
+        <button class="tool-chip active" data-football-tab="all" onclick="filterFootballTab('all')">🌟 All Matches</button>
+        <button class="tool-chip" data-football-tab="live" onclick="filterFootballTab('live')">🔴 Live Now</button>
+        <button class="tool-chip" data-football-tab="upcoming" onclick="filterFootballTab('upcoming')">🚀 Upcoming</button>
+        <button class="tool-chip" data-football-tab="finished" onclick="filterFootballTab('finished')">✅ Results</button>
+      </div>
+      <div id="footballScores" class="matchlist"><div class="empty"><span class="spinner"></span> Loading schedule...</div></div>
+    </div>
+  `;
+  loadFootballScores('all', $('#footballScores'), 50);
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function showReplaysSection() {
+  const panel = $('#sportsMainContentPanel');
+  if (!panel) return;
+  panel.innerHTML = `
+    <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#60a5fa;font-weight:900;font-size:11px">🎥 AUTOMATIC MATCH VIDEO REPLAYS &amp; HIGHLIGHTS</span>
+          <h3 style="margin:2px 0 0;color:#fff">⚽ HD Highlights &amp; Full Replays</h3>
+        </div>
+        <span class="tag" style="background:#3b82f622;color:#60a5fa">HD 1080p</span>
+      </div>
+      <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading match replays &amp; highlights…</div></div>
+    </div>
+  `;
+  loadAutoMatchHighlights(allFootballEvents.length ? allFootballEvents : FALLBACK_FOOTBALL_MATCHES, 'Global');
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
 async function footballPage(selectedMatchTitle = null, leagueName = 'Premier League'){
   app.innerHTML = `
     <!-- STREAMULTRAS TOP LIVE MATCH TICKER -->
@@ -3506,10 +3577,10 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
         </a>
         <div class="chips" style="margin:0">
           <button class="tool-chip active" onclick="goSport('football')">Live Matches</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('eng.1')">Leagues</button>
-          <button class="tool-chip" onclick="filterSportsCategory('fanzone')">Schedule</button>
+          <button class="tool-chip" onclick="showLeaguesSection()">Leagues</button>
+          <button class="tool-chip" onclick="showScheduleSection()">Schedule</button>
           <button class="tool-chip" onclick="filterSportsCategory('ultratv')">Channels</button>
-          <button class="tool-chip" onclick="filterSportsCategory('topscorers')">Replays</button>
+          <button class="tool-chip" onclick="showReplaysSection()">Replays</button>
         </div>
       </div>
       <div style="display:flex;gap:10px;align-items:center">

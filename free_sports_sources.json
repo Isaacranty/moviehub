@@ -1,0 +1,117 @@
+{
+  "catalogue_name": "CineSport Hub - Authorised Sports Streaming Sources",
+  "schema_version": "1.0",
+  "generated_on": "2026-12-28",
+  "sources": [
+    {
+      "id": "eurovision_sport",
+      "name": "Eurovision Sport",
+      "country": "Multiple countries",
+      "region": "Europe and International",
+      "sports": ["Multi-sport", "Athletics", "Cycling", "Winter Sports", "Football"],
+      "access": "Free",
+      "watch_url": "https://eurovisionsport.com/",
+      "direct_stream_url": "https://eurovisionsport.com/",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "fifa_plus",
+      "name": "FIFA+",
+      "country": "Global",
+      "region": "Worldwide",
+      "sports": ["Football", "Live Matches", "Documentaries"],
+      "access": "Free",
+      "watch_url": "https://plus.fifa.com",
+      "direct_stream_url": "https://plus.fifa.com",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "red_bull_tv",
+      "name": "Red Bull TV",
+      "country": "Global",
+      "region": "Worldwide",
+      "sports": ["Extreme Sports", "Motorsport", "Surfing", "F1"],
+      "access": "Free",
+      "watch_url": "https://www.redbull.com/int-en/discover/red-bull-tv",
+      "direct_stream_url": "https://www.redbull.com/int-en/discover/red-bull-tv",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "sporty_tv",
+      "name": "SportyTV",
+      "country": "Nigeria",
+      "region": "Africa",
+      "sports": ["Football", "Bundesliga", "Premier League"],
+      "access": "Free",
+      "watch_url": "https://sportytv.com",
+      "direct_stream_url": "https://sportytv.com",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "cbs_sports_golazo",
+      "name": "CBS Sports Golazo Network",
+      "country": "United States",
+      "region": "Global / Americas",
+      "sports": ["Football", "Champions League", "Serie A"],
+      "access": "Free",
+      "watch_url": "https://www.cbssports.com/golazo/",
+      "direct_stream_url": "https://www.cbssports.com/golazo/",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "nbs_sport",
+      "name": "NBS Sport",
+      "country": "Uganda",
+      "region": "East Africa",
+      "sports": ["Uganda Premier League", "Football", "Basketball"],
+      "access": "Free",
+      "watch_url": "https://afromobile.ug",
+      "direct_stream_url": "https://live.nextmedia.ug/hls/nbstv.m3u8",
+      "stream_type": "hls_stream"
+    },
+    {
+      "id": "fufa_tv",
+      "name": "FUFA TV",
+      "country": "Uganda",
+      "region": "East Africa",
+      "sports": ["Uganda Cranes", "Ugandan Football"],
+      "access": "Free",
+      "watch_url": "https://fmsplay.com",
+      "direct_stream_url": "https://fufa.co.ug",
+      "stream_type": "official_web_player"
+    },
+    {
+      "id": "streamultrashq_espn",
+      "name": "StreamUltrasHQ ESPN News HD",
+      "country": "Global",
+      "region": "Worldwide",
+      "sports": ["Football", "NBA", "NFL", "Multi-sport"],
+      "access": "Free / Stream",
+      "watch_url": "https://streamultrashq.com",
+      "direct_stream_url": "https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p",
+      "stream_type": "embed_sdk"
+    },
+    {
+      "id": "streamultrashq_skysports",
+      "name": "StreamUltrasHQ Sky Sports News",
+      "country": "UK",
+      "region": "Europe",
+      "sports": ["Premier League", "Football", "Cricket", "F1"],
+      "access": "Free / Stream",
+      "watch_url": "https://streamultrashq.com",
+      "direct_stream_url": "https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=sky-sports-news",
+      "stream_type": "embed_sdk"
+    },
+    {
+      "id": "streamultrashq_mutv",
+      "name": "StreamUltrasHQ MUTV",
+      "country": "UK",
+      "region": "Global",
+      "sports": ["Manchester United", "Football"],
+      "access": "Free / Stream",
+      "watch_url": "https://streamultrashq.com",
+      "direct_stream_url": "https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=mutv-720p",
+      "stream_type": "embed_sdk"
+    }
+  ]
+}

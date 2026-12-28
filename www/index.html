@@ -3186,28 +3186,28 @@ async function loadAutoMatchHighlights(events, leagueName) {
   container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Fetching real-time HD match video replays &amp; highlights…</div>`;
 
   try {
-    const sbRes = await fetch('https://www.scorebat.com/video-api/v3/feed/?token=MTY4NDdfMTY2OTI5OTE5M19jYWZiOTk3Yzg4NmFlZmE4MjE1NTNmNWEwNTRiMzU4YmJhNGFiNzZj');
+    const proxyUrl = `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent('https://www.scorebat.com/video-api/v3/feed/')}`;
+    const sbRes = await fetch(proxyUrl);
     if (sbRes.ok) {
       const sbData = await sbRes.json();
-      const realHighlights = (sbData.response || sbData || []).slice(0, 8);
+      const realHighlights = (sbData.response || sbData || []).slice(0, 12);
 
       if (realHighlights.length) {
         container.innerHTML = realHighlights.map(item => {
           const title = item.title || 'Live Match Highlights';
           const compName = item.competition || 'International Football';
-          const thumb = item.thumbnail || window.NO_POSTER_SVG;
-          const videoEmbed = item.videos?.[0]?.embed || '';
-          const matchUrl = item.matchviewUrl || '';
+          const thumb = item.thumbnail || 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop';
+          const videoEmbed = item.videos?.[0]?.embed || item.matchviewUrl || '';
 
           return `
-            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 8px 25px #0003;display:flex;flex-direction:column;justify-content:space-between" onclick="playRealScorebatHighlight('${esc(title)}', '${esc(encodeURIComponent(videoEmbed || matchUrl))}')">
+            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 10px 30px #0004;display:flex;flex-direction:column;justify-content:space-between;transition:transform 0.3s ease" onclick="playRealScorebatHighlight('${esc(title)}', '${esc(encodeURIComponent(videoEmbed))}')">
               <div style="position:relative;aspect-ratio:16/9;background:#000">
-                <img src="${esc(thumb)}" alt="${esc(title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+                <img src="${esc(thumb)}" alt="${esc(title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=600&auto=format&fit=crop';">
                 <span class="tag" style="position:absolute;top:10px;right:10px;background:#00dc82;color:#000;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">🎥 Official Replay</span>
               </div>
               <div style="padding:14px">
                 <span class="small" style="color:var(--gold);font-weight:800">${esc(compName)}</span>
-                <div style="font-weight:900;font-size:15px;margin:6px 0;color:var(--text)">${esc(title)}</div>
+                <div style="font-weight:900;font-size:15px;margin:6px 0;color:#fff">${esc(title)}</div>
                 <div style="display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px;margin-top:10px">
                   ▶ Watch Official HD Highlights <span>→</span>
                 </div>
@@ -3220,14 +3220,7 @@ async function loadAutoMatchHighlights(events, leagueName) {
     }
   } catch(e) {}
 
-  const realFinishedMatches = (events || []).filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed || e.status?.type?.state === 'in');
-  const matchesToDisplay = realFinishedMatches.length ? realFinishedMatches.slice(0, 6) : (events || []).slice(0, 6);
-
-  if(!matchesToDisplay.length) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No recent match highlights found right now. Check back after kickoff!</div>`;
-    return;
-  }
-
+  const matchesToDisplay = (events || []).slice(0, 8);
   container.innerHTML = matchesToDisplay.map(e => {
     const comp = e.competitions?.[0];
     const teams = comp?.competitors || [];
@@ -3239,15 +3232,23 @@ async function loadAutoMatchHighlights(events, leagueName) {
     const score = `${home?.score ?? '0'} - ${away?.score ?? '0'}`;
 
     return `
-      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 8px 25px #0003" onclick="watchMatchHighlights('${esc(title)}')">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:10px">Recent Match</span>
-            <span style="font-size:11px;color:var(--gold);font-weight:800">🎥 HD Highlights</span>
-          </div>
-          <div style="font-weight:900;font-size:15px;margin:8px 0;color:var(--text)">${esc(title)}</div>
-          <div style="font-size:13px;color:var(--muted)">Score: <strong style="color:#fff">${esc(score)}</strong></div>
+      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;box-shadow:0 10px 30px #0004;display:flex;flex-direction:column;justify-content:space-between" onclick="watchMatchHighlights('${esc(title)}')">
+        <div style="position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#0c2340,#151d2c);display:grid;place-items:center">
+          <div style="text-align:center"><div style="font-size:32px;margin-bottom:4px">⚽</div><span style="font-weight:900;font-size:14px;color:#fff">${esc(title)}</span></div>
+          <span class="tag" style="position:absolute;top:10px;right:10px;background:#3b82f6;color:#fff;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">🎥 HD Replay</span>
         </div>
+        <div style="padding:14px">
+          <span class="small" style="color:var(--gold);font-weight:800">${esc(e._leagueName || 'Soccer')}</span>
+          <div style="font-weight:900;font-size:15px;margin:6px 0;color:#fff">${esc(title)}</div>
+          <div style="font-size:12px;color:var(--muted)">Final Score: <strong style="color:#00dc82">${esc(score)}</strong></div>
+          <div style="display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px;margin-top:10px">
+            ▶ Watch Official Highlights <span>→</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
         <div style="margin-top:16px;display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px">
           ▶ Search &amp; Watch Highlights <span>→</span>
         </div>

@@ -3739,6 +3739,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
           <button class="tool-chip" onclick="showScheduleSection()">Schedule</button>
           <button class="tool-chip" onclick="filterSportsCategory('ultratv')">Channels</button>
           <button class="tool-chip" onclick="showReplaysSection()">Replays</button>
+          <button class="tool-chip" onclick="location.hash='#/broadcasters'">🌐 Broadcasters</button>
         </div>
       </div>
       <div style="display:flex;gap:10px;align-items:center">
@@ -6827,6 +6828,7 @@ function render(){
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
+  else if(state.page==='broadcasters')broadcastersPage();
   else if(state.page==='iptv')iptvPage();
   else if(state.page==='ai')aiPage();
   else if(state.page==='trivia')triviaPage();
@@ -7892,6 +7894,85 @@ function resumeMovieAfterAd() {
 window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
 });
+
+function broadcastersPage() {
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>🌐 Worldwide Sports Broadcasters Directory</h2>
+        <p>Explore international television networks, regional sports channels, and official streaming platforms worldwide.</p>
+      </div>
+      <a class="btn ghost" href="#/football">← Back to Sports</a>
+    </div>
+
+    <div class="panel" style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:20px">
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🌍 Filter Broadcasters by Region:</div>
+      <div class="chips" style="margin:0">
+        <button class="chip active" data-broadcaster-region="all" onclick="filterBroadcasterRegion('all')">🌟 All Regions</button>
+        <button class="chip" data-broadcaster-region="Africa" onclick="filterBroadcasterRegion('Africa')">🌍 Africa &amp; MENA</button>
+        <button class="chip" data-broadcaster-region="UK" onclick="filterBroadcasterRegion('UK')">🇬🇧 UK &amp; Europe</button>
+        <button class="chip" data-broadcaster-region="Americas" onclick="filterBroadcasterRegion('Americas')">🇺🇸 Americas</button>
+        <button class="chip" data-broadcaster-region="Asia" onclick="filterBroadcasterRegion('Asia')">🌏 Asia-Pacific</button>
+      </div>
+    </div>
+
+    <div id="broadcastersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+      <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading worldwide broadcasters directory...</div>
+    </div>
+  `;
+  loadBroadcastersDirectory('all');
+}
+
+async function loadBroadcastersDirectory(regionFilter) {
+  const container = $('#broadcastersGrid');
+  if(!container) return;
+
+  try {
+    const res = await fetch('broadcasters.json');
+    if(!res.ok) throw new Error('Could not load broadcasters.json');
+    let list = await res.json();
+
+    if (regionFilter !== 'all') {
+      list = list.filter(b => b.region.toLowerCase().includes(regionFilter.toLowerCase()) || b.country.toLowerCase().includes(regionFilter.toLowerCase()));
+    }
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No broadcasters found for this region.</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(b => `
+      <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              ${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" onerror="this.remove()">` : '<span style="font-size:24px">📺</span>'}
+              <div>
+                <strong style="font-size:15px;color:#fff">${esc(b.name)}</strong>
+                <div class="small muted" style="font-size:11px">${esc(b.country)} · ${esc(b.region)}</div>
+              </div>
+            </div>
+            <span class="tag" style="background:${b.access_type.includes('Free')?'#00dc8222':'#3b82f622'};color:${b.access_type.includes('Free')?'#00dc82':'#60a5fa'};font-weight:900">${esc(b.access_type)}</span>
+          </div>
+          <p class="small muted" style="margin:8px 0 12px;line-height:1.4"><strong>Sports:</strong> ${esc(b.sports.join(', '))}<br><strong>Streaming:</strong> ${esc(b.streaming_platform)}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" style="padding:6px 14px;font-size:11px;background:#00dc82;color:#000;font-weight:900;border-radius:8px" href="${esc(b.streaming_url)}" target="_blank" rel="noopener noreferrer">Stream on ${esc(b.streaming_platform)} ↗</a>
+          <a class="btn ghost" style="padding:6px 12px;font-size:11px;border:1px solid var(--line)" href="${esc(b.official_website)}" target="_blank" rel="noopener noreferrer">Official Site ↗</a>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load broadcasters directory.</div>`;
+  }
+}
+
+function filterBroadcasterRegion(reg) {
+  document.querySelectorAll('[data-broadcaster-region]').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`[data-broadcaster-region="${reg}"]`);
+  if(btn) btn.classList.add('active');
+  loadBroadcastersDirectory(reg);
+}
 
 window.addEventListener('error', e => {
   if (e.message && (e.message.includes('insertBefore') || e.message.includes('appendChild') || e.message.includes('removeChild') || e.message.includes('extension'))) {

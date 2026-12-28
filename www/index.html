@@ -2566,13 +2566,56 @@ function switchSubtitleTrack(lang) {
   alert(`💬 Subtitle language set to: ${lang}. Subtitles will render automatically inside the player if supported by the active stream server.`);
 }
 
+function mountStreamPlayer(container, streamUrl) {
+  if (!container) return;
+  container.innerHTML = '';
+
+  const isHls = streamUrl.includes('.m3u8') || streamUrl.includes('.ts') || streamUrl.includes('m3u') || streamUrl.includes('proxy/stream') || streamUrl.includes('amagi.tv');
+
+  if (isHls && !streamUrl.includes('embed/tv.php') && !streamUrl.includes('youtube.com') && !streamUrl.includes('sofascore.com')) {
+    const video = document.createElement('video');
+    video.id = 'activeHlsVideo';
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.style.cssText = 'width:100%;height:100%;background:#000;object-fit:contain';
+    container.appendChild(video);
+
+    const proxied = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
+
+    if (window.Hls && Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(proxied);
+      hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = proxied;
+      video.addEventListener('loadedmetadata', () => { video.play().catch(()=>{}); });
+    } else {
+      const iframe = document.createElement('iframe');
+      iframe.src = proxied;
+      iframe.style.cssText = 'width:100%;height:100%;border:0';
+      iframe.allow = 'fullscreen; autoplay';
+      container.appendChild(iframe);
+    }
+  } else {
+    const finalUrl = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
+    const iframe = document.createElement('iframe');
+    iframe.id = 'activeWidePlayerFrame';
+    iframe.src = finalUrl;
+    iframe.style.cssText = 'width:100%;height:100%;border:0';
+    iframe.allow = 'fullscreen; autoplay; encrypted-media';
+    container.appendChild(iframe);
+  }
+}
+
 async function openMatchPlayerWide(homeName, awayName, leagueName) {
   const modal = $('#trailerModal');
   if(!modal) return;
 
   const matchTitle = `${homeName} vs ${awayName}`;
   const candidates = discoverServerForMatch(homeName, awayName, leagueName);
-  const initialUrl = candidates[0]?.url ? (candidates[0].url.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(candidates[0].url)}` : candidates[0].url) : 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p';
+  const initialUrl = candidates[0]?.url || 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p';
 
   modal.innerHTML = `
     <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
@@ -2592,13 +2635,12 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
       </div>
 
       <!-- WIDE VIDEO STAGE USING .broadcast-player-frame -->
-      <div class="broadcast-player-frame" style="position:relative">
+      <div class="broadcast-player-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000">
         <div id="streamLoadingOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:#000ee;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:5;gap:10px">
           <div class="spinner" style="width:40px;height:40px;border-width:4px;border-top-color:#00dc82"></div>
           <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
           <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
         </div>
-        <iframe id="activeWidePlayerFrame" src="${esc(initialUrl)}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Stream"></iframe>
       </div>
 
       <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->
@@ -2677,9 +2719,12 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
   const chanNameEl = $('#activeWideChannelName');
   const overlay = $('#streamLoadingOverlay');
 
-  if(iframe && selected) {
-    const finalUrl = selected.url.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(selected.url)}` : selected.url;
-    iframe.src = finalUrl;
+  const container = $('.broadcast-player-frame');
+  const chanNameEl = $('#activeWideChannelName');
+  const overlay = $('#streamLoadingOverlay');
+
+  if(container && selected) {
+    mountStreamPlayer(container, selected.url);
     if(chanNameEl) chanNameEl.textContent = selected.name;
     if(overlay) {
       setTimeout(() => overlay.style.display = 'none', 300);
@@ -2688,14 +2733,13 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
 }
 
 function switchWideStreamServer(streamUrl, channelName) {
-  const iframe = $('#activeWidePlayerFrame');
+  const container = $('.broadcast-player-frame');
   const chanNameEl = $('#activeWideChannelName');
   const overlay = $('#streamLoadingOverlay');
 
   if(overlay) overlay.style.display = 'flex';
-  if(iframe) {
-    const finalUrl = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
-    iframe.src = finalUrl;
+  if(container) {
+    mountStreamPlayer(container, streamUrl);
     if(chanNameEl) chanNameEl.textContent = channelName;
     setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 400);
   }

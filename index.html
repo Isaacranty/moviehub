@@ -3159,36 +3159,109 @@ function toggleGoalSoundNotification() {
   alert(`🔊 Live Goal Siren & Audio Alerts: ${next ? 'ENABLED 🟢 (Goal sirens will play when live scores change)' : 'DISABLED 🔴'}`);
 }
 
-function loadAutoMatchHighlights(events, leagueName) {
+async function loadAutoMatchHighlights(events, leagueName) {
   const container = $('#autoHighlightsContainer');
   if(!container) return;
-  const matches = (events || []).slice(0, 4);
-  if(!matches.length) { container.innerHTML = ''; return; }
 
-  container.innerHTML = matches.map(e => {
+  container.innerHTML = `<div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Fetching real-time HD match video replays &amp; highlights…</div>`;
+
+  try {
+    const sbRes = await fetch('https://www.scorebat.com/video-api/v3/feed/?token=MTY4NDdfMTY2OTI5OTE5M19jYWZiOTk3Yzg4NmFlZmE4MjE1NTNmNWEwNTRiMzU4YmJhNGFiNzZj');
+    if (sbRes.ok) {
+      const sbData = await sbRes.json();
+      const realHighlights = (sbData.response || sbData || []).slice(0, 8);
+
+      if (realHighlights.length) {
+        container.innerHTML = realHighlights.map(item => {
+          const title = item.title || 'Live Match Highlights';
+          const compName = item.competition || 'International Football';
+          const thumb = item.thumbnail || window.NO_POSTER_SVG;
+          const videoEmbed = item.videos?.[0]?.embed || '';
+          const matchUrl = item.matchviewUrl || '';
+
+          return `
+            <div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 8px 25px #0003;display:flex;flex-direction:column;justify-content:space-between" onclick="playRealScorebatHighlight('${esc(title)}', '${esc(encodeURIComponent(videoEmbed || matchUrl))}')">
+              <div style="position:relative;aspect-ratio:16/9;background:#000">
+                <img src="${esc(thumb)}" alt="${esc(title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+                <span class="tag" style="position:absolute;top:10px;right:10px;background:#00dc82;color:#000;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">🎥 Official Replay</span>
+              </div>
+              <div style="padding:14px">
+                <span class="small" style="color:var(--gold);font-weight:800">${esc(compName)}</span>
+                <div style="font-weight:900;font-size:15px;margin:6px 0;color:var(--text)">${esc(title)}</div>
+                <div style="display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px;margin-top:10px">
+                  ▶ Watch Official HD Highlights <span>→</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+    }
+  } catch(e) {}
+
+  const realFinishedMatches = (events || []).filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed || e.status?.type?.state === 'in');
+  const matchesToDisplay = realFinishedMatches.length ? realFinishedMatches.slice(0, 6) : (events || []).slice(0, 6);
+
+  if(!matchesToDisplay.length) {
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">No recent match highlights found right now. Check back after kickoff!</div>`;
+    return;
+  }
+
+  container.innerHTML = matchesToDisplay.map(e => {
     const comp = e.competitions?.[0];
     const teams = comp?.competitors || [];
     const home = teams.find(t => t.homeAway === 'home') || teams[0];
     const away = teams.find(t => t.homeAway === 'away') || teams[1];
-    const title = `${home?.team?.displayName || 'Home'} vs ${away?.team?.displayName || 'Away'}`;
+    const hName = home?.team?.displayName || 'Home';
+    const aName = away?.team?.displayName || 'Away';
+    const title = `${hName} vs ${aName}`;
     const score = `${home?.score ?? '0'} - ${away?.score ?? '0'}`;
 
     return `
       <div style="background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;box-shadow:0 8px 25px #0003" onclick="watchMatchHighlights('${esc(title)}')">
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-            <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:10px">Full Match Replay</span>
+            <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8244;font-size:10px">Recent Match</span>
             <span style="font-size:11px;color:var(--gold);font-weight:800">🎥 HD Highlights</span>
           </div>
           <div style="font-weight:900;font-size:15px;margin:8px 0;color:var(--text)">${esc(title)}</div>
-          <div style="font-size:13px;color:var(--muted)">Final Score: <strong style="color:#fff">${esc(score)}</strong></div>
+          <div style="font-size:13px;color:var(--muted)">Score: <strong style="color:#fff">${esc(score)}</strong></div>
         </div>
         <div style="margin-top:16px;display:flex;align-items:center;gap:6px;color:#00dc82;font-weight:900;font-size:12px">
-          ▶ Watch Highlights Now <span>→</span>
+          ▶ Search &amp; Watch Highlights <span>→</span>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function playRealScorebatHighlight(title, encodedEmbed) {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  const rawEmbed = decodeURIComponent(encodedEmbed);
+
+  modal.innerHTML = `
+    <div style="width:min(900px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🎥 OFFICIAL HD MATCH REPLAY &amp; GOAL HIGHLIGHTS</span>
+          <h2 style="margin:2px 0 0;color:#fff">${esc(title)}</h2>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px">
+        ${rawEmbed.startsWith('http') ? `<iframe src="${esc(rawEmbed)}" style="width:100%;height:100%;border:0" allow="fullscreen; autoplay"></iframe>` : rawEmbed}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn secondary" style="padding:10px 20px;border-radius:10px" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">Close Highlights ✕</button>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
 }
 
 function fetchHomeScores(){

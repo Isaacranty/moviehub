@@ -2719,45 +2719,18 @@ function sendFanZoneMessage(matchTitle) {
 }
 
 function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {
-  const h = (homeTeam || '').toLowerCase();
-  const a = (awayTeam || '').toLowerCase();
-  const l = (leagueName || '').toLowerCase();
-
-  const channels = currentIptvChannels || [];
-
-  let matches = channels.filter(c => {
-    const name = c.name.toLowerCase();
-    return (h && name.includes(h)) || (a && name.includes(a));
-  });
-
-  if (matches.length < 2) {
-    const leagueMatches = channels.filter(c => {
-      const name = c.name.toLowerCase();
-      const group = c.group.toLowerCase();
-      return (l && (name.includes(l) || group.includes(l)));
-    });
-    matches = [...matches, ...leagueMatches];
-  }
-
-  if (matches.length < 3) {
-    const defaultSports = channels.filter(c => {
-      const name = c.name.toLowerCase();
-      const group = c.group.toLowerCase();
-      return group.includes('sport') || name.includes('bein') || name.includes('espn') || name.includes('dazn') || name.includes('euro') || name.includes('5sport');
-    });
-    matches = [...matches, ...defaultSports];
-  }
+  const channels = (currentIptvChannels && currentIptvChannels.length) ? currentIptvChannels : (typeof PRELOADED_SPORTS_CHANNELS !== 'undefined' ? PRELOADED_SPORTS_CHANNELS : []);
 
   const unique = [];
   const seen = new Set();
-  for (const m of matches) {
-    if (!seen.has(m.url)) {
+  for (const m of channels) {
+    if (m && m.url && !seen.has(m.url)) {
       seen.add(m.url);
       unique.push(m);
     }
   }
 
-  return unique.slice(0, 8);
+  return unique;
 }
 
 function promptAddCustomMatchServer(homeName, awayName, leagueName) {

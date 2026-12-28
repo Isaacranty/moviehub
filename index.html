@@ -2954,43 +2954,7 @@ const POPULAR_LEAGUES_JS = {
   "conmebol.libertadores": "Copa Libertadores"
 };
 
-const INSTANT_MATCHES_CACHE = [
-  {
-    _leagueName: 'Premier League',
-    status: { type: { state: 'in', shortDetail: '78\'' } },
-    competitions: [{
-      competitors: [
-        { homeAway: 'home', team: { displayName: 'Arsenal', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/359.png' }, score: '2' },
-        { homeAway: 'away', team: { displayName: 'Manchester City', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png' }, score: '1' }
-      ]
-    }],
-    date: new Date().toISOString()
-  },
-  {
-    _leagueName: 'UEFA Champions League',
-    status: { type: { state: 'pre', shortDetail: '8:00 PM EAT' } },
-    competitions: [{
-      competitors: [
-        { homeAway: 'home', team: { displayName: 'Real Madrid', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png' }, score: '0' },
-        { homeAway: 'away', team: { displayName: 'Bayern Munich', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png' }, score: '0' }
-      ]
-    }],
-    date: new Date(Date.now() + 3600000 * 3).toISOString()
-  },
-  {
-    _leagueName: 'La Liga',
-    status: { type: { state: 'post', shortDetail: 'FT' } },
-    competitions: [{
-      competitors: [
-        { homeAway: 'home', team: { displayName: 'Barcelona', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png' }, score: '3' },
-        { homeAway: 'away', team: { displayName: 'Atletico Madrid', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/1068.png' }, score: '1' }
-      ]
-    }],
-    date: new Date(Date.now() - 3600000 * 5).toISOString()
-  }
-];
-
-let allFootballEvents = [...INSTANT_MATCHES_CACHE];
+let allFootballEvents = [];
 let currentFootballFilter = 'all';
 
 let footballRequestId = 0;
@@ -2998,8 +2962,9 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
   if(!container) return;
   const requestId = ++footballRequestId;
 
-  // Render instantly (0ms) using cache
-  if (allFootballEvents.length) {
+  if (!allFootballEvents.length) {
+    container.innerHTML = `<div class="empty"><span class="spinner"></span> Fetching real-time live match scoreboards...</div>`;
+  } else {
     renderFootballFilteredEvents();
   }
 

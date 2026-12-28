@@ -2756,6 +2756,18 @@ function getDynamicMatchServers(homeTeam, awayTeam, leagueName) {
   return unique.slice(0, 8);
 }
 
+function promptAddCustomMatchServer(homeName, awayName, leagueName) {
+  const name = prompt('Enter Server Name (e.g. "Sky Sports Main Event HD"):', 'Custom HD Server');
+  if (!name) return;
+  const url = prompt('Enter Stream URL (.m3u8, .mp4, or Embed Link):', 'https://');
+  if (!url) return;
+
+  const newServer = { name: name.trim(), url: url.trim(), group: 'User Added' };
+  currentIptvChannels.unshift(newServer);
+  alert(`✅ Successfully added "${name}"! It is now available as a streaming server for this match.`);
+  openMovieBayMatchModal(homeName, awayName, leagueName);
+}
+
 function openMovieBayMatchModal(homeName, awayName, leagueName) {
   const modal = $('#trailerModal');
   if(!modal) return;
@@ -2771,7 +2783,10 @@ function openMovieBayMatchModal(homeName, awayName, leagueName) {
           <h3 style="margin:2px 0 0;font-size:18px;color:#fff">⚽ ${esc(matchTitle)}</h3>
           <p class="small muted" style="margin:2px 0 0">${esc(leagueName)} · Choose an available IPTV broadcast server below</p>
         </div>
-        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn" style="background:#3b82f6;color:#fff;font-weight:900;padding:6px 14px;font-size:11px;border-radius:8px" onclick="promptAddCustomMatchServer('${esc(homeName)}', '${esc(awayName)}', '${esc(leagueName)}')">➕ Add Server</button>
+          <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+        </div>
       </div>
 
       <div style="padding:20px">

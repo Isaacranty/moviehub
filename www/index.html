@@ -3055,7 +3055,7 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
       if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
       loadAutoMatchHighlights(allFootballEvents, 'Global');
     }
-  } catch(error) {}) {
+  } catch(error) {
     if(requestId === footballRequestId) {
       allFootballEvents = [];
       renderFootballFilteredEvents();

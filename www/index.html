@@ -3011,22 +3011,6 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
       if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
       loadAutoMatchHighlights(allFootballEvents, 'Global');
     }
-  } catch(e) {}
-          }],
-          date: m.time || new Date().toISOString()
-        }));
-        events = [...events, ...ssEvents];
-      }
-    } catch(e) {}
-
-    if(requestId !== footballRequestId) return;
-
-    allFootballEvents = events.length ? events : [];
-    renderFootballFilteredEvents();
-    if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
-    if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
-    if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
-    loadAutoMatchHighlights(allFootballEvents, 'Global');
   } catch(error) {
     if(requestId === footballRequestId) {
       allFootballEvents = [];

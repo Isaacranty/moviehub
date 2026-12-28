@@ -3059,6 +3059,22 @@ function saveMatchReminderAlert() {
   }
 }
 
+function addMatchToGoogleCalendar(matchTitle, kickoffTime) {
+  const startDate = kickoffTime ? new Date(kickoffTime) : new Date();
+  const endDate = new Date(startDate.getTime() + 2 * 3600000);
+  const isoStart = startDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
+  const isoEnd = endDate.toISOString().replace(/-|:|\.\d\d\d/g, "");
+  const googleCalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(matchTitle + ' (CineSport Live)')}&dates=${isoStart}/${isoEnd}&details=${encodeURIComponent('Live match stream on CineSport Hub: https://isaacranty.github.io/moviehub/#/football')}`;
+  window.open(googleCalUrl, '_blank', 'noopener,noreferrer');
+}
+
+function toggleGoalSoundNotification() {
+  const current = localStorage.getItem('csh_goal_sound') === 'true';
+  const next = !current;
+  localStorage.setItem('csh_goal_sound', next ? 'true' : 'false');
+  alert(`🔊 Live Goal Siren & Audio Alerts: ${next ? 'ENABLED 🟢 (Goal sirens will play when live scores change)' : 'DISABLED 🔴'}`);
+}
+
 function loadAutoMatchHighlights(events, leagueName) {
   const container = $('#autoHighlightsContainer');
   if(!container) return;

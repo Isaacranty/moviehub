@@ -3459,19 +3459,24 @@ function kickoffText(e){
 }
 
 function renderStreamUltrasTicker() {
-  const matches = allFootballEvents.length ? allFootballEvents.slice(0, 6) : FALLBACK_FOOTBALL_MATCHES;
+  if (!allFootballEvents || !allFootballEvents.length) {
+    return `<div style="padding:10px;font-size:12px;color:var(--muted);background:var(--surface);border-radius:12px;margin-bottom:16px"><span class="spinner"></span> Connecting to live match scoreboards...</div>`;
+  }
+  const matches = allFootballEvents.slice(0, 8);
   return `
     <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:16px;scrollbar-width:none">
       ${matches.map(e => {
         const [home, away] = matchSides(e);
-        const live = e.status?.type?.state === 'in';
-        const hName = (home.team?.displayName || 'ARS').slice(0, 3).toUpperCase();
-        const aName = (away.team?.displayName || 'CHE').slice(0, 3).toUpperCase();
+        const live = (e.status && e.status.type && e.status.type.state === 'in');
+        const homeName = (home.team && home.team.displayName) ? home.team.displayName : 'Home';
+        const awayName = (away.team && away.team.displayName) ? away.team.displayName : 'Away';
+        const hName = homeName.slice(0, 3).toUpperCase();
+        const aName = awayName.slice(0, 3).toUpperCase();
         const scoreStr = live ? `${home.score ?? 0} - ${away.score ?? 0}` : 'vs';
-        const minuteStr = e.status?.type?.shortDetail || '78\'';
+        const minuteStr = (e.status && e.status.type && e.status.type.shortDetail) ? e.status.type.shortDetail : 'Live';
 
         return `
-          <div style="background:#121c2f;border:1px solid ${live ? '#00dc82aa' : '#263653'};border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer;flex-shrink:0" onclick="autoLaunchBestMatchStream('${esc(home.team?.displayName || 'Home')}','${esc(away.team?.displayName || 'Away')}','${esc(e._leagueName || 'League')}')">
+          <div style="background:#121c2f;border:1px solid ${live ? '#00dc82aa' : '#263653'};border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:10px;white-space:nowrap;cursor:pointer;flex-shrink:0" onclick="autoLaunchBestMatchStream('${esc(homeName)}','${esc(awayName)}','${esc(e._leagueName || 'League')}')">
             <span style="color:${live ? '#00dc82' : '#9ba8bc'};font-size:10px;font-weight:900">${live ? '• LIVE • ' + minuteStr : '• UPCOMING •'}</span>
             <span style="font-weight:900;font-size:13px;color:#fff">${hName} ${scoreStr} ${aName}</span>
           </div>

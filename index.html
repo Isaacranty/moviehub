@@ -2955,94 +2955,71 @@ const POPULAR_LEAGUES_JS = {
 };
 
 let allFootballEvents = [];
-let currentFootballFilter = 'all';
+try {
+  const cached = localStorage.getItem('csh_sports_cache_v1');
+  if (cached) allFootballEvents = JSON.parse(cached);
+} catch(e) {}
 
+let currentFootballFilter = 'all';
 let footballRequestId = 0;
+
 async function loadFootballScores(league = 'all', container, limit = 50) {
   if(!container) return;
   const requestId = ++footballRequestId;
 
-  if (!allFootballEvents.length) {
-    container.innerHTML = `<div class="empty"><span class="spinner"></span> Fetching real-time live match scoreboards...</div>`;
-  } else {
+  if (allFootballEvents.length) {
     renderFootballFilteredEvents();
+  } else {
+    container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading real-time live match scoreboards…</div>`;
   }
 
-  let events = [];
   const todayDateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
   try {
-    const leaguesToFetch = (!league || league === 'all')
-      ? ['eng.1', 'uefa.champions', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'usa.1', 'ksa.1', 'caf.champions', 'eng.2', 'por.1', 'tur.1']
-      : [league];
+    const priorityCodes = (!league || league === 'all') ? ['eng.1', 'uefa.champions'] : [league];
 
-    const results = await Promise.all(leaguesToFetch.map(async code => {
+    const priorityResults = await Promise.all(priorityCodes.map(async code => {
       try {
         const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${todayDateStr}`, { cache: 'no-store' });
-        if(!res.ok) {
-          const res2 = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`, { cache: 'no-store' });
-          if(!res2.ok) return [];
-          const d2 = await res2.json();
-          return (d2.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || d2.leagues?.[0]?.name || 'Soccer' }));
-        }
+        if(!res.ok) return [];
         const data = await res.json();
-        const evs = data.events || [];
-        if(!evs.length) {
-          const res2 = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`, { cache: 'no-store' });
-          if(res2.ok) {
-            const d2 = await res2.json();
-            return (d2.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || d2.leagues?.[0]?.name || 'Soccer' }));
-          }
-        }
-        return evs.map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || data.leagues?.[0]?.name || 'Soccer' }));
-      } catch(e) {
-        return [];
-      }
+        return (data.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || data.leagues?.[0]?.name || 'Soccer' }));
+      } catch(e) { return []; }
     }));
 
-    events = results.flat();
+    const priorityEvents = priorityResults.flat();
 
-    // Also query SportScore API
-    try {
-      const sportScoreRes = await fetch(`https://sportscore.com/api/v1/fixtures?sport=football&limit=${limit}`, { cache: 'no-store' });
-      if(sportScoreRes.ok) {
-        const sportScoreData = await sportScoreRes.json();
-        const rawMatches = sportScoreData.matches || sportScoreData.data || [];
-        const ssEvents = rawMatches.map(m => ({
-          _leagueName: m.competition || 'Football',
-          status: { type: { state: m.status === 'live' ? 'in' : m.status === 'finished' ? 'post' : 'pre', shortDetail: m.status_text || m.status } },
-          competitions: [{
-            competitors: [
-              { homeAway: 'home', team: { displayName: m.home, logo: m.home_logo }, score: String(m.home_score ?? 0) },
-              { homeAway: 'away', team: { displayName: m.away, logo: m.away_logo }, score: String(m.away_score ?? 0) }
-            ]
-          }],
-          date: m.time || new Date().toISOString()
-        }));
-        events = [...events, ...ssEvents];
-      }
-    } catch(e) {}
-
-    if(requestId !== footballRequestId) return;
-
-    if(events.length) {
-      allFootballEvents = events;
+    if (priorityEvents.length && requestId === footballRequestId) {
+      allFootballEvents = priorityEvents;
+      try { localStorage.setItem('csh_sports_cache_v1', JSON.stringify(allFootballEvents)); } catch(e){}
       renderFootballFilteredEvents();
       if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
       if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
       if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
-      loadAutoMatchHighlights(allFootballEvents, 'Global');
     }
-  } catch(error) {
-    if(requestId === footballRequestId) {
-      allFootballEvents = [];
-      renderFootballFilteredEvents();
-      if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
-      if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
-      if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
-      loadAutoMatchHighlights(allFootballEvents, 'Global');
+
+    if (!league || league === 'all') {
+      const remainingCodes = ['esp.1', 'ita.1', 'ger.1', 'fra.1', 'usa.1', 'ksa.1', 'caf.champions', 'eng.2', 'por.1', 'tur.1'];
+      Promise.all(remainingCodes.map(async code => {
+        try {
+          const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${todayDateStr}`, { cache: 'no-store' });
+          if(!res.ok) return [];
+          const data = await res.json();
+          return (data.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || data.leagues?.[0]?.name || 'Soccer' }));
+        } catch(e) { return []; }
+      })).then(remainingResults => {
+        const extraEvents = remainingResults.flat();
+        if (extraEvents.length && requestId === footballRequestId) {
+          const combined = [...allFootballEvents, ...extraEvents];
+          const uniqueMap = new Map();
+          combined.forEach(m => uniqueMap.set(m.id || m.uid || (m.name + m.date), m));
+          allFootballEvents = Array.from(uniqueMap.values());
+          try { localStorage.setItem('csh_sports_cache_v1', JSON.stringify(allFootballEvents)); } catch(e){}
+          renderFootballFilteredEvents();
+        }
+      });
     }
-  }
+  } catch(error) {}
 }
 
 function renderFootballFilteredEvents() {

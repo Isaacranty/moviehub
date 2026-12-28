@@ -3652,6 +3652,17 @@ function showLeaguesSection() {
   panel.scrollIntoView({ behavior: 'smooth' });
 }
 
+function dateStripHtml() {
+  const dates = [
+    { label: 'Yesterday', selection: 'yesterday' },
+    { label: 'Today', selection: 'today' },
+    { label: 'Tomorrow', selection: 'tomorrow' }
+  ];
+  return dates.map(d => `
+    <button class="tool-chip ${(!state.dateSelection && d.selection === 'today') || state.dateSelection === d.selection ? 'active' : ''}" onclick="state.dateSelection='${d.selection}'; showScheduleSection();">${d.label}</button>
+  `).join('');
+}
+
 function showScheduleSection() {
   const panel = $('#sportsMainContentPanel');
   if (!panel) return;
@@ -3692,7 +3703,7 @@ function showReplaysSection() {
       <div id="autoHighlightsContainer" class="grid"><div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading match replays &amp; highlights…</div></div>
     </div>
   `;
-  loadAutoMatchHighlights(allFootballEvents, 'Global');
+  loadAutoMatchHighlights(allFootballEvents || [], 'Global');
   panel.scrollIntoView({ behavior: 'smooth' });
 }
 

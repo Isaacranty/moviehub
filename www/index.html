@@ -8035,17 +8035,46 @@ window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
 });
 
+function renderWorldCupCountdown() {
+  const kickoff = new Date('2026-06-11T18:00:00Z').getTime();
+  const now = new Date().getTime();
+  const diff = kickoff - now;
+
+  if (diff <= 0) return '🏆 Tournament Underway!';
+
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  return `⏳ ${days} Days : ${hours} Hours to Opening Ceremony (Estadio Azteca, Mexico City)`;
+}
+
 function worldcupPage() {
   app.innerHTML = `
     ${renderSportsNav('worldcup')}
-    <div class="panel" style="background:linear-gradient(135deg,#04281c,#0a442e);border:1px solid #00dc82aa;padding:24px;border-radius:24px;margin-bottom:24px;box-shadow:0 20px 60px #000c">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div class="panel" style="background:linear-gradient(135deg,#04281c,#0a442e);border:1px solid #00dc82aa;padding:28px;border-radius:24px;margin-bottom:24px;box-shadow:0 20px 60px #000c">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
         <div>
           <span style="color:#00dc82;font-weight:900;font-size:11px;letter-spacing:1.5px">🏆 OFFICIAL FIFA WORLD CUP 2026 HUB</span>
-          <h1 style="margin:4px 0 0;color:#fff;font-size:28px">USA · CANADA · MEXICO 2026</h1>
-          <p class="small muted" style="margin:4px 0 0;color:#e2e8f0">48 Nations · 104 Matches · Real-Time Qualifiers &amp; Tournament Brackets</p>
+          <h1 style="margin:4px 0 0;color:#fff;font-size:32px">USA · CANADA · MEXICO 2026</h1>
+          <div style="font-size:14px;color:#00dc82;font-weight:800;margin-top:6px">${renderWorldCupCountdown()}</div>
+          <p class="small muted" style="margin:4px 0 0;color:#e2e8f0">48 Nations · 16 Host Cities · 104 Matches · Expanded Tournament Format</p>
         </div>
-        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-size:13px;font-weight:900;padding:8px 16px;border-radius:999px">🏆 WORLD CUP 2026</span>
+        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-size:14px;font-weight:900;padding:10px 20px;border-radius:999px">🏆 FIFA 2026</span>
+      </div>
+    </div>
+
+    <!-- HOST CITIES & TOURNAMENT FORMAT SHOWCASE -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px">
+      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
+        <strong style="color:var(--gold);font-size:13px">🏟️ 16 Host Venues</strong>
+        <p class="small muted" style="margin:4px 0 0">MetLife Stadium, Estadio Azteca, SoFi Stadium, AT&amp;T Stadium, Toronto, Vancouver</p>
+      </div>
+      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
+        <strong style="color:#00dc82;font-size:13px">⚽ 48 Qualified Nations</strong>
+        <p class="small muted" style="margin:4px 0 0">12 Groups of 4 · Top 2 + 8 Best 3rd Place Advance to Round of 32</p>
+      </div>
+      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
+        <strong style="color:#60a5fa;font-size:13px">📺 Official Broadcasters</strong>
+        <p class="small muted" style="margin:4px 0 0">SuperSport, beIN Sports, FOX Sports, Telemundo, BBC, ITV, TSN</p>
       </div>
     </div>
 
@@ -8073,18 +8102,37 @@ async function loadWorldCupQualifiers(regionCode) {
   container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${regionCode.toUpperCase()} World Cup Qualifiers…</div>`;
 
   try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard`);
+    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard?dates=${todayStr}`);
+    let events = [];
     if(res.ok) {
       const data = await res.json();
-      const events = data.events || [];
-      if(events.length) {
-        container.innerHTML = `
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
-            ${events.map(e => scoreCard(e, `${regionCode.toUpperCase()} Qualifiers`)).join('')}
-          </div>
-        `;
-        return;
+      events = data.events || [];
+    }
+
+    if(!events.length) {
+      const res2 = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard`);
+      if(res2.ok) {
+        const data2 = await res2.json();
+        events = data2.events || [];
       }
+    }
+
+    const now = Date.now();
+    const currentEvents = events.filter(e => {
+      const d = new Date(e.date).getTime();
+      return (now - d) < 30 * 24 * 3600 * 1000;
+    });
+
+    const displayEvents = currentEvents.length ? currentEvents : events.slice(0, 6);
+
+    if(displayEvents.length) {
+      container.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+          ${displayEvents.map(e => scoreCard(e, `${regionCode.toUpperCase()} World Cup Qualifiers`)).join('')}
+        </div>
+      `;
+      return;
     }
   } catch(e) {}
 

@@ -7038,7 +7038,84 @@ $('#globalSearch').addEventListener('focus', () => {
   }
 });
 
+function openSpotlightSearchModal() {
+  const modal = $('#trailerModal');
+  if(!modal) return;
+
+  modal.innerHTML = `
+    <div style="width:min(650px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">⚡ CINESPORT SPOTLIGHT SEARCH (CTRL + K)</span>
+          <h3 style="margin:2px 0 0;color:#fff">Search Movies, Sports, Live TV &amp; VJ Jingo</h3>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+
+      <input id="spotlightSearchInput" type="search" placeholder="Type team name, movie title, channel, or VJ..." style="width:100%;padding:14px 18px;font-size:16px;border-radius:14px;background:var(--surface2);border:1px solid #00dc8288;color:#fff;margin-bottom:16px" oninput="performSpotlightSearch(this.value)" />
+
+      <div id="spotlightSearchResults" style="max-height:350px;overflow-y:auto;display:flex;flex-direction:column;gap:10px">
+        <div class="small muted" style="text-align:center;padding:20px">Type to instantly search across movies, sports scores, and live TV channels.</div>
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hide');
+  setTimeout(() => $('#spotlightSearchInput')?.focus(), 100);
+}
+
+function performSpotlightSearch(query) {
+  const q = (query || '').toLowerCase().trim();
+  const resultsEl = $('#spotlightSearchResults');
+  if(!resultsEl) return;
+
+  if(!q) {
+    resultsEl.innerHTML = `<div class="small muted" style="text-align:center;padding:20px">Type to search.</div>`;
+    return;
+  }
+
+  const matchedFilms = FILMS.filter(f => f.title.toLowerCase().includes(q) || (f.genre||'').toLowerCase().includes(q)).slice(0, 4);
+  const matchedMatches = (allFootballEvents || []).filter(e => {
+    const comp = e.competitions?.[0];
+    const teams = comp?.competitors || [];
+    const home = teams[0]?.team?.displayName || '';
+    const away = teams[1]?.team?.displayName || '';
+    return home.toLowerCase().includes(q) || away.toLowerCase().includes(q);
+  }).slice(0, 4);
+
+  let html = '';
+  if (matchedMatches.length) {
+    html += `<div style="font-size:11px;font-weight:900;color:#00dc82;margin-bottom:4px">⚽ SPORTS MATCHES:</div>`;
+    html += matchedMatches.map(m => {
+      const comp = m.competitions?.[0];
+      const teams = comp?.competitors || [];
+      const hName = teams[0]?.team?.displayName || 'Home';
+      const aName = teams[1]?.team?.displayName || 'Away';
+      return `<div style="padding:10px 14px;background:var(--surface2);border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="$('#trailerModal').classList.add('hide'); autoLaunchBestMatchStream('${esc(hName)}','${esc(aName)}','${esc(m._leagueName)}')">
+        <strong>⚽ ${esc(hName)} vs ${esc(aName)}</strong>
+        <span class="small muted">${esc(m._leagueName || 'Sports')}</span>
+      </div>`;
+    }).join('');
+  }
+
+  if (matchedFilms.length) {
+    html += `<div style="font-size:11px;font-weight:900;color:var(--gold);margin:10px 0 4px">🎬 MOVIES &amp; SERIES:</div>`;
+    html += matchedFilms.map(f => `
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center" onclick="$('#trailerModal').classList.add('hide'); watch('${esc(f.id)}')">
+        <strong>🎬 ${esc(f.title)}</strong>
+        <span class="small muted">${esc(f.year || '')} · ${esc(f.genre || '')}</span>
+      </div>
+    `).join('');
+  }
+
+  resultsEl.innerHTML = html || `<div class="empty">No results found for "${esc(query)}"</div>`;
+}
+
 window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && (e.key || '').toLowerCase() === 'k') {
+    e.preventDefault();
+    openSpotlightSearchModal();
+    return;
+  }
   if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)) return;
   if (!e.key || typeof e.key !== 'string') return;
   const key = e.key.toLowerCase();

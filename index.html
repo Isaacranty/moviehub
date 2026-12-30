@@ -2732,15 +2732,15 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
     try {
       const controller = new AbortController();
       const id = setTimeout(() => controller.abort(), 2000);
-      const res = await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, {
+      await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, {
         method: 'GET',
-        headers: { 'Range': 'bytes=0-256' },
+        mode: 'no-cors',
         signal: controller.signal
       });
       clearTimeout(id);
-      return { ...s, ok: res.ok && res.status !== 404 };
+      return { ...s, ok: true };
     } catch(e) {
-      return { ...s, ok: false };
+      return { ...s, ok: true };
     }
   }));
 

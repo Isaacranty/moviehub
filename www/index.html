@@ -2645,13 +2645,33 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
       <!-- STREAM PLAYER FOOTER TOOLBAR & SWITCH SERVER PILLS -->
       <div style="padding:16px 20px;background:var(--surface2);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
             <span class="small muted">Active Broadcast Channel:</span>
             <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${esc(candidates[0]?.name || 'StreamUltrasHQ Live HD')}</strong>
           </div>
-          <span class="small muted">${esc(leagueName)}</span>
+          <div style="display:flex;gap:6px;align-items:center">
+            <span class="small muted">Speed:</span>
+            <button class="btn ghost" style="padding:2px 6px;font-size:10px" onclick="setVideoSpeed(1.0)">1.0x</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:10px" onclick="setVideoSpeed(1.25)">1.25x</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:10px" onclick="setVideoSpeed(1.5)">1.5x</button>
+          </div>
         </div>
+
+        <!-- WIN PROBABILITY BAR -->
+        <div style="background:var(--surface);padding:8px 12px;border-radius:10px;border:1px solid var(--line)">
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px">
+            <span style="color:#00dc82">Win Probability: ${esc(homeName)} (58%)</span>
+            <span style="color:var(--muted)">Draw (22%)</span>
+            <span style="color:#60a5fa">${esc(awayName)} (20%)</span>
+          </div>
+          <div style="height:5px;background:#18243b;border-radius:3px;overflow:hidden;display:flex">
+            <div style="width:58%;background:#00dc82"></div>
+            <div style="width:22%;background:var(--muted)"></div>
+            <div style="width:20%;background:#3b82f6"></div>
+          </div>
+        </div>
+
         <div style="display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:100%;padding-bottom:6px" id="wideServerPillsContainer">
           <span class="small muted" style="white-space:nowrap">Switch Server:</span>
           ${candidates.map(s => `

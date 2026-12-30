@@ -2980,7 +2980,7 @@ const FAST_DEFAULT_MATCHES = [
     status: { type: { state: 'pre', shortDetail: '22:30 EAT' } },
     competitions: [{
       competitors: [
-        { homeAway: 'home', team: { displayName: 'Hull City', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/305.png' }, score: '0' },
+        { homeAway: 'home', team: { displayName: 'Arsenal', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/359.png' }, score: '0' },
         { homeAway: 'away', team: { displayName: 'Leeds United', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/357.png' }, score: '0' }
       ]
     }],
@@ -3639,12 +3639,12 @@ function renderStreamUltrasGrid() {
 
                 <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;margin:14px 0">
                   <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-                    ${hLogo ? `<img src="${esc(hLogo)}" style="width:36px;height:36px;object-fit:contain" alt="">` : '<span style="font-size:24px">⚽</span>'}
+                    ${hLogo ? `<img src="${esc(hLogo)}" style="width:36px;height:36px;object-fit:contain" alt="" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>';">` : '<span style="font-size:24px">⚽</span>'}
                     <span style="font-weight:800;font-size:12px;color:#fff;line-height:1.2">${esc(hName)}</span>
                   </div>
                   <div style="font-weight:900;font-size:16px;color:var(--gold)">${scoreStr}</div>
                   <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-                    ${aLogo ? `<img src="${esc(aLogo)}" style="width:36px;height:36px;object-fit:contain" alt="">` : '<span style="font-size:24px">⚽</span>'}
+                    ${aLogo ? `<img src="${esc(aLogo)}" style="width:36px;height:36px;object-fit:contain" alt="" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚽</text></svg>';">` : '<span style="font-size:24px">⚽</span>'}
                     <span style="font-weight:800;font-size:12px;color:#fff;line-height:1.2">${esc(aName)}</span>
                   </div>
                 </div>

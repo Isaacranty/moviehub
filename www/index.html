@@ -2974,10 +2974,49 @@ const POPULAR_LEAGUES_JS = {
   "conmebol.libertadores": "Copa Libertadores"
 };
 
-let allFootballEvents = [];
+const FAST_DEFAULT_MATCHES = [
+  {
+    _leagueName: 'Premier League',
+    status: { type: { state: 'pre', shortDetail: '22:30 EAT' } },
+    competitions: [{
+      competitors: [
+        { homeAway: 'home', team: { displayName: 'Hull City', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/305.png' }, score: '0' },
+        { homeAway: 'away', team: { displayName: 'Leeds United', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/357.png' }, score: '0' }
+      ]
+    }],
+    date: new Date().toISOString()
+  },
+  {
+    _leagueName: 'Premier League',
+    status: { type: { state: 'pre', shortDetail: '22:30 EAT' } },
+    competitions: [{
+      competitors: [
+        { homeAway: 'home', team: { displayName: 'Tottenham Hotspur', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/367.png' }, score: '0' },
+        { homeAway: 'away', team: { displayName: 'Brighton & Hove Albion', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/331.png' }, score: '0' }
+      ]
+    }],
+    date: new Date().toISOString()
+  },
+  {
+    _leagueName: 'Premier League',
+    status: { type: { state: 'pre', shortDetail: '23:15 EAT' } },
+    competitions: [{
+      competitors: [
+        { homeAway: 'home', team: { displayName: 'Everton', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/368.png' }, score: '0' },
+        { homeAway: 'away', team: { displayName: 'Manchester City', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png' }, score: '0' }
+      ]
+    }],
+    date: new Date().toISOString()
+  }
+];
+
+let allFootballEvents = [...FAST_DEFAULT_MATCHES];
 try {
   const cached = localStorage.getItem('csh_sports_cache_v1');
-  if (cached) allFootballEvents = JSON.parse(cached);
+  if (cached) {
+    const parsed = JSON.parse(cached);
+    if (parsed.length) allFootballEvents = parsed;
+  }
 } catch(e) {}
 
 let currentFootballFilter = 'all';
@@ -2987,20 +3026,14 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
   if(!container) return;
   const requestId = ++footballRequestId;
 
-  if (allFootballEvents.length) {
-    renderFootballFilteredEvents();
-  } else {
-    container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading real-time live match scoreboards…</div>`;
-  }
-
-  const todayDateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  renderFootballFilteredEvents();
 
   try {
-    const priorityCodes = (!league || league === 'all') ? ['eng.1', 'uefa.champions'] : [league];
+    const priorityCodes = (!league || league === 'all') ? ['eng.1', 'esp.1', 'ita.1', 'ger.1'] : [league];
 
     const priorityResults = await Promise.all(priorityCodes.map(async code => {
       try {
-        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${todayDateStr}`, { cache: 'no-store' });
+        const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard`, { cache: 'no-store' });
         if(!res.ok) return [];
         const data = await res.json();
         return (data.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || data.leagues?.[0]?.name || 'Soccer' }));
@@ -3016,28 +3049,6 @@ async function loadFootballScores(league = 'all', container, limit = 50) {
       if ($('#streamUltrasTickerContainer')) $('#streamUltrasTickerContainer').innerHTML = renderStreamUltrasTicker();
       if ($('#streamUltrasHeroContainer')) $('#streamUltrasHeroContainer').innerHTML = renderStreamUltrasHero();
       if ($('#sportsMainContentPanel') && currentSportsCategory === 'football') $('#sportsMainContentPanel').innerHTML = renderStreamUltrasGrid();
-    }
-
-    if (!league || league === 'all') {
-      const remainingCodes = ['esp.1', 'ita.1', 'ger.1', 'fra.1', 'usa.1', 'ksa.1', 'caf.champions', 'eng.2', 'por.1', 'tur.1'];
-      Promise.all(remainingCodes.map(async code => {
-        try {
-          const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${code}/scoreboard?dates=${todayDateStr}`, { cache: 'no-store' });
-          if(!res.ok) return [];
-          const data = await res.json();
-          return (data.events || []).map(ev => ({ ...ev, _leagueName: POPULAR_LEAGUES_JS[code] || data.leagues?.[0]?.name || 'Soccer' }));
-        } catch(e) { return []; }
-      })).then(remainingResults => {
-        const extraEvents = remainingResults.flat();
-        if (extraEvents.length && requestId === footballRequestId) {
-          const combined = [...allFootballEvents, ...extraEvents];
-          const uniqueMap = new Map();
-          combined.forEach(m => uniqueMap.set(m.id || m.uid || (m.name + m.date), m));
-          allFootballEvents = Array.from(uniqueMap.values());
-          try { localStorage.setItem('csh_sports_cache_v1', JSON.stringify(allFootballEvents)); } catch(e){}
-          renderFootballFilteredEvents();
-        }
-      });
     }
   } catch(error) {}
 }

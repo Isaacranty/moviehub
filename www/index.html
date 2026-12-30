@@ -6886,6 +6886,7 @@ function render(){
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
+  else if(state.page==='worldcup')worldcupPage();
   else if(state.page==='leagues')leaguesPage();
   else if(state.page==='schedule')schedulePage();
   else if(state.page==='channels')channelsPage();
@@ -8034,6 +8035,62 @@ window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
 });
 
+function worldcupPage() {
+  app.innerHTML = `
+    ${renderSportsNav('worldcup')}
+    <div class="panel" style="background:linear-gradient(135deg,#04281c,#0a442e);border:1px solid #00dc82aa;padding:24px;border-radius:24px;margin-bottom:24px;box-shadow:0 20px 60px #000c">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px;letter-spacing:1.5px">🏆 OFFICIAL FIFA WORLD CUP 2026 HUB</span>
+          <h1 style="margin:4px 0 0;color:#fff;font-size:28px">USA · CANADA · MEXICO 2026</h1>
+          <p class="small muted" style="margin:4px 0 0;color:#e2e8f0">48 Nations · 104 Matches · Real-Time Qualifiers &amp; Tournament Brackets</p>
+        </div>
+        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-size:13px;font-weight:900;padding:8px 16px;border-radius:999px">🏆 WORLD CUP 2026</span>
+      </div>
+    </div>
+
+    <!-- QUALIFIERS & GROUPS TABS -->
+    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
+      <div class="chips" style="margin:0">
+        <button class="tool-chip active" onclick="loadWorldCupQualifiers('caf')">🌍 Africa (CAF)</button>
+        <button class="tool-chip" onclick="loadWorldCupQualifiers('uefa')">🇪🇺 Europe (UEFA)</button>
+        <button class="tool-chip" onclick="loadWorldCupQualifiers('conmebol')">🌎 South America (CONMEBOL)</button>
+        <button class="tool-chip" onclick="loadWorldCupQualifiers('concacaf')">🌎 CONCACAF</button>
+        <button class="tool-chip" onclick="loadWorldCupQualifiers('afc')">🌏 Asia (AFC)</button>
+      </div>
+    </div>
+
+    <div id="worldcupContentPanel">
+      <div class="empty"><span class="spinner"></span> Loading FIFA World Cup 2026 Qualifiers &amp; Standings…</div>
+    </div>
+  `;
+  loadWorldCupQualifiers('caf');
+}
+
+async function loadWorldCupQualifiers(regionCode) {
+  const container = $('#worldcupContentPanel');
+  if(!container) return;
+  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${regionCode.toUpperCase()} World Cup Qualifiers…</div>`;
+
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard`);
+    if(res.ok) {
+      const data = await res.json();
+      const events = data.events || [];
+      if(events.length) {
+        container.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
+            ${events.map(e => scoreCard(e, `${regionCode.toUpperCase()} Qualifiers`)).join('')}
+          </div>
+        `;
+        return;
+      }
+    }
+  } catch(e) {}
+
+  container.innerHTML = `<div class="empty">No active ${regionCode.toUpperCase()} qualifier matches right now. Check back during official matchday windows!</div>`;
+}
+
 function renderSportsNav(activeTab) {
   return `
     <div class="panel" style="background:#121c2f;border:1px solid #00dc8244;margin-bottom:20px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
@@ -8043,6 +8100,7 @@ function renderSportsNav(activeTab) {
         </a>
         <div class="chips" style="margin:0">
           <button class="tool-chip ${activeTab==='football'?'active':''}" onclick="location.hash='#/football'">Live Matches</button>
+          <button class="tool-chip ${activeTab==='worldcup'?'active':''}" onclick="location.hash='#/worldcup'">🏆 World Cup 2026</button>
           <button class="tool-chip ${activeTab==='leagues'?'active':''}" onclick="location.hash='#/leagues'">Leagues</button>
           <button class="tool-chip ${activeTab==='schedule'?'active':''}" onclick="location.hash='#/schedule'">Schedule</button>
           <button class="tool-chip ${activeTab==='channels'?'active':''}" onclick="location.hash='#/channels'">Channels</button>

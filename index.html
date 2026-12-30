@@ -148,6 +148,11 @@ main{min-height:75vh;padding-top:26px}.hero{position:relative;overflow:hidden;bo
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
 }
 
+@keyframes floatUpEmoji {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-120px) scale(1.4); }
+}
+
 .sleek-bar-title {
   font-size: 12px;
   font-weight: 800;
@@ -2554,6 +2559,17 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
   openMatchPlayerWide(homeName, awayName, leagueName);
 }
 
+function sendLiveEmojiReaction(emoji) {
+  const container = document.querySelector('.broadcast-player-frame');
+  if(!container) return;
+
+  const el = document.createElement('div');
+  el.textContent = emoji;
+  el.style.cssText = `position:absolute;bottom:20px;right:${Math.random() * 80 + 20}px;font-size:32px;z-index:20;pointer-events:none;animation:floatUpEmoji 2s ease-out forwards`;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
 function switchSubtitleTrack(lang) {
   document.querySelectorAll('#subtitleLanguageChips .chip').forEach(b => b.classList.remove('active'));
   const activeBtn = Array.from(document.querySelectorAll('#subtitleLanguageChips .chip')).find(b => b.textContent.includes(lang));
@@ -2682,11 +2698,17 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         </div>
       </div>
 
-      <!-- LIVE FAN ZONE CHAT DRAWER -->
+      <!-- LIVE FAN ZONE CHAT DRAWER & EMOJI REACTIONS -->
       <div style="padding:14px 20px;background:var(--surface);border-top:1px solid var(--line)">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <strong style="color:var(--gold);font-size:12px">💬 Live Match Fan Zone Chat</strong>
-          <span class="small muted">Cheer with live fans</span>
+          <strong style="color:var(--gold);font-size:12px">💬 Live Match Fan Zone Chat &amp; Live Reactions</strong>
+          <div style="display:flex;gap:4px">
+            <button class="btn ghost" style="padding:2px 6px;font-size:14px" onclick="sendLiveEmojiReaction('🔥')" title="Flame">🔥</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:14px" onclick="sendLiveEmojiReaction('⚽')" title="Goal">⚽</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:14px" onclick="sendLiveEmojiReaction('🏆')" title="Trophy">🏆</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:14px" onclick="sendLiveEmojiReaction('❤️')" title="Love">❤️</button>
+            <button class="btn ghost" style="padding:2px 6px;font-size:14px" onclick="sendLiveEmojiReaction('👏')" title="Clap">👏</button>
+          </div>
         </div>
         <div id="fanZoneChatMessages" style="max-height:110px;overflow-y:auto;font-size:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px">
           <div style="color:var(--muted)">⚽ <em>Fan Zone Active. Post a cheer for ${esc(matchTitle)} below!</em></div>

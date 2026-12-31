@@ -8162,15 +8162,47 @@ function generateHistoricalSeasonOptions(selectedYear) {
   return html;
 }
 
+const WORLDWIDE_LEAGUES_REGISTRY = [
+  {id: 'eng.1', name: 'Premier League', country: 'England', region: 'Europe', type: 'Men'},
+  {id: 'eng.2', name: 'EFL Championship', country: 'England', region: 'Europe', type: 'Men'},
+  {id: 'esp.1', name: 'La Liga', country: 'Spain', region: 'Europe', type: 'Men'},
+  {id: 'ita.1', name: 'Serie A', country: 'Italy', region: 'Europe', type: 'Men'},
+  {id: 'ger.1', name: 'Bundesliga', country: 'Germany', region: 'Europe', type: 'Men'},
+  {id: 'fra.1', name: 'Ligue 1', country: 'France', region: 'Europe', type: 'Men'},
+  {id: 'por.1', name: 'Primeira Liga', country: 'Portugal', region: 'Europe', type: 'Men'},
+  {id: 'ned.1', name: 'Eredivisie', country: 'Netherlands', region: 'Europe', type: 'Men'},
+  {id: 'tur.1', name: 'Turkish Super Lig', country: 'Turkey', region: 'Europe', type: 'Men'},
+  {id: 'uga.1', name: 'Uganda Premier League', country: 'Uganda', region: 'Africa', type: 'Men'},
+  {id: 'rsa.1', name: 'DSTV Premiership', country: 'South Africa', region: 'Africa', type: 'Men'},
+  {id: 'ken.1', name: 'Kenyan Premier League', country: 'Kenya', region: 'Africa', type: 'Men'},
+  {id: 'tan.1', name: 'Tanzanian Premier League', country: 'Tanzania', region: 'Africa', type: 'Men'},
+  {id: 'gha.1', name: 'Ghana Premier League', country: 'Ghana', region: 'Africa', type: 'Men'},
+  {id: 'nga.1', name: 'Nigeria Premier League', country: 'Nigeria', region: 'Africa', type: 'Men'},
+  {id: 'uefa.champions', name: 'UEFA Champions League', country: 'Europe', region: 'International', type: 'Men'},
+  {id: 'uefa.europa', name: 'UEFA Europa League', country: 'Europe', region: 'International', type: 'Men'},
+  {id: 'caf.champions', name: 'CAF Champions League', country: 'Africa', region: 'International', type: 'Men'},
+  {id: 'conmebol.libertadores', name: 'Copa Libertadores', country: 'South America', region: 'International', type: 'Men'},
+  {id: 'usa.1', name: 'MLS', country: 'United States', region: 'North America', type: 'Men'},
+  {id: 'mex.1', name: 'Liga MX', country: 'Mexico', region: 'North America', type: 'Men'},
+  {id: 'bra.1', name: 'Brazil Serie A', country: 'Brazil', region: 'South America', type: 'Men'},
+  {id: 'arg.1', name: 'Argentina Primera Division', country: 'Argentina', region: 'South America', type: 'Men'},
+  {id: 'ksa.1', name: 'Saudi Pro League', country: 'Saudi Arabia', region: 'Asia', type: 'Men'},
+  {id: 'jpn.1', name: 'J1 League', country: 'Japan', region: 'Asia', type: 'Men'},
+  {id: 'eng.w.1', name: 'FA Women\'s Super League', country: 'England', region: 'Europe', type: 'Women'},
+  {id: 'usa.w.1', name: 'NWSL', country: 'United States', region: 'North America', type: 'Women'}
+];
+
 function leaguesPage() {
   app.innerHTML = `
     <div id="streamUltrasTickerContainer">${renderStreamUltrasTicker()}</div>
     ${renderSportsNav('leagues')}
+
+    <!-- WORLDWIDE FOOTBALL COVERAGE REGISTRY PANEL -->
     <div class="panel" style="background:var(--surface2);border:1px solid #00dc8266;margin-bottom:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 HISTORIC LEAGUE TABLES &amp; ALL SEASONS RESULTS (1992 - 2026)</span>
-          <h3 style="margin:2px 0 0;color:#fff">🏆 Select Competition &amp; Season</h3>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🌍 WORLDWIDE FOOTBALL COVERAGE REGISTRY &amp; HISTORIC TABLES</span>
+          <h3 style="margin:2px 0 0;color:#fff">🏆 Select Worldwide Competition &amp; Season (1992 - 2026)</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <label class="small muted" style="font-weight:800">Season:</label>
@@ -8178,21 +8210,60 @@ function leaguesPage() {
             ${generateHistoricalSeasonOptions(currentSeasonYear)}
           </select>
         </div>
-        </div>
       </div>
-      <div class="chips" style="margin:0 0 14px">
-        <button class="tool-chip active" onclick="currentLeagueCode='eng.1'; loadLeagueStandings('eng.1', currentSeasonYear)">Premier League</button>
-        <button class="tool-chip" onclick="currentLeagueCode='uefa.champions'; loadLeagueStandings('uefa.champions', currentSeasonYear)">Champions League</button>
-        <button class="tool-chip" onclick="currentLeagueCode='esp.1'; loadLeagueStandings('esp.1', currentSeasonYear)">La Liga</button>
-        <button class="tool-chip" onclick="currentLeagueCode='ita.1'; loadLeagueStandings('ita.1', currentSeasonYear)">Serie A</button>
-        <button class="tool-chip" onclick="currentLeagueCode='ger.1'; loadLeagueStandings('ger.1', currentSeasonYear)">Bundesliga</button>
-        <button class="tool-chip" onclick="currentLeagueCode='fra.1'; loadLeagueStandings('fra.1', currentSeasonYear)">Ligue 1</button>
-        <button class="tool-chip" onclick="currentLeagueCode='ksa.1'; loadLeagueStandings('ksa.1', currentSeasonYear)">Saudi Pro League</button>
+
+      <!-- REGION & GENDER FILTER CHIPS -->
+      <div class="chips" style="margin:0 0 16px" id="worldwideRegionChips">
+        <button class="chip active" onclick="filterWorldLeagues('all')">🌟 All Regions</button>
+        <button class="chip" onclick="filterWorldLeagues('Europe')">🇪🇺 Europe</button>
+        <button class="chip" onclick="filterWorldLeagues('Africa')">🌍 Africa &amp; Uganda</button>
+        <button class="chip" onclick="filterWorldLeagues('America')">🌎 Americas</button>
+        <button class="chip" onclick="filterWorldLeagues('Asia')">🌏 Asia</button>
+        <button class="chip" onclick="filterWorldLeagues('Women')">👩 Women's</button>
       </div>
-      <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading historical league standings...</div></div>
+
+      <!-- WORLDWIDE LEAGUES GRID -->
+      <div id="worldwideLeaguesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px">
+        <div class="empty" style="grid-column:1/-1"><span class="spinner"></span> Loading worldwide football coverage registry...</div>
+      </div>
+
+      <!-- SELECTED LEAGUE STANDINGS TABLE -->
+      <div id="leagueStandingsContainer" style="border-top:1px solid var(--line);padding-top:20px">
+        <div class="empty"><span class="spinner"></span> Select a competition above to load standings...</div>
+      </div>
     </div>
   `;
+  loadWorldwideLeaguesRegistry('all');
   loadLeagueStandings('eng.1', '2026');
+}
+
+function loadWorldwideLeaguesRegistry(filterRegion) {
+  const grid = $('#worldwideLeaguesGrid');
+  if(!grid) return;
+
+  let list = WORLDWIDE_LEAGUES_REGISTRY;
+  if(filterRegion === 'Europe') list = list.filter(l => l.region === 'Europe' && l.type === 'Men');
+  else if(filterRegion === 'Africa') list = list.filter(l => l.region === 'Africa' || l.region === 'International' && l.name.includes('CAF'));
+  else if(filterRegion === 'America') list = list.filter(l => l.region.includes('America'));
+  else if(filterRegion === 'Asia') list = list.filter(l => l.region === 'Asia');
+  else if(filterRegion === 'Women') list = list.filter(l => l.type === 'Women');
+
+  grid.innerHTML = list.map(l => `
+    <div style="background:var(--surface);border:1px solid ${currentLeagueCode===l.id?'#00dc82':'var(--line)'};border-radius:12px;padding:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s ease" onclick="currentLeagueCode='${l.id}'; loadLeagueStandings('${l.id}', currentSeasonYear); loadWorldwideLeaguesRegistry('${filterRegion}');">
+      <div>
+        <strong style="font-size:13px;color:#fff">${esc(l.name)}</strong>
+        <div class="small muted" style="font-size:10px">${esc(l.country)} · ${esc(l.type)}</div>
+      </div>
+      <span style="font-size:12px;color:${currentLeagueCode===l.id?'#00dc82':'var(--muted)'}">${currentLeagueCode===l.id?'● Active':'Select'}</span>
+    </div>
+  `).join('');
+}
+
+function filterWorldLeagues(region) {
+  document.querySelectorAll('#worldwideRegionChips .chip').forEach(b => b.classList.remove('active'));
+  const btn = event?.target;
+  if(btn) btn.classList.add('active');
+  loadWorldwideLeaguesRegistry(region);
 }
 
 async function loadLeagueStandings(code = 'eng.1', season = '2026') {

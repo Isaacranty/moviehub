@@ -2550,11 +2550,20 @@ function normalizeTeamName(str) {
     .trim();
 }
 
+let cachedBroadcasterServers = [];
+fetch('broadcasters.json').then(r => r.json()).then(data => {
+  cachedBroadcasterServers = (data || []).map(b => ({
+    name: b.name,
+    url: b.streaming_url,
+    group: b.broadcaster
+  }));
+}).catch(() => {});
+
 function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
   const normHome = normalizeTeamName(homeTeam);
   const normAway = normalizeTeamName(awayTeam);
   const normLeague = (leagueName || '').toLowerCase();
-  const channels = currentIptvChannels || [];
+  const channels = [...(currentIptvChannels || []), ...cachedBroadcasterServers];
 
   const footballChannels = channels.filter(c => {
     const name = (c.name || '').toLowerCase();

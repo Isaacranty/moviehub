@@ -2690,15 +2690,21 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
   modal.innerHTML = `
     <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
-      <!-- WIDE MODAL TOPBAR -->
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:8px">
+      <!-- WIDE MODAL TOPBAR WITH INTEGRATED SLEEK SERVER SELECTOR -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:linear-gradient(90deg,#0a1526,#121c2e);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;flex-wrap:wrap;gap:10px">
         <div style="display:flex;align-items:center;gap:12px">
           <div>
             <span style="color:#00dc82;font-weight:900;font-size:11px">🔴 CINESPORT LIVE BROADCAST STAGE</span>
             <h3 style="margin:0;font-size:16px;color:#fff">⚽ ${esc(matchTitle)}</h3>
           </div>
         </div>
-        <div style="display:flex;gap:6px;align-items:center">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="small muted" style="font-weight:800;color:var(--gold)">📡 Server:</span>
+          <select id="sleekTopbarServerSelect" style="padding:6px 12px;border-radius:10px;background:#18243b;border:1px solid #00dc8288;color:#fff;font-size:12px;font-weight:800" onchange="switchWideStreamServer(this.value, this.options[this.selectedIndex].text)">
+            ${candidates.map((s, idx) => `
+              <option value="${esc(s.url)}">${getServerLabel(idx, s.name)} 🟢</option>
+            `).join('')}
+          </select>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#3b82f6;border:1px solid #3b82f644" onclick="togglePictureInPicture()" title="Toggle Picture-in-Picture">📺 PiP</button>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:var(--gold);border:1px solid #f5c51844" onclick="requestWirelessCasting()" title="Cast to Smart TV">📡 Cast</button>
           <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer;margin-left:6px" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>

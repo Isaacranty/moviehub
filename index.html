@@ -3141,11 +3141,36 @@ function renderFootballFilteredEvents() {
   }
 }
 
-function filterFootballTab(filterName) {
+async function filterFootballTab(filterName) {
   currentFootballFilter = filterName;
   document.querySelectorAll('[data-football-tab]').forEach(b => b.classList.remove('active'));
   const btn = document.querySelector(`[data-football-tab="${filterName}"]`);
   if(btn) btn.classList.add('active');
+
+  const container = $('#footballScores');
+  let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : [];
+
+  if(filterName === 'finished') {
+    const finishedEvents = events.filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed);
+    if(finishedEvents.length) {
+      if(container) container.innerHTML = finishedEvents.map(event => scoreCard(event, event._leagueName || 'Football')).join('');
+      return;
+    }
+    if(container) container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading completed matchday results…</div>`;
+    try {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+      const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=${yesterday}`);
+      if(res.ok) {
+        const data = await res.json();
+        const evs = (data.events || []).map(ev => ({ ...ev, _leagueName: 'Premier League' }));
+        if(evs.length && container) {
+          container.innerHTML = evs.map(event => scoreCard(event, 'Premier League')).join('');
+          return;
+        }
+      }
+    } catch(e) {}
+  }
+
   renderFootballFilteredEvents();
 }
 
@@ -8266,22 +8291,6 @@ function replaysPage() {
   app.innerHTML = `
     <div id="streamUltrasTickerContainer">${renderStreamUltrasTicker()}</div>
     ${renderSportsNav('replays')}
-
-    <!-- OFFICIAL HIGHLIGHTS SOURCES BANNER -->
-    <div class="panel" style="background:var(--surface2);border:1px solid #00dc8266;margin-bottom:20px;padding:16px 20px">
-      <div style="font-weight:900;font-size:11px;color:#00dc82;margin-bottom:8px">📺 AUTHORISED OFFICIAL FOOTBALL HIGHLIGHTS SOURCES</div>
-      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px" class="chips">
-        <a class="tool-chip active" href="https://www.youtube.com/@PremierLeague" target="_blank" rel="noopener">🏆 Premier League YT ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@ChampionsLeague" target="_blank" rel="noopener">⭐️ UEFA Champions League ↗</a>
-        <a class="tool-chip" href="https://plus.fifa.com" target="_blank" rel="noopener">⚽ FIFA+ Official ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@LaLiga" target="_blank" rel="noopener">🇪🇸 La Liga Official ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@SerieA" target="_blank" rel="noopener">🇮🇹 Serie A Official ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@Bundesliga" target="_blank" rel="noopener">🇩🇪 Bundesliga Official ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@SuperSport" target="_blank" rel="noopener">📡 SuperSport Official ↗</a>
-        <a class="tool-chip" href="https://www.youtube.com/@SkySportsFootball" target="_blank" rel="noopener">🇬🇧 Sky Sports Football ↗</a>
-        <a class="tool-chip" href="https://onefootball.com" target="_blank" rel="noopener">⚡ OneFootball ↗</a>
-      </div>
-    </div>
 
     <div class="panel" style="background:linear-gradient(135deg,#131f2b,#11151e);border:1px solid #3b82f644">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">

@@ -6164,7 +6164,7 @@ function music(){
   <!-- AUDIO PLAYER PANEL -->
   <div id="audioPlayerBar" class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-      <img id="nowPlayingCover" src="${MUSIC_ITEMS[0].cover}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #ffffff22" alt="Cover">
+      <img id="nowPlayingCover" src="${esc(MUSIC_ITEMS[0].cover)}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #ffffff22" alt="Cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
       <div style="flex:1;min-width:200px">
         <div class="eyebrow" style="color:#c084fc">NOW PLAYING AUDIO</div>
         <h2 id="nowPlayingTitle" style="margin:2px 0;font-size:18px">${esc(MUSIC_ITEMS[0].title)}</h2>

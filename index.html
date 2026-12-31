@@ -8122,6 +8122,18 @@ function resumeMovieAfterAd() {
 
 window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
+  try {
+    if (window.google && window.google.accounts && window.google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: '676295459109-e3hbbohr354dant4n2danh2jfuaa9n03.apps.googleusercontent.com',
+        callback: handleGoogleCredentialResponse
+      });
+      const gBtn = document.getElementById('googleSignInDiv');
+      if (gBtn) {
+        google.accounts.id.renderButton(gBtn, { theme: 'outline', size: 'large', width: '100%' });
+      }
+    }
+  } catch(e) {}
 });
 
 function renderSportsNav(activeTab) {

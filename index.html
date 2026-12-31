@@ -6098,12 +6098,10 @@ function music(){
       <h2 style="margin:0;color:#00dc82">📺 Live Music TV Channels (${PRELOADED_MUSIC_CHANNELS.length} Channels)</h2>
       <span class="small muted">Direct Live .m3u Music TV Broadcasting</span>
     </div>
-    <div style="position:relative;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px">
-      <iframe id="liveMusicTvFrame" style="width:100%;height:100%;border:0" src="${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(PRELOADED_MUSIC_CHANNELS[0].url)}" allow="fullscreen; autoplay; encrypted-media" title="Live Music TV"></iframe>
-    </div>
+    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px" id="liveMusicTvPlayerContainer"></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
       ${PRELOADED_MUSIC_CHANNELS.map(c => `
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="$('#liveMusicTvFrame').src='${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(c.url)}'">
+        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="switchMusicTvChannel('${esc(c.url)}', '${esc(c.name)}')">
           <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}" onerror="this.remove()">
           <div style="overflow:hidden">
             <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
@@ -6113,6 +6111,20 @@ function music(){
       `).join('')}
     </div>
   </div>
+  <script>
+    setTimeout(() => {
+      const container = document.getElementById('liveMusicTvPlayerContainer');
+      if (container && typeof PRELOADED_MUSIC_CHANNELS !== 'undefined' && PRELOADED_MUSIC_CHANNELS.length) {
+        mountStreamPlayer(container, PRELOADED_MUSIC_CHANNELS[0].url);
+      }
+    }, 200);
+
+    function switchMusicTvChannel(streamUrl, channelName) {
+      const container = document.getElementById('liveMusicTvPlayerContainer');
+      if (!container) return;
+      mountStreamPlayer(container, streamUrl);
+    }
+  </script>
 
   <!-- YOUTUBE VIDEO PLAYER PANEL -->
   <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">

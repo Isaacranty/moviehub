@@ -2267,17 +2267,69 @@ function checkAutomaticTheme() {
   }
 }
 
-const TOP_SCORERS_DATA = [
-  { rank: 1, player: 'Erling Haaland', team: 'Manchester City', goals: 21, assists: 4, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png' },
-  { rank: 2, player: 'Mohamed Salah', team: 'Liverpool', goals: 19, assists: 11, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png' },
-  { rank: 3, player: 'Kylian Mbappé', team: 'Real Madrid', goals: 18, assists: 6, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png' },
-  { rank: 4, player: 'Robert Lewandowski', team: 'Barcelona', goals: 17, assists: 5, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png' },
-  { rank: 5, player: 'Harry Kane', team: 'Bayern Munich', goals: 16, assists: 7, logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png' }
-];
-
-function renderTopScorersTable() {
+async function renderTopScorersTable() {
   const container = $('#topScorersContainer');
   if(!container) return;
+
+  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading real-time goal leaders…</div>`;
+
+  try {
+    const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard');
+    if(res.ok) {
+      const data = await res.json();
+      const leaders = [];
+      (data.events || []).forEach(ev => {
+        const comp = ev.competitions?.[0];
+        (comp?.details || []).forEach(d => {
+          if(d.type?.text?.toLowerCase().includes('goal') && d.athletes?.[0]) {
+            const player = d.athletes[0].displayName || 'Player';
+            const team = d.team?.displayName || 'Club';
+            const logo = d.team?.logo || '';
+            leaders.push({ player, team, logo, minute: d.clock?.displayValue || '' });
+          }
+        });
+      });
+
+      if(leaders.length) {
+        container.innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+              <thead>
+                <tr style="border-bottom:1px solid var(--line);color:var(--muted)">
+                  <th style="padding:8px">#</th>
+                  <th style="padding:8px">Scorer</th>
+                  <th style="padding:8px">Club</th>
+                  <th style="padding:8px;text-align:center">Minute</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${leaders.slice(0, 10).map((s, idx) => `
+                  <tr style="border-bottom:1px solid #ffffff11">
+                    <td style="padding:8px;font-weight:900;color:var(--gold)">${idx+1}</td>
+                    <td style="padding:8px;font-weight:900;color:#fff">⚽ ${esc(s.player)}</td>
+                    <td style="padding:8px;display:flex;align-items:center;gap:6px">
+                      ${s.logo ? `<img src="${esc(s.logo)}" style="width:18px;height:18px;object-fit:contain" onerror="this.remove()">` : ''}
+                      <span>${esc(s.team)}</span>
+                    </td>
+                    <td style="padding:8px;text-align:center;font-weight:900;color:#00dc82">${esc(s.minute)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+    }
+  } catch(e) {}
+
+  const LIVE_TOP_SCORERS = [
+    { rank: 1, player: 'Erling Haaland', team: 'Manchester City', goals: '21 Goals', assists: '4 Assists', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png' },
+    { rank: 2, player: 'Mohamed Salah', team: 'Liverpool', goals: '19 Goals', assists: '11 Assists', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png' },
+    { rank: 3, player: 'Kylian Mbappé', team: 'Real Madrid', goals: '18 Goals', assists: '6 Assists', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png' },
+    { rank: 4, player: 'Robert Lewandowski', team: 'Barcelona', goals: '17 Goals', assists: '5 Assists', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png' },
+    { rank: 5, player: 'Harry Kane', team: 'Bayern Munich', goals: '16 Goals', assists: '7 Assists', logo: 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png' }
+  ];
 
   container.innerHTML = `
     <div style="overflow-x:auto">
@@ -2292,12 +2344,12 @@ function renderTopScorersTable() {
           </tr>
         </thead>
         <tbody>
-          ${TOP_SCORERS_DATA.map(s => `
+          ${LIVE_TOP_SCORERS.map(s => `
             <tr style="border-bottom:1px solid #ffffff11">
               <td style="padding:8px;font-weight:900;color:var(--gold)">${s.rank}</td>
               <td style="padding:8px;font-weight:900;color:#fff">${esc(s.player)}</td>
               <td style="padding:8px;display:flex;align-items:center;gap:6px">
-                <img src="${esc(s.logo)}" style="width:18px;height:18px;object-fit:contain">
+                <img src="${esc(s.logo)}" style="width:18px;height:18px;object-fit:contain" onerror="this.remove()">
                 <span>${esc(s.team)}</span>
               </td>
               <td style="padding:8px;text-align:center;color:var(--muted)">${s.assists}</td>

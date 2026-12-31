@@ -6208,26 +6208,6 @@ function switchMusicTvChannel(streamUrl, channelName) {
   if (!container) return;
   mountStreamPlayer(container, streamUrl);
 }
-
-  <!-- FEATURED YOUTUBE MUSIC HITS -->
-  <div class="sectionhead"><div><h2>Featured YouTube Hits & Live Streams</h2></div></div>
-  <div class="grid" style="margin-bottom:25px">
-    ${YOUTUBE_TRACKS.map(y => `
-      <div class="movie" onclick="playYoutubeVideo('${esc(y.id)}')">
-        <div class="poster">
-          <img src="${esc(y.cover)}" alt="${esc(y.title)}" loading="lazy">
-          <span class="tag" style="background:#ff0000;color:#fff">▶ YOUTUBE</span>
-        </div>
-        <div class="movie-title">${esc(y.title)}</div>
-        <div class="movie-meta">${esc(y.artist)}</div>
-      </div>
-    `).join('')}
-  </div>
-
-  <!-- AUDIO PLAYER PANEL -->
-  <div id="audioPlayerBar" class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
-    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-      <img id="nowPlayingCover" src="${esc(MUSIC_ITEMS[0].cover)}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #ffffff22" alt="Cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
       <div style="flex:1;min-width:200px">
         <div class="eyebrow" style="color:#c084fc">NOW PLAYING AUDIO</div>
         <h2 id="nowPlayingTitle" style="margin:2px 0;font-size:18px">${esc(MUSIC_ITEMS[0].title)}</h2>

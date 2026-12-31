@@ -6891,7 +6891,6 @@ function render(){
   else if(state.page==='torrent')torrentPage();
   else if(state.page==='music')music();
   else if(state.page==='football')footballPage();
-  else if(state.page==='worldcup')worldcupPage();
   else if(state.page==='leagues')leaguesPage();
   else if(state.page==='schedule')schedulePage();
   else if(state.page==='channels')channelsPage();
@@ -8040,110 +8039,6 @@ window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
 });
 
-function renderWorldCupCountdown() {
-  const kickoff = new Date('2026-06-11T18:00:00Z').getTime();
-  const now = new Date().getTime();
-  const diff = kickoff - now;
-
-  if (diff <= 0) return '🏆 Tournament Underway!';
-
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  return `⏳ ${days} Days : ${hours} Hours to Opening Ceremony (Estadio Azteca, Mexico City)`;
-}
-
-function worldcupPage() {
-  app.innerHTML = `
-    ${renderSportsNav('worldcup')}
-    <div class="panel" style="background:linear-gradient(135deg,#04281c,#0a442e);border:1px solid #00dc82aa;padding:28px;border-radius:24px;margin-bottom:24px;box-shadow:0 20px 60px #000c">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
-        <div>
-          <span style="color:#00dc82;font-weight:900;font-size:11px;letter-spacing:1.5px">🏆 OFFICIAL FIFA WORLD CUP 2026 HUB</span>
-          <h1 style="margin:4px 0 0;color:#fff;font-size:32px">USA · CANADA · MEXICO 2026</h1>
-          <div style="font-size:14px;color:#00dc82;font-weight:800;margin-top:6px">${renderWorldCupCountdown()}</div>
-          <p class="small muted" style="margin:4px 0 0;color:#e2e8f0">48 Nations · 16 Host Cities · 104 Matches · Expanded Tournament Format</p>
-        </div>
-        <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-size:14px;font-weight:900;padding:10px 20px;border-radius:999px">🏆 FIFA 2026</span>
-      </div>
-    </div>
-
-    <!-- HOST CITIES & TOURNAMENT FORMAT SHOWCASE -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:24px">
-      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
-        <strong style="color:var(--gold);font-size:13px">🏟️ 16 Host Venues</strong>
-        <p class="small muted" style="margin:4px 0 0">MetLife Stadium, Estadio Azteca, SoFi Stadium, AT&amp;T Stadium, Toronto, Vancouver</p>
-      </div>
-      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
-        <strong style="color:#00dc82;font-size:13px">⚽ 48 Qualified Nations</strong>
-        <p class="small muted" style="margin:4px 0 0">12 Groups of 4 · Top 2 + 8 Best 3rd Place Advance to Round of 32</p>
-      </div>
-      <div class="panel" style="background:var(--surface2);border:1px solid var(--line);padding:14px">
-        <strong style="color:#60a5fa;font-size:13px">📺 Official Broadcasters</strong>
-        <p class="small muted" style="margin:4px 0 0">SuperSport, beIN Sports, FOX Sports, Telemundo, BBC, ITV, TSN</p>
-      </div>
-    </div>
-
-    <!-- QUALIFIERS & GROUPS TABS -->
-    <div class="panel" style="background:var(--surface2);border:1px solid var(--line);margin-bottom:20px">
-      <div class="chips" style="margin:0">
-        <button class="tool-chip active" onclick="loadWorldCupQualifiers('caf')">🌍 Africa (CAF)</button>
-        <button class="tool-chip" onclick="loadWorldCupQualifiers('uefa')">🇪🇺 Europe (UEFA)</button>
-        <button class="tool-chip" onclick="loadWorldCupQualifiers('conmebol')">🌎 South America (CONMEBOL)</button>
-        <button class="tool-chip" onclick="loadWorldCupQualifiers('concacaf')">🌎 CONCACAF</button>
-        <button class="tool-chip" onclick="loadWorldCupQualifiers('afc')">🌏 Asia (AFC)</button>
-      </div>
-    </div>
-
-    <div id="worldcupContentPanel">
-      <div class="empty"><span class="spinner"></span> Loading FIFA World Cup 2026 Qualifiers &amp; Standings…</div>
-    </div>
-  `;
-  loadWorldCupQualifiers('caf');
-}
-
-async function loadWorldCupQualifiers(regionCode) {
-  const container = $('#worldcupContentPanel');
-  if(!container) return;
-  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${regionCode.toUpperCase()} World Cup Qualifiers…</div>`;
-
-  try {
-    const todayStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard?dates=${todayStr}`);
-    let events = [];
-    if(res.ok) {
-      const data = await res.json();
-      events = data.events || [];
-    }
-
-    if(!events.length) {
-      const res2 = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.worldq.${regionCode}/scoreboard`);
-      if(res2.ok) {
-        const data2 = await res2.json();
-        events = data2.events || [];
-      }
-    }
-
-    const now = Date.now();
-    const currentEvents = events.filter(e => {
-      const d = new Date(e.date).getTime();
-      return (now - d) < 30 * 24 * 3600 * 1000;
-    });
-
-    const displayEvents = currentEvents.length ? currentEvents : events.slice(0, 6);
-
-    if(displayEvents.length) {
-      container.innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
-          ${displayEvents.map(e => scoreCard(e, `${regionCode.toUpperCase()} World Cup Qualifiers`)).join('')}
-        </div>
-      `;
-      return;
-    }
-  } catch(e) {}
-
-  container.innerHTML = `<div class="empty">No active ${regionCode.toUpperCase()} qualifier matches right now. Check back during official matchday windows!</div>`;
-}
-
 function renderSportsNav(activeTab) {
   return `
     <div class="panel" style="background:#121c2f;border:1px solid #00dc8244;margin-bottom:20px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
@@ -8153,7 +8048,6 @@ function renderSportsNav(activeTab) {
         </a>
         <div class="chips" style="margin:0">
           <button class="tool-chip ${activeTab==='football'?'active':''}" onclick="location.hash='#/football'">Live Matches</button>
-          <button class="tool-chip ${activeTab==='worldcup'?'active':''}" onclick="location.hash='#/worldcup'">🏆 World Cup 2026</button>
           <button class="tool-chip ${activeTab==='leagues'?'active':''}" onclick="location.hash='#/leagues'">Leagues</button>
           <button class="tool-chip ${activeTab==='schedule'?'active':''}" onclick="location.hash='#/schedule'">Schedule</button>
           <button class="tool-chip ${activeTab==='channels'?'active':''}" onclick="location.hash='#/channels'">Channels</button>
@@ -8169,21 +8063,119 @@ function renderSportsNav(activeTab) {
   `;
 }
 
+let currentLeagueCode = 'eng.1';
+let currentSeasonYear = '2026';
+
 function leaguesPage() {
   app.innerHTML = `
     <div id="streamUltrasTickerContainer">${renderStreamUltrasTicker()}</div>
     ${renderSportsNav('leagues')}
     <div class="panel" style="background:var(--surface2);border:1px solid #00dc8266;margin-bottom:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 REAL-TIME LEAGUE TABLES &amp; STANDINGS</span>
-          <h3 style="margin:2px 0 0;color:#fff">🏆 Select League Competition</h3>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 HISTORIC LEAGUE TABLES &amp; ALL SEASONS RESULTS</span>
+          <h3 style="margin:2px 0 0;color:#fff">🏆 Select Competition &amp; Season</h3>
         </div>
-        <div class="chips" style="margin:0">
-          <button class="tool-chip active" onclick="loadLeagueStandings('eng.1')">Premier League</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('uefa.champions')">Champions League</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('esp.1')">La Liga</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('ita.1')">Serie A</button>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <label class="small muted" style="font-weight:800">Season:</label>
+          <select id="historicSeasonSelect" style="padding:6px 12px;border-radius:10px;background:#18243b;border:1px solid #263653;color:#fff;font-size:12px" onchange="currentSeasonYear=this.value; loadLeagueStandings(currentLeagueCode, currentSeasonYear)">
+            <option value="2026">Season 2025/26 (Current)</option>
+            <option value="2025">Season 2024/25</option>
+            <option value="2024">Season 2023/24</option>
+            <option value="2023">Season 2022/23</option>
+            <option value="2022">Season 2021/22</option>
+            <option value="2021">Season 2020/21</option>
+            <option value="2020">Season 2019/20</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips" style="margin:0 0 14px">
+        <button class="tool-chip active" onclick="currentLeagueCode='eng.1'; loadLeagueStandings('eng.1', currentSeasonYear)">Premier League</button>
+        <button class="tool-chip" onclick="currentLeagueCode='uefa.champions'; loadLeagueStandings('uefa.champions', currentSeasonYear)">Champions League</button>
+        <button class="tool-chip" onclick="currentLeagueCode='esp.1'; loadLeagueStandings('esp.1', currentSeasonYear)">La Liga</button>
+        <button class="tool-chip" onclick="currentLeagueCode='ita.1'; loadLeagueStandings('ita.1', currentSeasonYear)">Serie A</button>
+        <button class="tool-chip" onclick="currentLeagueCode='ger.1'; loadLeagueStandings('ger.1', currentSeasonYear)">Bundesliga</button>
+        <button class="tool-chip" onclick="currentLeagueCode='fra.1'; loadLeagueStandings('fra.1', currentSeasonYear)">Ligue 1</button>
+        <button class="tool-chip" onclick="currentLeagueCode='ksa.1'; loadLeagueStandings('ksa.1', currentSeasonYear)">Saudi Pro League</button>
+      </div>
+      <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading historical league standings...</div></div>
+    </div>
+  `;
+  loadLeagueStandings('eng.1', '2026');
+}
+
+async function loadLeagueStandings(code = 'eng.1', season = '2026') {
+  currentLeagueCode = code;
+  const container = $('#leagueStandingsContainer');
+  if(!container) return;
+  container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading standings and results for season ${season}…</div>`;
+
+  try {
+    const url = season && season !== '2026'
+      ? `https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings?season=${season}`
+      : `https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings`;
+
+    const res = await fetch(url, { cache: 'no-store' });
+    if(res.ok) {
+      const data = await res.json();
+      const children = data.children || data.standings || [];
+      const standings = children[0]?.standings?.entries || children[0]?.entries || data.standings?.entries || [];
+
+      if(standings.length) {
+        container.innerHTML = `
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+              <thead>
+                <tr style="border-bottom:2px solid var(--line);color:var(--muted)">
+                  <th style="padding:10px">Pos</th>
+                  <th style="padding:10px">Team</th>
+                  <th style="padding:10px;text-align:center">Pl</th>
+                  <th style="padding:10px;text-align:center">W</th>
+                  <th style="padding:10px;text-align:center">D</th>
+                  <th style="padding:10px;text-align:center">L</th>
+                  <th style="padding:10px;text-align:center">GD</th>
+                  <th style="padding:10px;text-align:center">Pts</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${standings.map((entry, idx) => {
+                  const stats = entry.stats || [];
+                  const getStat = (name) => stats.find(s => s.name === name || s.abbreviation === name || s.type === name)?.displayValue || '0';
+                  const played = getStat('gamesPlayed') || getStat('P');
+                  const won = getStat('wins') || getStat('W');
+                  const drawn = getStat('ties') || getStat('D');
+                  const lost = getStat('losses') || getStat('L');
+                  const gd = getStat('pointDifferential') || getStat('GD');
+                  const pts = getStat('points') || getStat('PTS');
+                  const team = entry.team || {};
+
+                  return `
+                    <tr style="border-bottom:1px solid #ffffff11;background:${idx<4?'#00dc820a':'transparent'}">
+                      <td style="padding:10px;font-weight:900;color:${idx===0?'var(--gold)':(idx<4?'#00dc82':'var(--text)')}">${idx+1}</td>
+                      <td style="padding:10px;display:flex;align-items:center;gap:10px">
+                        ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" style="width:24px;height:24px;object-fit:contain" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '⚽'}
+                        <strong style="color:#fff">${esc(team.displayName || team.name)}</strong>
+                      </td>
+                      <td style="padding:10px;text-align:center">${played}</td>
+                      <td style="padding:10px;text-align:center">${won}</td>
+                      <td style="padding:10px;text-align:center">${drawn}</td>
+                      <td style="padding:10px;text-align:center">${lost}</td>
+                      <td style="padding:10px;text-align:center">${gd}</td>
+                      <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">${pts}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+    }
+  } catch(e) {}
+
+  container.innerHTML = `<div class="empty">Could not load standings for season ${season}. Try selecting another season.</div>`;
+}
           <button class="tool-chip" onclick="loadLeagueStandings('ger.1')">Bundesliga</button>
           <button class="tool-chip" onclick="loadLeagueStandings('fra.1')">Ligue 1</button>
           <button class="tool-chip" onclick="loadLeagueStandings('ksa.1')">Saudi Pro League</button>

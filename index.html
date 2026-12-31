@@ -8176,16 +8176,6 @@ async function loadLeagueStandings(code = 'eng.1', season = '2026') {
 
   container.innerHTML = `<div class="empty">Could not load standings for season ${season}. Try selecting another season.</div>`;
 }
-          <button class="tool-chip" onclick="loadLeagueStandings('ger.1')">Bundesliga</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('fra.1')">Ligue 1</button>
-          <button class="tool-chip" onclick="loadLeagueStandings('ksa.1')">Saudi Pro League</button>
-        </div>
-      </div>
-      <div id="leagueStandingsContainer"><div class="empty"><span class="spinner"></span> Loading standings...</div></div>
-    </div>
-  `;
-  loadLeagueStandings('eng.1');
-}
 
 function schedulePage() {
   app.innerHTML = `

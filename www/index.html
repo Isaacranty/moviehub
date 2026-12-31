@@ -2962,12 +2962,23 @@ function switchMatchServer(serverName, matchTitle) {
 
 function watchMatchHighlights(matchTitle) {
   const modal = $('#trailerModal');
-  const iframe = $('#trailerIframe');
-  const modalTitle = $('#trailerModalTitle');
-  if(!modal || !iframe) return;
+  if(!modal) return;
 
-  modalTitle.textContent = `🎥 Official Match Highlights: ${matchTitle}`;
-  iframe.src = `https://www.youtube-nocookie.com/embed/?listType=search&list=${encodeURIComponent(matchTitle + ' official match highlights')}&autoplay=1`;
+  const query = encodeURIComponent(`${matchTitle} official match highlights goals`);
+  modal.innerHTML = `
+    <div style="width:min(900px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">🎥 OFFICIAL HD MATCH HIGHLIGHTS &amp; GOALS</span>
+          <h3 style="margin:2px 0 0;color:#fff">${esc(matchTitle)}</h3>
+        </div>
+        <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden">
+        <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${query}&autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Highlights"></iframe>
+      </div>
+    </div>
+  `;
   modal.classList.remove('hide');
 }
 
@@ -8066,6 +8077,17 @@ function renderSportsNav(activeTab) {
 var currentLeagueCode = 'eng.1';
 var currentSeasonYear = '2026';
 
+function generateHistoricalSeasonOptions(selectedYear) {
+  let html = '';
+  for (let y = 2026; y >= 1992; y--) {
+    const nextY = String(y).slice(2);
+    const label = y === 2026 ? 'Season 2025/26 (Current)' : `Season ${y-1}/${nextY}`;
+    const sel = String(y) === String(selectedYear || currentSeasonYear) ? 'selected' : '';
+    html += `<option value="${y}" ${sel}>${label}</option>`;
+  }
+  return html;
+}
+
 function leaguesPage() {
   app.innerHTML = `
     <div id="streamUltrasTickerContainer">${renderStreamUltrasTicker()}</div>
@@ -8073,20 +8095,15 @@ function leaguesPage() {
     <div class="panel" style="background:var(--surface2);border:1px solid #00dc8266;margin-bottom:20px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
         <div>
-          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 HISTORIC LEAGUE TABLES &amp; ALL SEASONS RESULTS</span>
+          <span style="color:#00dc82;font-weight:900;font-size:11px">📊 HISTORIC LEAGUE TABLES &amp; ALL SEASONS RESULTS (1992 - 2026)</span>
           <h3 style="margin:2px 0 0;color:#fff">🏆 Select Competition &amp; Season</h3>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <label class="small muted" style="font-weight:800">Season:</label>
           <select id="historicSeasonSelect" style="padding:6px 12px;border-radius:10px;background:#18243b;border:1px solid #263653;color:#fff;font-size:12px" onchange="currentSeasonYear=this.value; loadLeagueStandings(currentLeagueCode, currentSeasonYear)">
-            <option value="2026">Season 2025/26 (Current)</option>
-            <option value="2025">Season 2024/25</option>
-            <option value="2024">Season 2023/24</option>
-            <option value="2023">Season 2022/23</option>
-            <option value="2022">Season 2021/22</option>
-            <option value="2021">Season 2020/21</option>
-            <option value="2020">Season 2019/20</option>
+            ${generateHistoricalSeasonOptions(currentSeasonYear)}
           </select>
+        </div>
         </div>
       </div>
       <div class="chips" style="margin:0 0 14px">

@@ -6117,27 +6117,97 @@ function music(){
         `).join('')}
       </div>
     </div>
-    <script>
-      setTimeout(() => {
-        const container = document.getElementById('liveMusicTvPlayerContainer');
-        if (container && typeof PRELOADED_MUSIC_CHANNELS !== 'undefined' && PRELOADED_MUSIC_CHANNELS.length) {
-          mountStreamPlayer(container, PRELOADED_MUSIC_CHANNELS[0].url);
-        }
-      }, 200);
 
-      function switchMusicTvChannel(streamUrl, channelName) {
-        const container = document.getElementById('liveMusicTvPlayerContainer');
-        if (!container) return;
-        mountStreamPlayer(container, streamUrl);
-      }
-    </script>
+    <!-- YOUTUBE VIDEO PLAYER PANEL -->
+    <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0;color:#ff4e4e">🔴 YouTube Music &amp; Video Player</h2>
+        <span class="small muted">In-App YouTube Streaming</span>
+      </div>
+      <div id="youtubePlayerContainer" class="player-container" style="margin-bottom:12px">
+        <iframe class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk" allow="fullscreen; autoplay; encrypted-media" title="YouTube Music Player"></iframe>
+      </div>
+
+      <!-- YouTube URL Input Bar -->
+      <div style="padding:10px 14px;background:var(--surface2);border-radius:10px;border:1px solid var(--line)">
+        <div style="font-weight:800;font-size:12px;margin-bottom:6px;color:var(--gold)">⚙️ Load Any YouTube Video or Music URL:</div>
+        <div class="formrow" style="margin:0">
+          <input id="customYoutubeInput" type="url" placeholder="Paste YouTube link or Video ID (e.g. https://www.youtube.com/watch?v=...)" />
+          <button class="btn" style="padding:8px 14px;font-size:12px;background:#ff0000;color:#fff" onclick="loadCustomYoutubeUrl($('#customYoutubeInput').value.trim())">Play Video</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED YOUTUBE MUSIC HITS -->
+    <div class="sectionhead"><div><h2>Featured YouTube Hits &amp; Live Streams</h2></div></div>
+    <div class="grid" style="margin-bottom:25px">
+      ${YOUTUBE_TRACKS.map(y => `
+        <div class="movie" onclick="playYoutubeVideo('${esc(y.id)}')">
+          <div class="poster">
+            <img src="${esc(y.cover)}" alt="${esc(y.title)}" loading="lazy" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+            <span class="tag" style="background:#ff0000;color:#fff">▶ YOUTUBE</span>
+          </div>
+          <div class="movie-title">${esc(y.title)}</div>
+          <div class="movie-meta">${esc(y.artist)}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- AUDIO PLAYER PANEL -->
+    <div id="audioPlayerBar" class="panel" style="background:linear-gradient(135deg,#1f132b,#11151e);border:1px solid #a855f755">
+      <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+        <img id="nowPlayingCover" src="${esc(MUSIC_ITEMS[0].cover)}" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #ffffff22" alt="Cover" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+        <div style="flex:1;min-width:200px">
+          <div class="eyebrow" style="color:#c084fc">NOW PLAYING AUDIO</div>
+          <h2 id="nowPlayingTitle" style="margin:2px 0;font-size:18px">${esc(MUSIC_ITEMS[0].title)}</h2>
+          <div id="nowPlayingArtist" class="small muted">${esc(MUSIC_ITEMS[0].artist)}</div>
+        </div>
+        <audio id="musicAudioPlayer" controls style="flex:1;min-width:280px;height:42px"></audio>
+      </div>
+    </div>
+
+    <!-- GENRE SELECTOR -->
+    <div class="chips">${Object.entries(MUSIC_GENRES).map(([k,v])=>`<button class="chip ${state.musicGenre===k?'active':''}" onclick="state.musicGenre='${k}';music()">${esc(v)}</button>`).join('')}</div>
+
+    <!-- MUSIC GRID -->
+    <div class="sectionhead"><div><h2>Featured Soundtracks &amp; Audio Tracks</h2></div></div>
+    <div class="grid">
+      ${filtered.map(m => `
+        <div class="movie" onclick="playTrack('${esc(m.url)}', '${esc(m.title)}', '${esc(m.artist)}', '${esc(m.cover)}')">
+          <div class="poster">
+            <img src="${esc(m.cover)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+            <span class="tag" style="background:#a855f7;color:#fff">▶ AUDIO</span>
+          </div>
+          <div class="movie-title">${esc(m.title)}</div>
+          <div class="movie-meta">${esc(m.artist)} · ${m.year}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- ARCHIVE MUSIC SEARCH -->
+    <div class="panel" style="margin-top:30px">
+      <h2>🎵 Search Free Internet Archive Audio &amp; Concerts</h2>
+      <div class="formrow">
+        <input id="musicSearchInput" type="text" placeholder="Search artist, soundtrack, album, or concert..." />
+        <button class="btn" style="background:#a855f7" onclick="searchAudioArchive($('#musicSearchInput').value.trim())">Search Audio</button>
+      </div>
+      <div id="audioArchiveResults" class="grid" style="margin-top:16px"></div>
+    </div>
   `;
+
+  setTimeout(() => {
+    const container = document.getElementById('liveMusicTvPlayerContainer');
+    if (container && typeof PRELOADED_MUSIC_CHANNELS !== 'undefined' && PRELOADED_MUSIC_CHANNELS.length) {
+      mountStreamPlayer(container, PRELOADED_MUSIC_CHANNELS[0].url);
+    }
+  }, 200);
 }
 
-  <!-- YOUTUBE VIDEO PLAYER PANEL -->
-  <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2 style="margin:0;color:#ff4e4e">🔴 YouTube Music & Video Player</h2>
+function switchMusicTvChannel(streamUrl, channelName) {
+  const container = document.getElementById('liveMusicTvPlayerContainer');
+  if (!container) return;
+  mountStreamPlayer(container, streamUrl);
+}
       <span class="small muted">In-App YouTube Streaming</span>
     </div>
     <div id="youtubePlayerContainer" class="player-container" style="margin-bottom:12px">

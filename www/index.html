@@ -2642,6 +2642,9 @@ function mountStreamPlayer(container, streamUrl) {
   container.innerHTML = '';
 
   const isHls = streamUrl.includes('.m3u8') || streamUrl.includes('.ts') || streamUrl.includes('m3u') || streamUrl.includes('proxy/stream') || streamUrl.includes('amagi.tv');
+  const finalUrl = (isHls && !streamUrl.includes('proxy/stream') && !streamUrl.startsWith(BACKEND_URL))
+    ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}`
+    : streamUrl;
 
   if (isHls && !streamUrl.includes('embed/tv.php') && !streamUrl.includes('youtube.com') && !streamUrl.includes('sofascore.com')) {
     const video = document.createElement('video');
@@ -2652,25 +2655,29 @@ function mountStreamPlayer(container, streamUrl) {
     video.style.cssText = 'width:100%;height:100%;background:#000;object-fit:contain';
     container.appendChild(video);
 
-    const proxied = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
-
     if (window.Hls && Hls.isSupported()) {
       const hls = new Hls();
-      hls.loadSource(proxied);
+      hls.loadSource(finalUrl);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(()=>{}); });
+      hls.on(Hls.Events.ERROR, (event, data) => {
+        if (data.fatal) {
+          console.warn('HLS stream error, auto-switching to next server...');
+          const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
+          if (nextBtn) nextBtn.click();
+        }
+      });
     } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = proxied;
+      video.src = finalUrl;
       video.addEventListener('loadedmetadata', () => { video.play().catch(()=>{}); });
     } else {
       const iframe = document.createElement('iframe');
-      iframe.src = proxied;
+      iframe.src = finalUrl;
       iframe.style.cssText = 'width:100%;height:100%;border:0';
       iframe.allow = 'fullscreen; autoplay';
       container.appendChild(iframe);
     }
   } else {
-    const finalUrl = streamUrl.startsWith('http://') ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}` : streamUrl;
     const iframe = document.createElement('iframe');
     iframe.id = 'activeWidePlayerFrame';
     iframe.src = finalUrl;
@@ -2678,7 +2685,8 @@ function mountStreamPlayer(container, streamUrl) {
     iframe.allow = 'fullscreen; autoplay; encrypted-media';
 
     iframe.onerror = () => {
-      container.innerHTML = `<div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;color:#fff;background:#000;padding:20px;text-align:center"><p>⚠️ External server temporarily busy (500 Error).</p><button class="btn" style="background:#00dc82;color:#000;font-weight:900;margin-top:10px" onclick="switchWideStreamServer('https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8', 'Server 2 (HD)')">Switch to Backup Server 2 🚀</button></div>`;
+      const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
+      if (nextBtn) nextBtn.click();
     };
 
     container.appendChild(iframe);

@@ -25,11 +25,13 @@ from auth import (
     get_current_user, get_current_admin
 )
 from streaming.router import router as streaming_router
+from music_api import router as music_router
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="CineSport Hub Backend", version="1.0.0")
 app.include_router(streaming_router)
+app.include_router(music_router)
 
 app.add_middleware(
     CORSMiddleware,

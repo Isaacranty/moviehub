@@ -6208,21 +6208,6 @@ function switchMusicTvChannel(streamUrl, channelName) {
   if (!container) return;
   mountStreamPlayer(container, streamUrl);
 }
-      <span class="small muted">In-App YouTube Streaming</span>
-    </div>
-    <div id="youtubePlayerContainer" class="player-container" style="margin-bottom:12px">
-      <iframe class="embed-frame" src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk" allow="fullscreen; autoplay; encrypted-media" title="YouTube Music Player"></iframe>
-    </div>
-
-    <!-- YouTube URL Input Bar -->
-    <div style="padding:10px 14px;background:var(--surface2);border-radius:10px;border:1px solid var(--line)">
-      <div style="font-weight:800;font-size:12px;margin-bottom:6px;color:var(--gold)">⚙️ Load Any YouTube Video or Music URL:</div>
-      <div class="formrow" style="margin:0">
-        <input id="customYoutubeInput" type="url" placeholder="Paste YouTube link or Video ID (e.g. https://www.youtube.com/watch?v=...)" />
-        <button class="btn" style="padding:8px 14px;font-size:12px;background:#ff0000;color:#fff" onclick="loadCustomYoutubeUrl($('#customYoutubeInput').value.trim())">Play Video</button>
-      </div>
-    </div>
-  </div>
 
   <!-- FEATURED YOUTUBE MUSIC HITS -->
   <div class="sectionhead"><div><h2>Featured YouTube Hits & Live Streams</h2></div></div>

@@ -6208,14 +6208,6 @@ function switchMusicTvChannel(streamUrl, channelName) {
   if (!container) return;
   mountStreamPlayer(container, streamUrl);
 }
-      <div style="flex:1;min-width:200px">
-        <div class="eyebrow" style="color:#c084fc">NOW PLAYING AUDIO</div>
-        <h2 id="nowPlayingTitle" style="margin:2px 0;font-size:18px">${esc(MUSIC_ITEMS[0].title)}</h2>
-        <div id="nowPlayingArtist" class="small muted">${esc(MUSIC_ITEMS[0].artist)}</div>
-      </div>
-      <audio id="musicAudioPlayer" controls style="flex:1;min-width:280px;height:42px"></audio>
-    </div>
-  </div>
 
   <!-- GENRE SELECTOR -->
   <div class="chips">${Object.entries(MUSIC_GENRES).map(([k,v])=>`<button class="chip ${state.musicGenre===k?'active':''}" onclick="state.musicGenre='${k}';music()">${esc(v)}</button>`).join('')}</div>

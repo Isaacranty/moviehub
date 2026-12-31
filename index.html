@@ -2550,20 +2550,47 @@ function normalizeTeamName(str) {
     .trim();
 }
 
-let cachedBroadcasterServers = [];
-fetch('broadcasters.json').then(r => r.json()).then(data => {
-  cachedBroadcasterServers = (data || []).map(b => ({
-    name: b.name,
-    url: b.streaming_url,
-    group: b.broadcaster
-  }));
-}).catch(() => {});
+const ALL_VERIFIED_BROADCASTERS = [
+  {name: 'beIN SPORTS XTRA', url: 'https://bein-xtra-bein.amagi.tv/playlist.m3u8', group: 'beIN SPORTS'},
+  {name: 'beIN SPORTS 1 France', url: 'http://92.118.39.47:8081/bein1fr/index.m3u8', group: 'beIN SPORTS'},
+  {name: 'beIN SPORTS MENA', url: 'http://edge01.cdn.omxx.net/live/ar/qa/bein/bein_sport_hd/index.m3u8', group: 'beIN SPORTS'},
+  {name: 'beIN SPORTS English 1', url: 'http://27.124.71.27/beIN_Sports_1/index.m3u8', group: 'beIN SPORTS'},
+  {name: 'beIN SPORTS English 2', url: 'http://27.124.71.27/beIN_Sports_2/index.m3u8', group: 'beIN SPORTS'},
+  {name: 'beIN SPORTS USA', url: 'https://tvsen6.aynaott.com/beinsports/index.m3u8', group: 'beIN SPORTS'},
+  {name: 'CBS Sports Golazo Network', url: 'https://dai.google.com/linear/hls/event/7f3Wv6f7QEKfQna22jHqLQ/master.m3u8', group: 'CBS Sports'},
+  {name: 'CBS Sports HQ', url: 'https://jmp2.uk/plu-5e9f2c05172a0f0007db4786.m3u8', group: 'CBS Sports'},
+  {name: 'DAZN Combat', url: 'https://jmp2.uk/plu-64d626ac9b414d000820e2fc.m3u8', group: 'DAZN'},
+  {name: 'DAZN Darts x Pluto TV', url: 'https://jmp2.uk/plu-64b67f0424ade50008a3be17.m3u8', group: 'DAZN'},
+  {name: 'Eurosport 1 France', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1/live.livx/playlist.m3u8', group: 'Eurosport'},
+  {name: 'Eurosport 2 France', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2/live.livx/playlist.m3u8', group: 'Eurosport'},
+  {name: 'Eurosport 1 UK', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_1_en/live.livx/playlist.m3u8', group: 'Eurosport'},
+  {name: 'Eurosport 2 UK', url: 'https://r.eu.cdn-redge.media/livehls/oeu/mt/live/eurosport_2_en/live.livx/playlist.m3u8', group: 'Eurosport'},
+  {name: 'FIFA+ English', url: 'https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8', group: 'FIFA+'},
+  {name: 'FIFA+ Women', url: 'https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8', group: 'FIFA+'},
+  {name: 'Fox Deportes', url: 'https://live-manifest.production-public.tubi.io/live/d906efca-1302-4e29-b0d9-9a1d7a305d69/playlist.m3u8', group: 'FOX Sports'},
+  {name: 'Fox Sports 1', url: 'http://85.237.89.160:9590/usa-s/FOX-SPORTS-1/index.m3u8', group: 'FOX Sports'},
+  {name: 'Fox Sports News', url: 'https://skynewsau-live-premium.akamaized.net/hls/live/2105307/foxsportsnews/live_1080p.m3u8', group: 'FOX Sports'},
+  {name: 'Fubo Sports Network', url: 'https://dnf08l6u6uxnz.cloudfront.net/master.m3u8', group: 'Fubo Sports'},
+  {name: 'FUEL TV EMEA', url: 'https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8', group: 'Sports'},
+  {name: '5Sport 4K', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_4k_avc/live.livx/playlist.m3u8', group: '5Sport'},
+  {name: '5Live', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_live/live.livx/playlist.m3u8', group: '5Sport'},
+  {name: '5Gold', url: 'https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5_gold/live.livx/playlist.m3u8', group: '5Sport'},
+  {name: 'ESPN United States HD', url: 'http://85.237.89.160:9590/usa-s/ESPN-HD/index.m3u8', group: 'ESPN'},
+  {name: 'ESPN 2 HD', url: 'http://85.237.89.160:9590/usa-s/ESPN-2-HD/index.m3u8', group: 'ESPN'},
+  {name: 'ESPN Premium HD', url: 'http://158.172.155.130:8000/play/a0ao/index.m3u8', group: 'ESPN'},
+  {name: 'MUTV (Manchester United)', url: 'https://fastly.live.brightcove.com/6374054671112/eu-west-1/6058004203001/playlist-hls.m3u8', group: 'Club Channel'},
+  {name: 'Real Madrid TV', url: 'http://90.163.85.113:8093/stream/26/index.m3u8', group: 'Club Channel'},
+  {name: 'Sky Sports Football', url: 'https://zzytv.ddns.net/stream/Sky-Sports-Football-HD.ts', group: 'Sky Sports'},
+  {name: 'Sky Sports News', url: 'https://cdn.stmify.com/out/v1/SKY_SPORTS_PREMIER_LEAGUE/index.m3u8', group: 'Sky Sports'},
+  {name: 'TNT Sports Argentina HD', url: 'http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/86.m3u8', group: 'TNT Sports'},
+  {name: 'Premier League 6 Live', url: 'http://92.118.39.47:8081/bein1fr/index.m3u8', group: 'Premier League'}
+];
 
 function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
   const normHome = normalizeTeamName(homeTeam);
   const normAway = normalizeTeamName(awayTeam);
   const normLeague = (leagueName || '').toLowerCase();
-  const channels = [...(currentIptvChannels || []), ...cachedBroadcasterServers];
+  const channels = [...(currentIptvChannels || []), ...ALL_VERIFIED_BROADCASTERS];
 
   const footballChannels = channels.filter(c => {
     const name = (c.name || '').toLowerCase();

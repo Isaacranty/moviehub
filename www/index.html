@@ -6090,41 +6090,49 @@ function music(){
   if(!state.musicGenre) state.musicGenre = 'all';
   const filtered = state.musicGenre === 'all' ? MUSIC_ITEMS : MUSIC_ITEMS.filter(m => m.genre === state.musicGenre);
 
-  app.innerHTML = `<div class="sectionhead"><div><h2>Music Hub &amp; Fresh Radio</h2><p>Stream live Music TV channels, YouTube music videos, live concerts, and authentic Ugandan soundtracks.</p></div></div>
-
-  <!-- LIVE MUSIC TV CHANNELS HUB -->
-  <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244;margin-bottom:25px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h2 style="margin:0;color:#00dc82">📺 Live Music TV Channels (${PRELOADED_MUSIC_CHANNELS.length} Channels)</h2>
-      <span class="small muted">Direct Live .m3u Music TV Broadcasting</span>
+  app.innerHTML = `
+    <div class="sectionhead">
+      <div>
+        <h2>Music Hub &amp; Fresh Radio</h2>
+        <p>Stream live Music TV channels, YouTube music videos, live concerts, and authentic Ugandan soundtracks.</p>
+      </div>
     </div>
-    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px" id="liveMusicTvPlayerContainer"></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
-      ${PRELOADED_MUSIC_CHANNELS.map(c => `
-        <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="switchMusicTvChannel('${esc(c.url)}', '${esc(c.name)}')">
-          <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}" onerror="this.remove()">
-          <div style="overflow:hidden">
-            <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
-            <div style="font-size:10px;color:var(--muted)">${esc(c.group)}</div>
+
+    <!-- LIVE MUSIC TV CHANNELS HUB -->
+    <div class="panel" style="background:linear-gradient(135deg,#121824,#1c2333);border:1px solid #00dc8244;margin-bottom:25px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0;color:#00dc82">📺 Live Music TV Channels (${PRELOADED_MUSIC_CHANNELS.length} Channels)</h2>
+        <span class="small muted">Direct Live .m3u Music TV Broadcasting</span>
+      </div>
+      <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;margin-bottom:16px" id="liveMusicTvPlayerContainer"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+        ${PRELOADED_MUSIC_CHANNELS.map(c => `
+          <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="switchMusicTvChannel('${esc(c.url)}', '${esc(c.name)}')">
+            <img src="${esc(c.logo)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" alt="${esc(c.name)}" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">
+            <div style="overflow:hidden">
+              <div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.name)}</div>
+              <div style="font-size:10px;color:var(--muted)">${esc(c.group)}</div>
+            </div>
           </div>
-        </div>
-      `).join('')}
+        `).join('')}
+      </div>
     </div>
-  </div>
-  <script>
-    setTimeout(() => {
-      const container = document.getElementById('liveMusicTvPlayerContainer');
-      if (container && typeof PRELOADED_MUSIC_CHANNELS !== 'undefined' && PRELOADED_MUSIC_CHANNELS.length) {
-        mountStreamPlayer(container, PRELOADED_MUSIC_CHANNELS[0].url);
-      }
-    }, 200);
+    <script>
+      setTimeout(() => {
+        const container = document.getElementById('liveMusicTvPlayerContainer');
+        if (container && typeof PRELOADED_MUSIC_CHANNELS !== 'undefined' && PRELOADED_MUSIC_CHANNELS.length) {
+          mountStreamPlayer(container, PRELOADED_MUSIC_CHANNELS[0].url);
+        }
+      }, 200);
 
-    function switchMusicTvChannel(streamUrl, channelName) {
-      const container = document.getElementById('liveMusicTvPlayerContainer');
-      if (!container) return;
-      mountStreamPlayer(container, streamUrl);
-    }
-  </script>
+      function switchMusicTvChannel(streamUrl, channelName) {
+        const container = document.getElementById('liveMusicTvPlayerContainer');
+        if (!container) return;
+        mountStreamPlayer(container, streamUrl);
+      }
+    </script>
+  `;
+}
 
   <!-- YOUTUBE VIDEO PLAYER PANEL -->
   <div class="panel" style="background:#090b10;border:1px solid #ff000044;margin-bottom:20px">

@@ -8488,20 +8488,20 @@ function broadcastersPage() {
   app.innerHTML = `
     <div class="sectionhead">
       <div>
-        <h2>🌐 Worldwide Sports Broadcasters Directory</h2>
+        <h2>🌐 Worldwide Sports Broadcasters Directory (33 Authorized Channels)</h2>
         <p>Explore international television networks, regional sports channels, and official streaming platforms worldwide.</p>
       </div>
       <a class="btn ghost" href="#/football">← Back to Sports</a>
     </div>
 
     <div class="panel" style="background:var(--surface2);padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:20px">
-      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🌍 Filter Broadcasters by Region:</div>
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;color:#00dc82">🌍 Filter Broadcasters by Region or Accessibility:</div>
       <div class="chips" style="margin:0">
-        <button class="chip active" data-broadcaster-region="all" onclick="filterBroadcasterRegion('all')">🌟 All Regions</button>
-        <button class="chip" data-broadcaster-region="Africa" onclick="filterBroadcasterRegion('Africa')">🌍 Africa &amp; MENA</button>
-        <button class="chip" data-broadcaster-region="UK" onclick="filterBroadcasterRegion('UK')">🇬🇧 UK &amp; Europe</button>
-        <button class="chip" data-broadcaster-region="Americas" onclick="filterBroadcasterRegion('Americas')">🇺🇸 Americas</button>
-        <button class="chip" data-broadcaster-region="Asia" onclick="filterBroadcasterRegion('Asia')">🌏 Asia-Pacific</button>
+        <button class="chip active" data-broadcaster-region="all" onclick="filterBroadcasterRegion('all')">🌟 All Broadcasters</button>
+        <button class="chip" data-broadcaster-region="Uganda" onclick="filterBroadcasterRegion('Uganda')">🇺🇬 Uganda Accessible</button>
+        <button class="chip" data-broadcaster-region="Europe" onclick="filterBroadcasterRegion('Europe')">🇪🇺 Europe</button>
+        <button class="chip" data-broadcaster-region="North America" onclick="filterBroadcasterRegion('North America')">🇺🇸 North America</button>
+        <button class="chip" data-broadcaster-region="South America" onclick="filterBroadcasterRegion('South America')">🌎 South America</button>
       </div>
     </div>
 
@@ -8521,12 +8521,16 @@ async function loadBroadcastersDirectory(regionFilter) {
     if(!res.ok) throw new Error('Could not load broadcasters.json');
     let list = await res.json();
 
-    if (regionFilter !== 'all') {
-      list = list.filter(b => b.region.toLowerCase().includes(regionFilter.toLowerCase()) || b.country.toLowerCase().includes(regionFilter.toLowerCase()));
+    if (regionFilter && regionFilter !== 'all') {
+      if (regionFilter === 'Uganda') {
+        list = list.filter(b => b.uganda_accessible);
+      } else {
+        list = list.filter(b => b.region.toLowerCase().includes(regionFilter.toLowerCase()) || b.country.toLowerCase().includes(regionFilter.toLowerCase()));
+      }
     }
 
     if (!list.length) {
-      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No broadcasters found for this region.</div>`;
+      container.innerHTML = `<div class="empty" style="grid-column:1/-1">No broadcasters found for this filter.</div>`;
       return;
     }
 
@@ -8538,21 +8542,24 @@ async function loadBroadcastersDirectory(regionFilter) {
               ${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)}" style="width:36px;height:36px;object-fit:contain;border-radius:6px" onerror="this.remove()">` : '<span style="font-size:24px">📺</span>'}
               <div>
                 <strong style="font-size:15px;color:#fff">${esc(b.name)}</strong>
-                <div class="small muted" style="font-size:11px">${esc(b.country)} · ${esc(b.region)}</div>
+                <div class="small muted" style="font-size:11px">${esc(b.broadcaster)} · ${esc(b.country)}</div>
               </div>
             </div>
-            <span class="tag" style="background:${b.access_type.includes('Free')?'#00dc8222':'#3b82f622'};color:${b.access_type.includes('Free')?'#00dc82':'#60a5fa'};font-weight:900">${esc(b.access_type)}</span>
+            <span class="tag" style="background:${b.status==='LIVE'?'#00dc8222':'#f5c51822'};color:${b.status==='LIVE'?'#00dc82':'var(--gold)'};font-weight:900">${esc(b.status)}</span>
           </div>
-          <p class="small muted" style="margin:8px 0 12px;line-height:1.4"><strong>Sports:</strong> ${esc(b.sports.join(', '))}<br><strong>Streaming:</strong> ${esc(b.streaming_platform)}</p>
+          <p class="small muted" style="margin:8px 0 12px;line-height:1.4">
+            <strong>Sport:</strong> ${esc(b.sport)} · <strong style="color:var(--gold)">${esc(b.resolution)}</strong><br>
+            <strong>Uganda Access:</strong> ${b.uganda_accessible ? '🇺🇬 Accessible 🟢' : '🔴 Restricted / VPN Required'}
+          </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn" style="padding:6px 14px;font-size:11px;background:#00dc82;color:#000;font-weight:900;border-radius:8px" href="${esc(b.streaming_url)}" target="_blank" rel="noopener noreferrer">Stream on ${esc(b.streaming_platform)} ↗</a>
-          <a class="btn ghost" style="padding:6px 12px;font-size:11px;border:1px solid var(--line)" href="${esc(b.official_website)}" target="_blank" rel="noopener noreferrer">Official Site ↗</a>
+          <a class="btn" style="padding:6px 14px;font-size:11px;background:#00dc82;color:#000;font-weight:900;border-radius:8px;text-decoration:none" href="${esc(b.streaming_url)}" target="_blank" rel="noopener noreferrer">▶ Open Stream ↗</a>
+          <a class="btn ghost" style="padding:6px 12px;font-size:11px;border:1px solid var(--line);text-decoration:none" href="${esc(b.official_website)}" target="_blank" rel="noopener noreferrer">Official Site ↗</a>
         </div>
       </div>
     `).join('');
   } catch(e) {
-    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load broadcasters directory.</div>`;
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1">Could not load broadcasters directory. Make sure broadcasters.json is present.</div>`;
   }
 }
 

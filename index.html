@@ -2552,47 +2552,45 @@ function normalizeTeamName(str) {
 
 function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
   const normHome = normalizeTeamName(homeTeam);
-  const normAway = normalizeTeamName(homeTeam);
+  const normAway = normalizeTeamName(awayTeam);
   const normLeague = (leagueName || '').toLowerCase();
   const channels = currentIptvChannels || [];
 
-  let matches = channels.filter(c => {
+  const footballChannels = channels.filter(c => {
+    const name = (c.name || '').toLowerCase();
+    const g = (c.group || '').toLowerCase();
+    const isNonFootball = name.includes('f1') || name.includes('formula') || name.includes('racing') ||
+                          name.includes('darts') || name.includes('mma') || name.includes('combat') ||
+                          name.includes('cricket') || name.includes('nba') || name.includes('nfl') ||
+                          g.includes('racing') || g.includes('combat') || g.includes('cricket');
+    return !isNonFootball;
+  });
+
+  let matches = footballChannels.filter(c => {
     const title = (c.name || '').toLowerCase();
     return (normHome && title.includes(normHome)) || (normAway && title.includes(normAway));
   });
 
-  let keyword = normLeague;
-  if(keyword.includes('turkey') || keyword.includes('super lig')) keyword = 'turk';
-  else if(keyword.includes('saudi') || keyword.includes('pro')) keyword = 'sport';
-  else if(keyword.includes('portugal') || keyword.includes('liga')) keyword = 'sport tv';
-  else if(keyword.includes('argentina')) keyword = 'tnt';
-
-  let leagueMatches = channels.filter(c => {
+  let leagueMatches = footballChannels.filter(c => {
     const title = (c.name || '').toLowerCase();
     const group = (c.group || '').toLowerCase();
-    return (keyword && (title.includes(keyword) || group.includes(keyword))) ||
-           (normLeague && (title.includes(normLeague) || group.includes(normLeague)));
+    return (normLeague && (title.includes(normLeague) || group.includes(group)));
   });
-  matches = [...matches, ...leagueMatches];
 
-  let internationalPool = channels.filter(c => {
+  let mainFootballPool = footballChannels.filter(c => {
     const name = (c.name || '').toLowerCase();
     const g = (c.group || '').toLowerCase();
-    return g.includes('sport') || name.includes('sky') || name.includes('tnt') || name.includes('espn') || name.includes('canal+') || name.includes('arena') || name.includes('fox');
+    return g.includes('premier') || g.includes('bein') || g.includes('sky') || g.includes('tnt') || g.includes('espn') || g.includes('sport');
   });
 
   const suServers = [
-    { name: '🔥 StreamUltrasHQ Live HD', url: 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', group: 'StreamUltras' },
-    { name: '⚽ SofaScore Live Feed', url: 'https://www.sofascore.com/', group: 'SofaScore' }
+    { name: 'StreamUltras Live HD 1', url: 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', group: 'StreamUltras' }
   ];
 
-  const combined = [...suServers, ...matches, ...internationalPool];
+  const combined = [...suServers, ...matches, ...leagueMatches, ...mainFootballPool];
   const unique = removeDuplicateServers(combined);
 
-  const hash = (homeTeam + awayTeam).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const startIndex = hash % Math.max(1, unique.length - 8);
-
-  return unique.slice(startIndex, startIndex + 10);
+  return unique.slice(0, 10);
 }
 
 function removeDuplicateServers(list) {
@@ -2721,7 +2719,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
             <span class="small muted">Active Broadcast Channel:</span>
-            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${esc(candidates[0]?.name || 'StreamUltrasHQ Live HD')}</strong>
+            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${getServerLabel(0, candidates[0]?.name)}</strong>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             <span class="small muted">Speed:</span>
@@ -2747,9 +2745,9 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
         <div style="display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:100%;padding-bottom:6px" id="wideServerPillsContainer">
           <span class="small muted" style="white-space:nowrap">Switch Server:</span>
-          ${candidates.map(s => `
-            <button class="btn ghost" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid var(--line)" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name)}')">
-              ${esc(s.name)}
+          ${candidates.map((s, idx) => `
+            <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${getServerLabel(idx, s.name)}')">
+              ${getServerLabel(idx, s.name)} 🟢
             </button>
           `).join('')}
         </div>
@@ -2808,8 +2806,8 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
   pillsContainer.innerHTML = `
     <span class="small muted" style="white-space:nowrap">Verified Online Stream Servers:</span>
     ${pool.map((s, idx) => `
-      <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name)}')">
-        ${esc(s.name)} 🟢
+      <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${getServerLabel(idx, s.name)}')">
+        ${getServerLabel(idx, s.name)} 🟢
       </button>
     `).join('')}
   `;
@@ -2820,7 +2818,7 @@ async function probeAndFilterFootballServers(candidates, matchTitle) {
 
   if(container && selected) {
     mountStreamPlayer(container, selected.url);
-    if(chanNameEl) chanNameEl.textContent = selected.name;
+    if(chanNameEl) chanNameEl.textContent = getServerLabel(0, selected.name);
     if(overlay) {
       setTimeout(() => overlay.style.display = 'none', 300);
     }

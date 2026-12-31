@@ -2018,7 +2018,7 @@ function scoreCard(event, leagueName){
 
   let kickoffLabel = '';
   if (live) {
-    kickoffLabel = '🔴 LIVE · ' + esc(status.shortDetail || '75\'');
+    kickoffLabel = '🔴 LIVE · ' + (status.shortDetail || '75\'');
   } else if (finished) {
     kickoffLabel = 'FT (Full Time)';
   } else if (event.date) {
@@ -2559,6 +2559,11 @@ async function autoLaunchBestMatchStream(homeName, awayName, leagueName) {
   openMatchPlayerWide(homeName, awayName, leagueName);
 }
 
+function getServerLabel(idx, originalName) {
+  const quality = (originalName || '').includes('4K') || (originalName || '').includes('UHD') ? 'UHD 4K' : ((originalName || '').includes('720p') ? 'HD 720p' : 'HD 1080p');
+  return `Server ${idx + 1} (${quality})`;
+}
+
 function sendLiveEmojiReaction(emoji) {
   const container = document.querySelector('.broadcast-player-frame');
   if(!container) return;
@@ -2964,7 +2969,7 @@ function watchMatchHighlights(matchTitle) {
   const modal = $('#trailerModal');
   if(!modal) return;
 
-  const query = encodeURIComponent(`${matchTitle} official match highlights goals`);
+  const searchQuery = encodeURIComponent(`${matchTitle} official highlights goals`);
   modal.innerHTML = `
     <div style="width:min(900px,calc(100% - 32px));background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;padding:24px;box-shadow:0 25px 70px #000e">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
@@ -2975,7 +2980,14 @@ function watchMatchHighlights(matchTitle) {
         <button style="background:transparent;border:0;color:var(--muted);font-size:22px;cursor:pointer" onclick="$('#trailerModal').classList.add('hide'); $('#trailerModal').innerHTML='';">✕</button>
       </div>
       <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden">
-        <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/?listType=search&list=${query}&autoplay=1" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Highlights"></iframe>
+        <iframe style="width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed?listType=search&list=${searchQuery}" allow="fullscreen; autoplay; encrypted-media" title="${esc(matchTitle)} Highlights"></iframe>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <span class="small muted">Watch official video highlights on external providers:</span>
+        <div style="display:flex;gap:8px">
+          <a class="btn" style="background:#ff0000;color:#fff;font-weight:900;padding:8px 16px;font-size:12px;border-radius:10px" href="https://www.youtube.com/results?search_query=${searchQuery}" target="_blank" rel="noopener">▶ Watch on YouTube ↗</a>
+          <a class="btn ghost" style="padding:8px 16px;font-size:12px;border:1px solid var(--line)" href="https://www.scorebat.com" target="_blank" rel="noopener">⚽ Scorebat Video ↗</a>
+        </div>
       </div>
     </div>
   `;

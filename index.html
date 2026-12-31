@@ -6209,35 +6209,6 @@ function switchMusicTvChannel(streamUrl, channelName) {
   mountStreamPlayer(container, streamUrl);
 }
 
-  <!-- GENRE SELECTOR -->
-  <div class="chips">${Object.entries(MUSIC_GENRES).map(([k,v])=>`<button class="chip ${state.musicGenre===k?'active':''}" onclick="state.musicGenre='${k}';music()">${esc(v)}</button>`).join('')}</div>
-
-  <!-- MUSIC GRID -->
-  <div class="sectionhead"><div><h2>Featured Soundtracks & Audio Tracks</h2></div></div>
-  <div class="grid">
-    ${filtered.map(m => `
-      <div class="movie" onclick="playTrack('${esc(m.url)}', '${esc(m.title)}', '${esc(m.artist)}', '${esc(m.cover)}')">
-        <div class="poster">
-          <img src="${esc(m.cover)}" alt="${esc(m.title)}" loading="lazy">
-          <span class="tag" style="background:#a855f7;color:#fff">▶ AUDIO</span>
-        </div>
-        <div class="movie-title">${esc(m.title)}</div>
-        <div class="movie-meta">${esc(m.artist)} · ${m.year}</div>
-      </div>
-    `).join('')}
-  </div>
-
-  <!-- ARCHIVE MUSIC SEARCH -->
-  <div class="panel" style="margin-top:30px">
-    <h2>🎵 Search Free Internet Archive Audio & Concerts</h2>
-    <div class="formrow">
-      <input id="musicSearchInput" type="text" placeholder="Search artist, soundtrack, album, or concert..." />
-      <button class="btn" style="background:#a855f7" onclick="searchAudioArchive($('#musicSearchInput').value.trim())">Search Audio</button>
-    </div>
-    <div id="audioSearchResults" class="grid" style="margin-top:14px"></div>
-  </div>`;
-}
-
 async function searchAudioArchive(q) {
   if(!q) return;
   const container = $('#audioSearchResults');

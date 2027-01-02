@@ -3980,16 +3980,16 @@ function renderStreamUltrasTicker() {
 }
 
 const TEAM_PLAYER_CUTOUTS = {
-  'manchester united': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/125868.png&w=350&h=450',
-  'brighton': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/139268.png&w=350&h=450',
-  'arsenal': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/253995.png&w=350&h=450',
-  'manchester city': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/238067.png&w=350&h=450',
-  'liverpool': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/173887.png&w=350&h=450',
-  'real madrid': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/231362.png&w=350&h=450',
-  'barcelona': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/126414.png&w=350&h=450',
-  'chelsea': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/245809.png&w=350&h=450',
-  'tottenham': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/177991.png&w=350&h=450',
-  'bayern': 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/148842.png&w=350&h=450'
+  'manchester united': 'https://a.espncdn.com/i/teamlogos/soccer/500/360.png',
+  'brighton': 'https://a.espncdn.com/i/teamlogos/soccer/500/331.png',
+  'arsenal': 'https://a.espncdn.com/i/teamlogos/soccer/500/359.png',
+  'manchester city': 'https://a.espncdn.com/i/teamlogos/soccer/500/382.png',
+  'liverpool': 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png',
+  'real madrid': 'https://a.espncdn.com/i/teamlogos/soccer/500/86.png',
+  'barcelona': 'https://a.espncdn.com/i/teamlogos/soccer/500/83.png',
+  'chelsea': 'https://a.espncdn.com/i/teamlogos/soccer/500/363.png',
+  'tottenham': 'https://a.espncdn.com/i/teamlogos/soccer/500/367.png',
+  'bayern': 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png'
 };
 
 function getTeamStarPlayerCutout(teamName) {
@@ -3997,7 +3997,7 @@ function getTeamStarPlayerCutout(teamName) {
   for (const [key, url] of Object.entries(TEAM_PLAYER_CUTOUTS)) {
     if (norm.includes(key)) return url;
   }
-  return 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/125868.png&w=350&h=450';
+  return 'https://a.espncdn.com/i/teamlogos/soccer/500/360.png';
 }
 
 function renderDynamicPredictorsLeaderboard() {

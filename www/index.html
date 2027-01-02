@@ -4000,6 +4000,39 @@ function getTeamStarPlayerCutout(teamName) {
   return 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/125868.png&w=350&h=450';
 }
 
+function renderDynamicPredictorsLeaderboard() {
+  let preds = [];
+  try {
+    preds = JSON.parse(localStorage.getItem('csh_user_predictions') || '[]');
+  } catch(e) {}
+
+  const currentUserEmail = localStorage.getItem('csh_user_email');
+  const currentUserName = currentUserEmail ? currentUserEmail.split('@')[0] : 'You';
+
+  let defaultPredictors = [
+    { name: currentUserName, points: 12 },
+    { name: 'mesearch', points: 9 },
+    { name: 'Fan1337', points: 7 },
+    { name: 'SJ', points: 6 },
+    { name: 'Fan9617', points: 6 }
+  ];
+
+  preds.forEach(p => {
+    let existing = defaultPredictors.find(dp => dp.name.toLowerCase() === p.user.toLowerCase());
+    if (existing) existing.points += p.correct ? 3 : 1;
+    else defaultPredictors.push({ name: p.user, points: 5 });
+  });
+
+  defaultPredictors.sort((a, b) => b.points - a.points);
+
+  return defaultPredictors.slice(0, 5).map((p, idx) => `
+    <div style="display:flex;justify-content:space-between;padding:6px 0;${idx < 4 ? 'border-bottom:1px solid #ffffff11' : ''}">
+      <span><strong>${idx + 1}. ${esc(p.name)}</strong></span>
+      <span style="color:#00dc82;font-weight:900">${p.points} points</span>
+    </div>
+  `).join('');
+}
+
 function renderStreamUltrasHero() {
   if (!allFootballEvents || !allFootballEvents.length) {
     return `<div class="empty"><span class="spinner"></span> Connecting to live match scoreboards...</div>`;
@@ -4072,22 +4105,7 @@ function renderStreamUltrasHero() {
             <h4 style="margin:0;color:var(--gold);font-size:14px;font-weight:900">🏆 Best predictors this week</h4>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:12px">
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff11">
-              <span><strong>1. mesearch</strong></span>
-              <span style="color:#00dc82;font-weight:900">9 points</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff11">
-              <span><strong>2. Fan1337</strong></span>
-              <span style="color:#00dc82;font-weight:900">7 points</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff11">
-              <span><strong>3. SJ</strong></span>
-              <span style="color:#00dc82;font-weight:900">6 points</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:6px 0">
-              <span><strong>4. Fan9617</strong></span>
-              <span style="color:#00dc82;font-weight:900">6 points</span>
-            </div>
+            ${renderDynamicPredictorsLeaderboard()}
           </div>
         </div>
       </div>

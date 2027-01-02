@@ -3486,33 +3486,48 @@ function renderFootballFilteredEvents() {
 
 async function filterFootballTab(filterName) {
   currentFootballFilter = filterName;
-  document.querySelectorAll('[data-football-tab]').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('[data-football-tab]').forEach(b => {
+    b.classList.remove('active');
+    b.style.background = '';
+    b.style.color = '';
+    b.style.fontWeight = '';
+  });
   const btn = document.querySelector(`[data-football-tab="${filterName}"]`);
-  if(btn) btn.classList.add('active');
-
-  const container = $('#footballScores');
-  let events = allFootballEvents && allFootballEvents.length ? allFootballEvents : [];
-
-  if(filterName === 'finished') {
-    const finishedEvents = events.filter(e => e.status?.type?.state === 'post' || e.status?.type?.completed);
-    if(finishedEvents.length) {
-      if(container) container.innerHTML = finishedEvents.map(event => scoreCard(event, event._leagueName || 'Football')).join('');
-      return;
-    }
-    if(container) container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading completed matchday results…</div>`;
-    try {
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-      const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=${yesterday}`);
-      if(res.ok) {
-        const data = await res.json();
-        const evs = (data.events || []).map(ev => ({ ...ev, _leagueName: 'Premier League' }));
-        if(evs.length && container) {
-          container.innerHTML = evs.map(event => scoreCard(event, 'Premier League')).join('');
-          return;
-        }
-      }
-    } catch(e) {}
+  if(btn) {
+    btn.classList.add('active');
+    btn.style.background = '#fff';
+    btn.style.color = '#000';
+    btn.style.fontWeight = '900';
   }
+
+  const container = $('#footballScores') || $('#homeScores');
+
+  let dateParam = '';
+  if (filterName === 'upcoming') {
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    dateParam = `?dates=${tomorrow}`;
+  } else if (filterName === 'finished') {
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+    dateParam = `?dates=${yesterday}`;
+  } else {
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    dateParam = `?dates=${today}`;
+  }
+
+  if (container) container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading ${filterName} matches…</div>`;
+
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard${dateParam}&t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      const events = (data.events || []).map(ev => ({ ...ev, _leagueName: data.leagues?.[0]?.name || 'Global Football' }));
+      if (events.length) {
+        allFootballEvents = events;
+        renderFootballFilteredEvents();
+        return;
+      }
+    }
+  } catch(e) {}
 
   renderFootballFilteredEvents();
 }

@@ -8683,8 +8683,10 @@ function resumeMovieAfterAd() {
 
 // --- CENTRAL LIVE-SPORTS REFRESH ENGINE ---
 const LIVE_REFRESH_MS = 20000;
-let liveRefreshTimer = null;
-let liveRefreshInProgress = false;
+if (typeof window.liveRefreshTimer === 'undefined') {
+  var liveRefreshTimer = null;
+  var liveRefreshInProgress = false;
+}
 
 async function refreshLiveSports() {
   if (liveRefreshInProgress) return;

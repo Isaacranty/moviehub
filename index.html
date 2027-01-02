@@ -3992,12 +3992,12 @@ const TEAM_PLAYER_CUTOUTS = {
   'bayern': 'https://a.espncdn.com/i/teamlogos/soccer/500/132.png'
 };
 
-function getTeamStarPlayerCutout(teamName) {
+function getTeamStarPlayerCutout(teamName, teamLogo) {
   const norm = (teamName || '').toLowerCase();
   for (const [key, url] of Object.entries(TEAM_PLAYER_CUTOUTS)) {
     if (norm.includes(key)) return url;
   }
-  return 'https://a.espncdn.com/i/teamlogos/soccer/500/360.png';
+  return teamLogo || 'https://a.espncdn.com/i/teamlogos/soccer/500/360.png';
 }
 
 function renderDynamicPredictorsLeaderboard() {
@@ -4049,8 +4049,8 @@ function renderStreamUltrasHero() {
   const score = (home.score !== undefined && away.score !== undefined) ? `${home.score} - ${away.score}` : `${liveMatch.home_score ?? 0} - ${liveMatch.away_score ?? 0}`;
   const league = liveMatch._leagueName || liveMatch.competition || 'Premier League';
 
-  const homePlayerImg = liveMatch.home_featured_player?.image || getTeamStarPlayerCutout(hName);
-  const awayPlayerImg = liveMatch.away_featured_player?.image || getTeamStarPlayerCutout(aName);
+  const homePlayerImg = liveMatch.home_featured_player?.image || getTeamStarPlayerCutout(hName, hLogo);
+  const awayPlayerImg = liveMatch.away_featured_player?.image || getTeamStarPlayerCutout(aName, aLogo);
 
   return `
     <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;margin-bottom:24px;align-items:start">

@@ -2714,6 +2714,11 @@ fetch('fancode-matches.json').then(r => r.json()).then(data => {
   }));
 }).catch(() => {});
 
+let SPORTS_IPTV_CACHE = [];
+fetch('sports-iptv-channels.json').then(r => r.json()).then(data => {
+  SPORTS_IPTV_CACHE = data || [];
+}).catch(() => {});
+
 const ALL_VERIFIED_BROADCASTERS = [
   {name: 'beIN SPORTS XTRA', url: 'https://bein-xtra-bein.amagi.tv/playlist.m3u8', group: 'beIN SPORTS'},
   {name: 'beIN SPORTS 1 France', url: 'http://92.118.39.47:8081/bein1fr/index.m3u8', group: 'beIN SPORTS'},
@@ -2760,7 +2765,7 @@ function discoverServerForMatch(homeTeam, awayTeam, leagueName, fixtureId = null
   const normHome = normalizeBroadcastText(homeTeam);
   const normAway = normalizeBroadcastText(awayTeam);
   const normLeague = normalizeBroadcastText(leagueName || '');
-  const channels = [...(currentIptvChannels || []), ...ALL_VERIFIED_BROADCASTERS, ...FANCODE_MATCHES_CACHE];
+  const channels = [...(currentIptvChannels || []), ...ALL_VERIFIED_BROADCASTERS, ...FANCODE_MATCHES_CACHE, ...SPORTS_IPTV_CACHE];
   const isNonFootball = c => {
     const text = `${c.name || ''} ${c.group || ''}`.toLowerCase();
     return /formula\s*1|\bf1\b|racing|darts|\bmma\b|combat|cricket|\bnba\b|\bnfl\b/.test(text);

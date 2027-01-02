@@ -5840,21 +5840,50 @@ const renderPlayerStageHTML = (url, title, downloadUrl) => `
           <button class="chip" style="padding:3px 8px;font-size:11px" onclick="switchNextWorkingServer()">Server 3</button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="color:#60a5fa;font-weight:800">💬 Subtitles:</span>
-        <select style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px" onchange="switchSubtitleTrack(this.value)">
-          <option value="off">Off</option>
-          <option value="English">English</option>
-          <option value="Swahili">Swahili</option>
-          <option value="Luganda">Luganda VJ</option>
-          <option value="French">French</option>
-          <option value="Spanish">Spanish</option>
-        </select>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="color:var(--gold);font-weight:800">🎧 Audio Dub:</span>
+          <select style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px" onchange="switchLugandaAudioTrack(this.value, '${esc(title)}')">
+            <option value="original">English (Original)</option>
+            <option value="VJ Junior">Luganda (VJ Junior)</option>
+            <option value="VJ Jingo">Luganda (VJ Jingo)</option>
+            <option value="VJ Emmy">Luganda (VJ Emmy)</option>
+            <option value="VJ Ice P">Luganda (VJ Ice P)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="color:#60a5fa;font-weight:800">💬 Subtitles:</span>
+          <select style="background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px" onchange="switchSubtitleTrack(this.value)">
+            <option value="off">Off</option>
+            <option value="English">English</option>
+            <option value="Swahili">Swahili</option>
+            <option value="Luganda">Luganda VJ</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
+          </select>
+        </div>
       </div>
     </div>
     <iframe class="embed-frame" id="embedPlayer" src="${esc(url)}" referrerpolicy="no-referrer" allow="fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope" title="${esc(title)}" style="width:100%;aspect-ratio:16/9;border:0"></iframe>
   </div>
 `;
+
+function switchLugandaAudioTrack(vjName, movieTitle) {
+  if (vjName === 'original') {
+    showToast('🔊 Switched to English Original Audio', 'info');
+    return;
+  }
+  showToast(`🎧 Switched to Luganda Audio Dub by ${vjName}`, 'success');
+  if (LUGANDA_MOVIES_CACHE && LUGANDA_MOVIES_CACHE.length) {
+    const match = LUGANDA_MOVIES_CACHE.find(m => m.title.toLowerCase().includes(movieTitle.toLowerCase()) && m.vj.toLowerCase().includes(vjName.toLowerCase()));
+    if (match && match.href) {
+      const container = $('#mediaContainer');
+      if (container) {
+        container.innerHTML = `<video class="video" controls autoplay src="${esc(match.href)}" style="width:100%;aspect-ratio:16/9;background:#000"></video>`;
+      }
+    }
+  }
+}
 
 function switchNextWorkingServer() {
   const chips = Array.from(document.querySelectorAll('[data-mode]'));

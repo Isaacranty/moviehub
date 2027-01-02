@@ -451,11 +451,13 @@ header {
         <div id="liveSearchDropdown" class="hide"></div>
       </div>
 
+      <button id="pwaInstallBtn" class="btn" style="display:none;background:#00dc82;color:#000;font-weight:900;padding:6px 14px;border-radius:999px;font-size:12px" onclick="installPwaApp()">📲 Install App</button>
+
       <button class="btn ghost" style="padding:8px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:#fff" onclick="openNotificationCenter()" title="Notifications">🔔</button>
 
       <button id="authBtn" class="btn" style="background:#3b82f6;color:#fff;font-weight:800;padding:8px 16px;border-radius:999px;font-size:13px" onclick="$('#authModal').classList.remove('hide')">👤 Sign In</button>
 
-      <button id="hamburgerBtn" class="btn ghost" style="padding:8px;border-radius:10px;border:1px solid var(--line)" onclick="toggleHamburgerMenu()" aria-label="Toggle Navigation Menu">☰</button>
+      <button id="hamburgerBtn" class="btn ghost" style="padding:8px;border-radius:10px;border:1px solid var(--line)" onclick="toggleMobileDrawer()" aria-label="Toggle Navigation Menu">☰</button>
     </div>
 
   </div>

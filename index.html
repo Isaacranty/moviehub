@@ -3858,7 +3858,7 @@ function renderStreamUltrasHero() {
     return `<div class="empty"><span class="spinner"></span> Connecting to live match scoreboards...</div>`;
   }
 
-  const liveMatch = allFootballEvents.find(e => e.status?.type?.state === 'in') || allFootballEvents[0];
+  const liveMatch = allFootballEvents.find(e => e.status?.type?.state === 'in') || allFootballEvents.find(e => e.status?.type?.state === 'pre') || allFootballEvents[0];
   const [home, away] = matchSides(liveMatch);
   const hName = (home.team && home.team.displayName) ? home.team.displayName : 'Home';
   const aName = (away.team && away.team.displayName) ? away.team.displayName : 'Away';
@@ -3883,10 +3883,10 @@ function renderStreamUltrasHero() {
           <div style="position:absolute;inset:0;background:linear-gradient(105deg, #0d3873 0%, #0d3873 48%, #850c18 52%, #850c18 100%);opacity:0.9"></div>
 
           <!-- HOME STAR PLAYER CUTOUT (LEFT) -->
-          <img src="${homePlayerImg}" alt="" style="position:absolute;bottom:0;left:2%;height:95%;object-fit:contain;object-position:bottom;z-index:1;filter:drop-shadow(0 15px 30px #000a)" onerror="this.style.display='none'">
+          <img src="${homePlayerImg}" referrerpolicy="no-referrer" alt="" style="position:absolute;bottom:0;left:2%;height:95%;max-width:40%;object-fit:contain;object-position:bottom;z-index:1;filter:drop-shadow(0 15px 30px #000a)" onerror="this.onerror=null; this.src='https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/125868.png&w=350&h=450';">
 
           <!-- AWAY STAR PLAYER CUTOUT (RIGHT) -->
-          <img src="${awayPlayerImg}" alt="" style="position:absolute;bottom:0;right:2%;height:95%;object-fit:contain;object-position:bottom;z-index:1;filter:drop-shadow(0 15px 30px #000a)" onerror="this.style.display='none'">
+          <img src="${awayPlayerImg}" referrerpolicy="no-referrer" alt="" style="position:absolute;bottom:0;right:2%;height:95%;max-width:40%;object-fit:contain;object-position:bottom;z-index:1;filter:drop-shadow(0 15px 30px #000a)" onerror="this.onerror=null; this.src='https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/125868.png&w=350&h=450';">
 
           <!-- TOP BADGES -->
           <div style="display:flex;justify-content:center;gap:10px;align-items:center;z-index:3;padding-top:20px">

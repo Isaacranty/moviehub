@@ -7,7 +7,7 @@
  * 3. Cached images and static assets remain available offline.
  */
 
-const CACHE_NAME = 'cinesport-hub-static-v20'
+const CACHE_NAME = 'cinesport-hub-static-v21'
 const IMAGE_CACHE_NAME = 'cinesport-hub-images-v4'
 const MAX_IMAGE_ENTRIES = 200
 const MAX_OPAQUE_IMAGE_ENTRIES = 60

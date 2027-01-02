@@ -2768,7 +2768,7 @@ let streamAutoRetryCount = 0;
 window.cshFailedUrls = window.cshFailedUrls || new Set();
 
 function mountStreamPlayer(container, streamUrl) {
-  if (!container) return;
+  if (!container) return Promise.resolve(false);
   container.innerHTML = '';
 
   const isHls = streamUrl.includes('.m3u8') || streamUrl.includes('.ts') || streamUrl.includes('m3u') || streamUrl.includes('proxy/stream') || streamUrl.includes('amagi.tv');
@@ -2776,77 +2776,122 @@ function mountStreamPlayer(container, streamUrl) {
     ? `${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(streamUrl)}`
     : streamUrl;
 
-  if (isHls && !streamUrl.includes('embed/tv.php') && !streamUrl.includes('youtube.com') && !streamUrl.includes('sofascore.com')) {
-    const video = document.createElement('video');
-    video.id = 'activeHlsVideo';
-    video.controls = true;
-    video.autoplay = true;
-    video.playsInline = true;
-    video.style.cssText = 'width:100%;height:100%;background:#000;object-fit:contain';
-    container.appendChild(video);
+  return new Promise((resolve) => {
+    let resolved = false;
 
-    if (window.Hls && Hls.isSupported()) {
-      const hls = new Hls();
-      hls.loadSource(finalUrl);
-      hls.attachMedia(video);
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
-        streamAutoRetryCount = 0;
-        video.play().catch(()=>{});
+    if (isHls && !streamUrl.includes('embed/tv.php') && !streamUrl.includes('youtube.com') && !streamUrl.includes('sofascore.com')) {
+      const video = document.createElement('video');
+      video.id = 'activeHlsVideo';
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.style.cssText = 'width:100%;height:100%;background:#000;object-fit:contain';
+
+      video.addEventListener('playing', () => {
+        if (!resolved) { resolved = true; resolve(true); }
       });
-      hls.on(Hls.Events.ERROR, (event, data) => {
-        if (data.fatal) {
-          window.cshFailedUrls.add(streamUrl);
-          hls.destroy();
 
-          if (streamAutoRetryCount < 3) {
-            streamAutoRetryCount++;
-            const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
-            if (nextBtn) {
-              nextBtn.click();
-              return;
+      container.appendChild(video);
+
+      if (window.Hls && Hls.isSupported()) {
+        const hls = new Hls();
+        hls.loadSource(finalUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          streamAutoRetryCount = 0;
+          video.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            window.cshFailedUrls.add(streamUrl);
+            hls.destroy();
+
+            if (!resolved) { resolved = true; resolve(false); }
+
+            if (streamAutoRetryCount < 3) {
+              streamAutoRetryCount++;
+              const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
+              if (nextBtn) {
+                nextBtn.click();
+                return;
+              }
             }
-          }
 
-          container.innerHTML = `
-            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;color:#fff;background:#060d19;padding:24px;text-align:center">
-              <div style="font-size:36px;margin-bottom:8px">⚠️</div>
-              <strong style="font-size:16px;color:var(--gold)">Stream Server Temporarily Offline (502 / 404 Error)</strong>
-              <p class="small muted" style="margin:8px 0 16px;max-width:480px">This live stream source is currently unreachable. Select a backup channel below:</p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
-                <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="switchWideStreamServer('https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8', 'FIFA+ Live Stream')">▶ Play FIFA+ Live Stream</button>
-                <button class="btn secondary" onclick="switchWideStreamServer('https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', 'StreamUltras HD')">▶ Play StreamUltras HD</button>
+            container.innerHTML = `
+              <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;color:#fff;background:#060d19;padding:24px;text-align:center">
+                <div style="font-size:36px;margin-bottom:8px">⚠️</div>
+                <strong style="font-size:16px;color:var(--gold)">Stream Server Temporarily Offline (502 / 404 Error)</strong>
+                <p class="small muted" style="margin:8px 0 16px;max-width:480px">This live stream source is currently unreachable. Select a backup channel below:</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                  <button class="btn" style="background:#00dc82;color:#000;font-weight:900" onclick="switchWideStreamServer('https://95cedebd.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/Vml6aW9fRklGQVBsdXNFbmdsaXNoX0hMUw/playlist.m3u8', 'FIFA+ Live Stream')">▶ Play FIFA+ Live Stream</button>
+                  <button class="btn secondary" onclick="switchWideStreamServer('https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', 'StreamUltras HD')">▶ Play StreamUltras HD</button>
+                </div>
               </div>
-            </div>
-          `;
-        }
-      });
-    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = finalUrl;
-      video.addEventListener('loadedmetadata', () => { video.play().catch(()=>{}); });
+            `;
+          }
+        });
+      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = finalUrl;
+        video.addEventListener('loadedmetadata', () => { video.play().catch(()=>{}); });
+      } else {
+        const iframe = document.createElement('iframe');
+        iframe.src = finalUrl;
+        iframe.style.cssText = 'width:100%;height:100%;border:0';
+        iframe.allow = 'fullscreen; autoplay';
+        container.appendChild(iframe);
+        setTimeout(() => { if (!resolved) { resolved = true; resolve(true); } }, 1500);
+      }
     } else {
       const iframe = document.createElement('iframe');
+      iframe.id = 'activeWidePlayerFrame';
       iframe.src = finalUrl;
       iframe.style.cssText = 'width:100%;height:100%;border:0';
-      iframe.allow = 'fullscreen; autoplay';
+      iframe.allow = 'fullscreen; autoplay; encrypted-media';
+
+      iframe.onerror = () => {
+        window.cshFailedUrls.add(streamUrl);
+        if (!resolved) { resolved = true; resolve(false); }
+        if (streamAutoRetryCount < 3) {
+          streamAutoRetryCount++;
+          const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
+          if (nextBtn) nextBtn.click();
+        }
+      };
+
       container.appendChild(iframe);
+      setTimeout(() => { if (!resolved) { resolved = true; resolve(true); } }, 1500);
     }
-  } else {
-    const iframe = document.createElement('iframe');
-    iframe.id = 'activeWidePlayerFrame';
-    iframe.src = finalUrl;
-    iframe.style.cssText = 'width:100%;height:100%;border:0';
-    iframe.allow = 'fullscreen; autoplay; encrypted-media';
+  });
+}
 
-    iframe.onerror = () => {
-      window.cshFailedUrls.add(streamUrl);
-      if (streamAutoRetryCount < 3) {
-        streamAutoRetryCount++;
-        const nextBtn = document.querySelector('#wideServerPillsContainer button.btn:not(.active)');
-        if (nextBtn) nextBtn.click();
-      }
-    };
+async function tryNextServer(servers, state) {
+  while (state.index < servers.length) {
+    const server = servers[state.index++];
+    if (!server.url || state.tried.has(server.url)) {
+      continue;
+    }
 
-    container.appendChild(iframe);
+    state.tried.add(server.url);
+    const played = await mountStreamPlayer(document.querySelector('.broadcast-player-frame'), server.url);
+    if (played) {
+      return server;
+    }
+  }
+
+  showStreamUnavailableMessage("No playable authorised server is currently available.");
+  return null;
+}
+
+function showStreamUnavailableMessage(message) {
+  const container = document.querySelector('.broadcast-player-frame');
+  if (container) {
+    container.innerHTML = `
+      <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;height:100%;color:#fff;background:#060d19;padding:24px;text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">⚠️</div>
+        <strong style="font-size:16px;color:var(--gold)">Stream Unavailable</strong>
+        <p class="small muted" style="margin:8px 0 16px;max-width:480px">${esc(message)}</p>
+      </div>
+    `;
   }
 }
 
@@ -8636,33 +8681,55 @@ function generateHistoricalSeasonOptions(selectedYear) {
 }
 
 const WORLDWIDE_LEAGUES_REGISTRY = [
-  {id: 'eng.1', name: 'Premier League', country: 'England', region: 'Europe', type: 'Men'},
-  {id: 'eng.2', name: 'EFL Championship', country: 'England', region: 'Europe', type: 'Men'},
-  {id: 'esp.1', name: 'La Liga', country: 'Spain', region: 'Europe', type: 'Men'},
-  {id: 'ita.1', name: 'Serie A', country: 'Italy', region: 'Europe', type: 'Men'},
-  {id: 'ger.1', name: 'Bundesliga', country: 'Germany', region: 'Europe', type: 'Men'},
-  {id: 'fra.1', name: 'Ligue 1', country: 'France', region: 'Europe', type: 'Men'},
-  {id: 'por.1', name: 'Primeira Liga', country: 'Portugal', region: 'Europe', type: 'Men'},
-  {id: 'ned.1', name: 'Eredivisie', country: 'Netherlands', region: 'Europe', type: 'Men'},
-  {id: 'tur.1', name: 'Turkish Super Lig', country: 'Turkey', region: 'Europe', type: 'Men'},
-  {id: 'uga.1', name: 'Uganda Premier League', country: 'Uganda', region: 'Africa', type: 'Men'},
-  {id: 'rsa.1', name: 'DSTV Premiership', country: 'South Africa', region: 'Africa', type: 'Men'},
-  {id: 'ken.1', name: 'Kenyan Premier League', country: 'Kenya', region: 'Africa', type: 'Men'},
-  {id: 'tan.1', name: 'Tanzanian Premier League', country: 'Tanzania', region: 'Africa', type: 'Men'},
-  {id: 'gha.1', name: 'Ghana Premier League', country: 'Ghana', region: 'Africa', type: 'Men'},
-  {id: 'nga.1', name: 'Nigeria Premier League', country: 'Nigeria', region: 'Africa', type: 'Men'},
-  {id: 'uefa.champions', name: 'UEFA Champions League', country: 'Europe', region: 'International', type: 'Men'},
-  {id: 'uefa.europa', name: 'UEFA Europa League', country: 'Europe', region: 'International', type: 'Men'},
-  {id: 'caf.champions', name: 'CAF Champions League', country: 'Africa', region: 'International', type: 'Men'},
-  {id: 'conmebol.libertadores', name: 'Copa Libertadores', country: 'South America', region: 'International', type: 'Men'},
-  {id: 'usa.1', name: 'MLS', country: 'United States', region: 'North America', type: 'Men'},
-  {id: 'mex.1', name: 'Liga MX', country: 'Mexico', region: 'North America', type: 'Men'},
-  {id: 'bra.1', name: 'Brazil Serie A', country: 'Brazil', region: 'South America', type: 'Men'},
-  {id: 'arg.1', name: 'Argentina Primera Division', country: 'Argentina', region: 'South America', type: 'Men'},
-  {id: 'ksa.1', name: 'Saudi Pro League', country: 'Saudi Arabia', region: 'Asia', type: 'Men'},
-  {id: 'jpn.1', name: 'J1 League', country: 'Japan', region: 'Asia', type: 'Men'},
-  {id: 'eng.w.1', name: 'FA Women\'s Super League', country: 'England', region: 'Europe', type: 'Women'},
-  {id: 'usa.w.1', name: 'NWSL', country: 'United States', region: 'North America', type: 'Women'}
+  // Europe - UEFA International & Divisions
+  {id: "uefa.champions", name: "UEFA Champions League", country: "Europe", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "uefa.europa", name: "UEFA Europa League", country: "Europe", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "uefa.europa.conf", name: "UEFA Conference League", country: "Europe", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "eng.1", name: "Premier League", country: "England", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "eng.2", name: "EFL Championship", country: "England", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "eng.3", name: "EFL League One", country: "England", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "esp.1", name: "La Liga", country: "Spain", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "esp.2", name: "Segunda División", country: "Spain", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "ita.1", name: "Serie A", country: "Italy", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "ita.2", name: "Serie B", country: "Italy", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "ger.1", name: "Bundesliga", country: "Germany", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "fra.1", name: "Ligue 1", country: "France", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "ned.1", name: "Eredivisie", country: "Netherlands", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "por.1", name: "Primeira Liga", country: "Portugal", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "bel.1", name: "Belgian Pro League", country: "Belgium", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "sco.1", name: "Scottish Premiership", country: "Scotland", region: "Europe", type: "men", provider: "espn", active: true},
+  {id: "tur.1", name: "Turkish Super Lig", country: "Turkey", region: "Europe", type: "men", provider: "espn", active: true},
+
+  // Africa - CAF & Domestic
+  {id: "caf.champions", name: "CAF Champions League", country: "Africa", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "caf.confed", name: "CAF Confederation Cup", country: "Africa", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "uga.1", name: "Uganda Premier League", country: "Uganda", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "rsa.1", name: "DSTV Premiership", country: "South Africa", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "ken.1", name: "Kenyan Premier League", country: "Kenya", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "tan.1", name: "Tanzanian Premier League", country: "Tanzania", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "gha.1", name: "Ghana Premier League", country: "Ghana", region: "Africa", type: "men", provider: "espn", active: true},
+  {id: "nga.1", name: "Nigeria Premier League", country: "Nigeria", region: "Africa", type: "men", provider: "espn", active: true},
+
+  // Asia & Americas
+  {id: "afc.champions", name: "AFC Champions League", country: "Asia", region: "Asia", type: "men", provider: "espn", active: true},
+  {id: "ksa.1", name: "Saudi Pro League", country: "Saudi Arabia", region: "Asia", type: "men", provider: "espn", active: true},
+  {id: "jpn.1", name: "J1 League", country: "Japan", region: "Asia", type: "men", provider: "espn", active: true},
+  {id: "kor.1", name: "K League 1", country: "South Korea", region: "Asia", type: "men", provider: "espn", active: true},
+  {id: "concacaf.champions", name: "CONCACAF Champions Cup", country: "North America", region: "Americas", type: "men", provider: "espn", active: true},
+  {id: "usa.1", name: "MLS", country: "United States", region: "Americas", type: "men", provider: "espn", active: true},
+  {id: "mex.1", name: "Liga MX", country: "Mexico", region: "Americas", type: "men", provider: "espn", active: true},
+  {id: "conmebol.libertadores", name: "Copa Libertadores", country: "South America", region: "Americas", type: "men", provider: "espn", active: true},
+  {id: "bra.1", name: "Brasileirão Serie A", country: "Brazil", region: "Americas", type: "men", provider: "espn", active: true},
+  {id: "arg.1", name: "Argentine Primera División", country: "Argentina", region: "Americas", type: "men", provider: "espn", active: true},
+
+  // Women's & International
+  {id: "eng.w.1", name: "FA Women's Super League", country: "England", region: "Europe", type: "women", provider: "espn", active: true},
+  {id: "usa.w.1", name: "NWSL", country: "United States", region: "Americas", type: "women", provider: "espn", active: true},
+  {id: "uefa.w.champions", name: "UEFA Women's Champions League", country: "Europe", region: "Europe", type: "women", provider: "espn", active: true},
+  {id: "fifa.world", name: "FIFA World Cup", country: "Global", region: "International", type: "men", provider: "espn", active: true},
+  {id: "caf.nations", name: "Africa Cup of Nations (AFCON)", country: "Africa", region: "International", type: "men", provider: "espn", active: true},
+  {id: "uefa.euro", name: "UEFA European Championship", country: "Europe", region: "International", type: "men", provider: "espn", active: true},
+  {id: "conmebol.america", name: "Copa América", country: "South America", region: "International", type: "men", provider: "espn", active: true}
 ];
 
 function leaguesPage() {
@@ -8739,63 +8806,104 @@ function filterWorldLeagues(region) {
   loadWorldwideLeaguesRegistry(region);
 }
 
+async function loadHistoricalStandings(leagueId, season = '2026') {
+  try {
+    const response = await fetch(
+      `${BACKEND_URL}/api/sports/standings?league=${encodeURIComponent(leagueId)}&season=${encodeURIComponent(season)}`
+    );
+    if (response.ok) {
+      const data = await response.json();
+      const children = data.children || data.standings || [];
+      const standings = children[0]?.standings?.entries || children[0]?.entries || data.standings?.entries || [];
+      if (standings.length) return { success: true, standings };
+    }
+  } catch (error) {
+    console.warn("Backend historical standings failed, trying ESPN fallback:", error);
+  }
+
+  try {
+    const url = season && season !== '2026'
+      ? `https://site.api.espn.com/apis/v2/sports/soccer/${encodeURIComponent(leagueId)}/standings?season=${encodeURIComponent(season)}`
+      : `https://site.api.espn.com/apis/v2/sports/soccer/${encodeURIComponent(leagueId)}/standings`;
+    const response = await fetch(url, { cache: 'no-store' });
+    if (response.ok) {
+      const data = await response.json();
+      const children = data.children || data.standings || [];
+      const standings = children[0]?.standings?.entries || children[0]?.entries || data.standings?.entries || [];
+      if (standings.length) return { success: true, standings };
+    }
+  } catch (error) {
+    console.error("Upstream ESPN standings failed:", error);
+  }
+
+  return {
+    success: false,
+    standings: [],
+    message: `Historical standings unavailable for season ${season}.`
+  };
+}
+
 async function loadLeagueStandings(code = 'eng.1', season = '2026') {
   currentLeagueCode = code;
   const container = $('#leagueStandingsContainer');
   if(!container) return;
   container.innerHTML = `<div class="empty"><span class="spinner"></span> Loading standings and results for season ${season}…</div>`;
 
-  try {
-    const url = season && season !== '2026'
-      ? `https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings?season=${season}`
-      : `https://site.api.espn.com/apis/v2/sports/soccer/${code}/standings`;
+  const result = await loadHistoricalStandings(code, season);
+  if (result.success && result.standings.length) {
+    const standings = result.standings;
+    container.innerHTML = `
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
+          <thead>
+            <tr style="border-bottom:2px solid var(--line);color:var(--muted)">
+              <th style="padding:10px">Pos</th>
+              <th style="padding:10px">Team</th>
+              <th style="padding:10px;text-align:center">Pl</th>
+              <th style="padding:10px;text-align:center">W</th>
+              <th style="padding:10px;text-align:center">D</th>
+              <th style="padding:10px;text-align:center">L</th>
+              <th style="padding:10px;text-align:center">GD</th>
+              <th style="padding:10px;text-align:center">Pts</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${standings.map((entry, idx) => {
+              const stats = entry.stats || [];
+              const getStat = (name) => stats.find(s => s.name === name || s.abbreviation === name || s.type === name)?.displayValue || '0';
+              const played = getStat('gamesPlayed') || getStat('P');
+              const won = getStat('wins') || getStat('W');
+              const drawn = getStat('ties') || getStat('D');
+              const lost = getStat('losses') || getStat('L');
+              const gd = getStat('pointDifferential') || getStat('GD');
+              const pts = getStat('points') || getStat('PTS');
+              const team = entry.team || {};
 
-    const res = await fetch(url, { cache: 'no-store' });
-    if(res.ok) {
-      const data = await res.json();
-      const children = data.children || data.standings || [];
-      const standings = children[0]?.standings?.entries || children[0]?.entries || data.standings?.entries || [];
-
-      if(standings.length) {
-        container.innerHTML = `
-          <div style="overflow-x:auto">
-            <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left">
-              <thead>
-                <tr style="border-bottom:2px solid var(--line);color:var(--muted)">
-                  <th style="padding:10px">Pos</th>
-                  <th style="padding:10px">Team</th>
-                  <th style="padding:10px;text-align:center">Pl</th>
-                  <th style="padding:10px;text-align:center">W</th>
-                  <th style="padding:10px;text-align:center">D</th>
-                  <th style="padding:10px;text-align:center">L</th>
-                  <th style="padding:10px;text-align:center">GD</th>
-                  <th style="padding:10px;text-align:center">Pts</th>
+              return `
+                <tr style="border-bottom:1px solid #ffffff11;background:${idx<4?'#00dc820a':'transparent'}">
+                  <td style="padding:10px;font-weight:900;color:${idx===0?'var(--gold)':(idx<4?'#00dc82':'var(--text)')}">${idx+1}</td>
+                  <td style="padding:10px;display:flex;align-items:center;gap:10px">
+                    ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" style="width:24px;height:24px;object-fit:contain" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '⚽'}
+                    <strong style="color:#fff">${esc(team.displayName || team.name)}</strong>
+                  </td>
+                  <td style="padding:10px;text-align:center">${played}</td>
+                  <td style="padding:10px;text-align:center">${won}</td>
+                  <td style="padding:10px;text-align:center">${drawn}</td>
+                  <td style="padding:10px;text-align:center">${lost}</td>
+                  <td style="padding:10px;text-align:center">${gd}</td>
+                  <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">${pts}</td>
                 </tr>
-              </thead>
-              <tbody>
-                ${standings.map((entry, idx) => {
-                  const stats = entry.stats || [];
-                  const getStat = (name) => stats.find(s => s.name === name || s.abbreviation === name || s.type === name)?.displayValue || '0';
-                  const played = getStat('gamesPlayed') || getStat('P');
-                  const won = getStat('wins') || getStat('W');
-                  const drawn = getStat('ties') || getStat('D');
-                  const lost = getStat('losses') || getStat('L');
-                  const gd = getStat('pointDifferential') || getStat('GD');
-                  const pts = getStat('points') || getStat('PTS');
-                  const team = entry.team || {};
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    return;
+  }
 
-                  return `
-                    <tr style="border-bottom:1px solid #ffffff11;background:${idx<4?'#00dc820a':'transparent'}">
-                      <td style="padding:10px;font-weight:900;color:${idx===0?'var(--gold)':(idx<4?'#00dc82':'var(--text)')}">${idx+1}</td>
-                      <td style="padding:10px;display:flex;align-items:center;gap:10px">
-                        ${team.logos?.[0]?.href ? `<img src="${esc(team.logos[0].href)}" style="width:24px;height:24px;object-fit:contain" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '⚽'}
-                        <strong style="color:#fff">${esc(team.displayName || team.name)}</strong>
-                      </td>
-                      <td style="padding:10px;text-align:center">${played}</td>
-                      <td style="padding:10px;text-align:center">${won}</td>
-                      <td style="padding:10px;text-align:center">${drawn}</td>
-                      <td style="padding:10px;text-align:center">${lost}</td>
-                      <td style="padding:10px;text-align:center">${gd}</td>
+  container.innerHTML = `<div class="empty">${esc(result.message || 'Historical standings unavailable.')}</div>`;
+}
                       <td style="padding:10px;text-align:center;font-weight:900;color:var(--gold)">${pts}</td>
                     </tr>
                   `;

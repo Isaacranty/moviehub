@@ -14,13 +14,18 @@ from fastapi import APIRouter, Query, HTTPException
 from fastapi.responses import JSONResponse
 
 try:
-    from .leagues import get_all_leagues, get_league_by_id
-    from .live_engine import get_live_sports_data, get_current_iso_timestamp
-    from .iptv_catalog import get_football_channels, rank_channels_for_match
+    from backend.sports.leagues import get_all_leagues, get_league_by_id
+    from backend.sports.live_engine import get_live_sports_data, get_current_iso_timestamp
+    from backend.sports.iptv_catalog import get_football_channels, rank_channels_for_match
 except ImportError:
-    from leagues import get_all_leagues, get_league_by_id
-    from live_engine import get_live_sports_data, get_current_iso_timestamp
-    from iptv_catalog import get_football_channels, rank_channels_for_match
+    try:
+        from sports.leagues import get_all_leagues, get_league_by_id
+        from sports.live_engine import get_live_sports_data, get_current_iso_timestamp
+        from sports.iptv_catalog import get_football_channels, rank_channels_for_match
+    except ImportError:
+        from .leagues import get_all_leagues, get_league_by_id
+        from .live_engine import get_live_sports_data, get_current_iso_timestamp
+        from .iptv_catalog import get_football_channels, rank_channels_for_match
 
 router = APIRouter(prefix="/api/sports", tags=["Sports Worldwide Platform"])
 

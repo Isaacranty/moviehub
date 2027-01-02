@@ -8738,13 +8738,22 @@ async function refreshLiveSports() {
   liveRefreshInProgress = true;
   showLiveConnectionStatus("syncing");
 
-  // Direct client-side fetch from ESPN public API (guaranteed live on GitHub Pages)
+  // Instant render from local cache if available
+  if (allFootballEvents && allFootballEvents.length > 0) {
+    renderFootballFilteredEvents();
+    showLiveConnectionStatus("connected");
+  }
+
   try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?t=${Date.now()}`, { cache: 'no-store' });
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?t=${Date.now()}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000)
+    });
     if (res.ok) {
       const d = await res.json();
       if (d && d.events && d.events.length) {
         allFootballEvents = d.events.map(ev => ({ ...ev, _leagueName: d.leagues?.[0]?.name || 'Global Football' }));
+        try { localStorage.setItem('csh_sports_cache_v1', JSON.stringify(allFootballEvents)); } catch(e){}
         renderFootballFilteredEvents();
         showLiveConnectionStatus("connected");
         updateLiveTimestamp(new Date().toISOString());
@@ -8752,29 +8761,8 @@ async function refreshLiveSports() {
         return;
       }
     }
-  } catch(e) {}
-
-  // Fallback to backend live engine if available
-  try {
-    const response = await fetch(`${BACKEND_URL}/api/sports/live`, {
-      method: "GET",
-      cache: "no-store",
-      headers: { "Accept": "application/json" }
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      if (data.success && Array.isArray(data.matches) && data.matches.length) {
-        allFootballEvents = data.matches;
-        renderFootballFilteredEvents();
-        updateLiveTimestamp(data.last_updated);
-        showLiveConnectionStatus(data.is_stale ? "stale" : "connected");
-        liveRefreshInProgress = false;
-        return;
-      }
-    }
-  } catch (error) {
-    console.warn("Live backend sports refresh failed:", error);
+  } catch(e) {
+    console.warn("ESPN fast fetch timeout/error:", e);
   }
 
   showLiveConnectionStatus("stale");

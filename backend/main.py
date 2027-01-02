@@ -27,6 +27,8 @@ from auth import (
 from streaming.router import router as streaming_router
 from music_api import router as music_router
 from sports.router import router as sports_api_router
+from sports_providers import router as sports_providers_router
+from csh_websockets import ws_manager, WebSocketDisconnect, WebSocket
 
 Base.metadata.create_all(bind=engine)
 
@@ -34,6 +36,17 @@ app = FastAPI(title="CineSport Hub Backend", version="1.0.0")
 app.include_router(streaming_router)
 app.include_router(music_router)
 app.include_router(sports_api_router)
+app.include_router(sports_providers_router)
+
+@app.websocket("/ws/live-scores")
+async def websocket_live_scores(websocket: WebSocket):
+    await ws_manager.connect(websocket)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            await websocket.send_text(f"PONG: {data}")
+    except WebSocketDisconnect:
+        ws_manager.disconnect(websocket)
 
 app.add_middleware(
     CORSMiddleware,

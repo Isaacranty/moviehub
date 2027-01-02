@@ -1,5 +1,33 @@
 [
   {
+    "id": "nbs_sport_ug",
+    "name": "NBS Sport Uganda",
+    "broadcaster": "Next Media Uganda",
+    "country": "Uganda",
+    "region": "East Africa",
+    "sport": "Uganda Premier League",
+    "resolution": "1080p",
+    "uganda_accessible": true,
+    "official_website": "https://afromobile.ug",
+    "streaming_url": "https://live.nextmedia.ug/hls/nbstv.m3u8",
+    "status": "LIVE",
+    "logo": "https://live.nextmedia.ug/static/logo.png"
+  },
+  {
+    "id": "fufa_tv_ug",
+    "name": "FUFA TV Uganda",
+    "broadcaster": "FUFA Uganda",
+    "country": "Uganda",
+    "region": "East Africa",
+    "sport": "Uganda Cranes & UPL",
+    "resolution": "720p",
+    "uganda_accessible": true,
+    "official_website": "https://fmsplay.com",
+    "streaming_url": "https://fufa.co.ug",
+    "status": "LIVE",
+    "logo": "https://fmsplay.com/logo.png"
+  },
+  {
     "id": "bein_xtra",
     "name": "beIN SPORTS XTRA",
     "broadcaster": "beIN SPORTS",

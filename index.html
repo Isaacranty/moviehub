@@ -1915,7 +1915,11 @@ async function loadLugandaMoviesData() {
   return LUGANDA_MOVIES_CACHE;
 }
 
-async function loadVjSection(selectedVj = 'all', searchQuery = '') {
+let currentVjPage = 1;
+const VJ_PAGE_SIZE = 48;
+
+async function loadVjSection(selectedVj = 'all', searchQuery = '', page = 1) {
+  currentVjPage = page;
   const container = $('#vjCatalogGrid') || $('#vjMoviesContainer');
   if(!container) return;
 
@@ -1934,7 +1938,11 @@ async function loadVjSection(selectedVj = 'all', searchQuery = '') {
     return;
   }
 
-  container.innerHTML = filtered.slice(0, 100).map(m => {
+  const totalPages = Math.ceil(filtered.length / VJ_PAGE_SIZE);
+  const startIdx = (page - 1) * VJ_PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + VJ_PAGE_SIZE);
+
+  const itemsHtml = pageItems.map(m => {
     const partMatch = (m.title || '').match(/\s+part\s*(\d+)\s*$/i);
     const partTag = partMatch ? `<span class="tag" style="position:absolute;top:10px;left:10px;background:var(--gold);color:#000;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">Part ${partMatch[1]}</span>` : '';
     const cleanTitle = (m.title || '').replace(/\s+part\s*\d+\s*$/i, '').trim();
@@ -1951,6 +1959,16 @@ async function loadVjSection(selectedVj = 'all', searchQuery = '') {
       </div>
     `;
   }).join('');
+
+  const paginationHtml = `
+    <div style="grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line)">
+      <button class="btn secondary" style="padding:8px 16px;font-size:12px" ${page <= 1 ? 'disabled' : ''} onclick="loadVjSection('${esc(selectedVj)}', '${esc(searchQuery)}', ${page - 1}); window.scrollTo({top: 400, behavior: 'smooth'});">◀ Previous Page</button>
+      <span style="font-weight:900;font-size:13px;color:var(--gold)">Page ${page} of ${totalPages} (${filtered.length} Titles)</span>
+      <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:8px 16px;font-size:12px" ${page >= totalPages ? 'disabled' : ''} onclick="loadVjSection('${esc(selectedVj)}', '${esc(searchQuery)}', ${page + 1}); window.scrollTo({top: 400, behavior: 'smooth'});">Next Page ▶</button>
+    </div>
+  `;
+
+  container.innerHTML = itemsHtml + paginationHtml;
 }
 
 function playVjMovie(videoUrl, title, vjName) {

@@ -2797,7 +2797,7 @@ function discoverServerForMatch(homeTeam, awayTeam, leagueName, fixtureId = null
 
   // Return possible manual choices, but never infer that a generic sports channel
   // is carrying this specific fixture.
-  return ranked.slice(0, 10);
+  return ranked.slice(0, 100);
 }
 function removeDuplicateServers(list) {
   const unique = [];

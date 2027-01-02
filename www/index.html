@@ -4099,7 +4099,7 @@ function renderStreamUltrasGrid() {
   if (!allFootballEvents || !allFootballEvents.length) {
     return `<div class="empty"><span class="spinner"></span> Loading real-time match fixtures from sports APIs…</div>`;
   }
-  const matches = allFootballEvents.slice(0, 8);
+  const matches = allFootballEvents;
   return `
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
       <div>

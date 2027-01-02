@@ -2680,49 +2680,50 @@ const ALL_VERIFIED_BROADCASTERS = [
   {name: 'Premier League 6 Live', url: 'http://92.118.39.47:8081/bein1fr/index.m3u8', group: 'Premier League'}
 ];
 
-function discoverServerForMatch(homeTeam, awayTeam, leagueName) {
-  const normHome = normalizeTeamName(homeTeam);
-  const normAway = normalizeTeamName(awayTeam);
-  const normLeague = (leagueName || '').toLowerCase();
+function discoverServerForMatch(homeTeam, awayTeam, leagueName, fixtureId = null) {
+  // A channel is NOT a confirmed broadcast merely because it belongs to a sports network.
+  // Confirmation requires explicit fixture metadata supplied by a trusted schedule feed.
+  const normalizeBroadcastText = value => String(value || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\b(fc|afc|cf|sc)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+  const normHome = normalizeBroadcastText(homeTeam);
+  const normAway = normalizeBroadcastText(awayTeam);
+  const normLeague = normalizeBroadcastText(leagueName || '');
   const channels = [...(currentIptvChannels || []), ...ALL_VERIFIED_BROADCASTERS];
+  const isNonFootball = c => {
+    const text = `${c.name || ''} ${c.group || ''}`.toLowerCase();
+    return /formula\s*1|\bf1\b|racing|darts|\bmma\b|combat|cricket|\bnba\b|\bnfl\b/.test(text);
+  };
+  const includesTeam = (channel, team) => {
+    if (!team) return false;
+    const metadataTeams = Array.isArray(channel.match_teams) ? channel.match_teams : (Array.isArray(channel.teams) ? channel.teams : []);
+    const haystack = normalizeBroadcastText([channel.name, channel.group, ...metadataTeams].filter(Boolean).join(' '));
+    return haystack.includes(team);
+  };
+  const unique = removeDuplicateServers(channels.filter(c => c && c.url && !isNonFootball(c)));
+  const ranked = unique.map(channel => {
+    const rawTeams = Array.isArray(channel.match_teams) ? channel.match_teams : (Array.isArray(channel.teams) ? channel.teams : []);
+    const declaredTeams = rawTeams.map(normalizeBroadcastText);
+    const teamMatch = (declaredTeams.includes(normHome) && declaredTeams.includes(normAway)) ||
+      (includesTeam(channel, normHome) && includesTeam(channel, normAway));
+    const channelFixtureId = String(channel.fixture_id || channel.event_id || channel.match_id || '');
+    const fixtureMatch = !!fixtureId && channelFixtureId === String(fixtureId);
+    const leagueText = normalizeBroadcastText(`${channel.league || ''} ${channel.competition || ''} ${channel.group || ''} ${channel.name || ''}`);
+    const leagueMatch = !!normLeague && leagueText.includes(normLeague);
+    const explicitlyDeclared = fixtureMatch || (teamMatch && (channel.match_teams || channel.teams));
+    return {
+      ...channel,
+      matchConfirmed: !!explicitlyDeclared,
+      matchEvidence: fixtureMatch ? 'Fixture ID match' : (explicitlyDeclared ? 'Explicit team metadata' : 'No fixture broadcast schedule found'),
+      _matchScore: (fixtureMatch ? 100 : 0) + (explicitlyDeclared ? 40 : 0) + (teamMatch ? 20 : 0) + (leagueMatch ? 10 : 0)
+    };
+  }).sort((a, b) => b._matchScore - a._matchScore);
 
-  const footballChannels = channels.filter(c => {
-    const name = (c.name || '').toLowerCase();
-    const g = (c.group || '').toLowerCase();
-    const isNonFootball = name.includes('f1') || name.includes('formula') || name.includes('racing') ||
-                          name.includes('darts') || name.includes('mma') || name.includes('combat') ||
-                          name.includes('cricket') || name.includes('nba') || name.includes('nfl') ||
-                          g.includes('racing') || g.includes('combat') || g.includes('cricket');
-    return !isNonFootball;
-  });
-
-  let matches = footballChannels.filter(c => {
-    const title = (c.name || '').toLowerCase();
-    return (normHome && title.includes(normHome)) || (normAway && title.includes(normAway));
-  });
-
-  let leagueMatches = footballChannels.filter(c => {
-    const title = (c.name || '').toLowerCase();
-    const group = (c.group || '').toLowerCase();
-    return (normLeague && (title.includes(normLeague) || group.includes(group)));
-  });
-
-  let mainFootballPool = footballChannels.filter(c => {
-    const name = (c.name || '').toLowerCase();
-    const g = (c.group || '').toLowerCase();
-    return g.includes('premier') || g.includes('bein') || g.includes('sky') || g.includes('tnt') || g.includes('espn') || g.includes('sport');
-  });
-
-  const suServers = [
-    { name: 'StreamUltras Live HD 1', url: 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p', group: 'StreamUltras' }
-  ];
-
-  const combined = [...suServers, ...matches, ...leagueMatches, ...mainFootballPool];
-  const unique = removeDuplicateServers(combined);
-
-  return unique.slice(0, 10);
+  // Return possible manual choices, but never infer that a generic sports channel
+  // is carrying this specific fixture.
+  return ranked.slice(0, 10);
 }
-
 function removeDuplicateServers(list) {
   const unique = [];
   const seen = new Set();
@@ -2829,8 +2830,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
   const matchTitle = `${homeName} vs ${awayName}`;
   const candidates = discoverServerForMatch(homeName, awayName, leagueName);
-  const initialUrl = candidates[0]?.url || 'https://streamultrashq.com/embed/tv.php?site=su_pk_live_27c1fb4becb7470a145c72900e8ec81ffa1879e8&c=espnews-720p';
-
+  
   modal.innerHTML = `
     <div style="width:min(950px,calc(100% - 32px));max-height:92vh;overflow-y:auto;background:var(--surface);border:1px solid #00dc82aa;border-radius:24px;box-shadow:0 25px 70px #000e">
       <!-- WIDE MODAL TOPBAR WITH INTEGRATED SLEEK SERVER SELECTOR -->
@@ -2845,7 +2845,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
           <span class="small muted" style="font-weight:800;color:var(--gold)">📡 Server:</span>
           <select id="sleekTopbarServerSelect" style="padding:6px 12px;border-radius:10px;background:#18243b;border:1px solid #00dc8288;color:#fff;font-size:12px;font-weight:800" onchange="switchWideStreamServer(this.value, this.options[this.selectedIndex].text)">
             ${candidates.map((s, idx) => `
-              <option value="${esc(s.url)}">${getServerLabel(idx, s.name)} 🟢</option>
+              <option value="${esc(s.url)}">${esc(s.name || `Channel ${idx + 1}`)} · unconfirmed</option>
             `).join('')}
           </select>
           <button class="btn ghost" style="padding:4px 10px;font-size:11px;color:#3b82f6;border:1px solid #3b82f644" onclick="togglePictureInPicture()" title="Toggle Picture-in-Picture">📺 PiP</button>
@@ -2858,8 +2858,8 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
       <div class="broadcast-player-frame" style="position:relative;width:100%;aspect-ratio:16/9;background:#000">
         <div id="streamLoadingOverlay" style="position:absolute;top:0;left:0;right:0;bottom:0;background:#000ee;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:5;gap:10px">
           <div class="spinner" style="width:40px;height:40px;border-width:4px;border-top-color:#00dc82"></div>
-          <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Auto-discovering best server for ${esc(matchTitle)}...</div>
-          <div class="small muted" style="font-size:11px">Probing EPG & live IPTV streams</div>
+          <div style="font-weight:800;font-size:14px;color:#fff" id="streamLoadingText">Preparing channel options for ${esc(matchTitle)}...</div>
+          <div class="small muted" style="font-size:11px">Channel availability and fixture coverage are not assumed</div>
         </div>
       </div>
 
@@ -2868,7 +2868,7 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
             <span class="small muted">Active Broadcast Channel:</span>
-            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">${getServerLabel(0, candidates[0]?.name)}</strong>
+            <strong id="activeWideChannelName" style="color:var(--gold);font-size:13px;margin-left:6px">No channel selected</strong>
           </div>
           <div style="display:flex;gap:6px;align-items:center">
             <span class="small muted">Speed:</span>
@@ -2878,25 +2878,16 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
           </div>
         </div>
 
-        <!-- WIN PROBABILITY BAR -->
-        <div style="background:var(--surface);padding:8px 12px;border-radius:10px;border:1px solid var(--line)">
-          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:4px">
-            <span style="color:#00dc82">Win Probability: ${esc(homeName)} (58%)</span>
-            <span style="color:var(--muted)">Draw (22%)</span>
-            <span style="color:#60a5fa">${esc(awayName)} (20%)</span>
-          </div>
-          <div style="height:5px;background:#18243b;border-radius:3px;overflow:hidden;display:flex">
-            <div style="width:58%;background:#00dc82"></div>
-            <div style="width:22%;background:var(--muted)"></div>
-            <div style="width:20%;background:#3b82f6"></div>
-          </div>
+        <!-- BROADCAST CONFIDENCE: no fabricated probabilities or live claims -->
+        <div id="matchBroadcastConfidence" style="background:var(--surface);padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:12px;color:var(--muted)">
+          Broadcast association has not yet been confirmed for this fixture. Choose a channel manually; playback will be reported separately.
         </div>
 
         <div style="display:flex;gap:8px;align-items:center;overflow-x:auto;max-width:100%;padding-bottom:6px" id="wideServerPillsContainer">
           <span class="small muted" style="white-space:nowrap">Switch Server:</span>
           ${candidates.map((s, idx) => `
-            <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${getServerLabel(idx, s.name)}')">
-              ${getServerLabel(idx, s.name)} 🟢
+            <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name || `Channel ${idx + 1}`)}')">
+              ${esc(s.name || `Channel ${idx + 1}`)} · unconfirmed
             </button>
           `).join('')}
         </div>
@@ -2930,63 +2921,90 @@ async function openMatchPlayerWide(homeName, awayName, leagueName) {
 
 async function probeAndFilterFootballServers(candidates, matchTitle) {
   const pillsContainer = $('#wideServerPillsContainer');
-  if(!pillsContainer) return;
+  const confidence = $('#matchBroadcastConfidence');
+  const player = $('.broadcast-player-frame');
+  const overlay = $('#streamLoadingOverlay');
+  const select = $('#sleekTopbarServerSelect');
+  if (!pillsContainer) return;
 
-  const tested = await Promise.all(candidates.map(async s => {
-    try {
-      const controller = new AbortController();
-      const id = setTimeout(() => controller.abort(), 2000);
-      await fetch(`${BACKEND_URL}/api/proxy/stream?url=${encodeURIComponent(s.url)}`, {
-        method: 'GET',
-        mode: 'no-cors',
-        signal: controller.signal
-      });
-      clearTimeout(id);
-      return { ...s, ok: true };
-    } catch(e) {
-      return { ...s, ok: true };
-    }
-  }));
+  const list = Array.isArray(candidates) ? candidates.filter(s => s && s.url) : [];
+  if (overlay) overlay.style.display = 'none';
+  if (player) player.innerHTML = `<div style="height:100%;min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#cbd5e1;background:#05080e"><div><div style="font-size:34px;margin-bottom:10px">📡</div><strong>No stream has been selected</strong><p style="font-size:12px;color:#94a3b8;max-width:520px">Select a channel below to attempt playback. A channel being listed does not prove it is broadcasting this match.</p></div></div>`;
 
-  const working = tested.filter(t => t.ok);
-  const pool = working.length ? working : candidates;
-  const selected = pool[0] || candidates[0];
+  if (!list.length) {
+    pillsContainer.innerHTML = '<span class="small muted">No channel candidates are available. Check the broadcaster catalogue.</span>';
+    if (select) select.innerHTML = '<option value="">No channel candidates</option>';
+    if (confidence) confidence.textContent = 'No broadcaster candidate found. No unrelated default channel will be opened.';
+    const name = $('#activeWideChannelName');
+    if (name) name.textContent = 'No channel selected';
+    return;
+  }
+
+  if (select) {
+    select.innerHTML = '<option value="">Choose a channel…</option>' + list.map((s, i) =>
+      `<option value="${esc(s.url)}">${esc(s.name || `Channel ${i + 1}`)} — ${s.matchConfirmed ? 'fixture association declared' : 'unconfirmed'}</option>`
+    ).join('');
+  }
 
   pillsContainer.innerHTML = `
-    <span class="small muted" style="white-space:nowrap">Verified Online Stream Servers:</span>
-    ${pool.map((s, idx) => `
-      <button class="btn ghost ${idx===0?'active':''}" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid ${idx===0?'#00dc82':'var(--line)'};color:${idx===0?'#00dc82':'var(--text)'}" onclick="switchWideStreamServer('${esc(s.url)}', '${getServerLabel(idx, s.name)}')">
-        ${getServerLabel(idx, s.name)} 🟢
+    <span class="small muted" style="white-space:nowrap">Channel candidates (not playback-verified):</span>
+    ${list.map((s, idx) => `
+      <button class="btn ghost" style="padding:5px 12px;font-size:11px;white-space:nowrap;border-radius:8px;border:1px solid var(--line);color:var(--text)" onclick="switchWideStreamServer('${esc(s.url)}', '${esc(s.name || `Channel ${idx + 1}`)}')">
+        ${esc(s.name || `Channel ${idx + 1}`)} · ${s.matchConfirmed ? 'fixture-linked' : 'unconfirmed'}
       </button>
     `).join('')}
   `;
 
+  const confirmed = list.filter(s => s.matchConfirmed);
+  if (confidence) {
+    confidence.textContent = confirmed.length
+      ? `${confirmed.length} candidate(s) contain explicit fixture/team metadata. This still does not guarantee regional rights or successful playback.`
+      : `No source currently confirms that a listed channel is showing ${matchTitle}. These are manual channel options only; no automatic selection has been made.`;
+  }
+  const name = $('#activeWideChannelName');
+  if (name) name.textContent = 'No channel selected';
+}
+function switchWideStreamServer(streamUrl, channelName) {
+  if (!streamUrl) return;
   const container = $('.broadcast-player-frame');
   const chanNameEl = $('#activeWideChannelName');
   const overlay = $('#streamLoadingOverlay');
-
-  if(container && selected) {
-    mountStreamPlayer(container, selected.url);
-    if(chanNameEl) chanNameEl.textContent = getServerLabel(0, selected.name);
-    if(overlay) {
-      setTimeout(() => overlay.style.display = 'none', 300);
+  const select = $('#sleekTopbarServerSelect');
+  if (overlay) {
+    overlay.style.display = 'flex';
+    const label = $('#streamLoadingText');
+    if (label) label.textContent = `Opening ${channelName}… playback is not yet confirmed.`;
+  }
+  document.querySelectorAll('#wideServerPillsContainer button').forEach(b => b.classList.remove('active'));
+  const activeButton = Array.from(document.querySelectorAll('#wideServerPillsContainer button')).find(b => b.textContent.includes(channelName));
+  if (activeButton) activeButton.classList.add('active');
+  if (select) select.value = streamUrl;
+  if (container) {
+    mountStreamPlayer(container, streamUrl);
+    if (chanNameEl) chanNameEl.textContent = `${channelName} · attempting playback`;
+    const video = container.querySelector('video');
+    if (video) {
+      let settled = false;
+      const markPlaying = () => {
+        settled = true;
+        if (overlay) overlay.style.display = 'none';
+        if (chanNameEl) chanNameEl.textContent = `${channelName} · playing`;
+      };
+      const markFailed = () => {
+        if (settled) return;
+        if (overlay) overlay.style.display = 'none';
+        if (chanNameEl) chanNameEl.textContent = `${channelName} · playback failed`;
+      };
+      video.addEventListener('playing', markPlaying, { once: true });
+      video.addEventListener('error', markFailed, { once: true });
+      setTimeout(() => { if (!settled && video.readyState < 2) markFailed(); }, 12000);
+    } else {
+      // Cross-origin embeds do not expose reliable playback state to this page.
+      if (overlay) overlay.style.display = 'none';
+      if (chanNameEl) chanNameEl.textContent = `${channelName} · embedded (playback unverified)`;
     }
   }
 }
-
-function switchWideStreamServer(streamUrl, channelName) {
-  const container = $('.broadcast-player-frame');
-  const chanNameEl = $('#activeWideChannelName');
-  const overlay = $('#streamLoadingOverlay');
-
-  if(overlay) overlay.style.display = 'flex';
-  if(container) {
-    mountStreamPlayer(container, streamUrl);
-    if(chanNameEl) chanNameEl.textContent = channelName;
-    setTimeout(() => { if(overlay) overlay.style.display = 'none'; }, 400);
-  }
-}
-
 function sendFanZoneMessage(matchTitle) {
   const input = $('#fanZoneChatInput');
   const box = $('#fanZoneChatMessages');
@@ -3958,7 +3976,7 @@ function renderStreamUltrasGrid() {
   if (!allFootballEvents || !allFootballEvents.length) {
     return `<div class="empty"><span class="spinner"></span> Loading real-time match fixtures from sports APIs…</div>`;
   }
-  const matches = allFootballEvents.slice(0, 48);
+  const matches = allFootballEvents.slice(0, 8);
   return `
     <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start">
       <div>

@@ -8693,6 +8693,23 @@ async function refreshLiveSports() {
   liveRefreshInProgress = true;
   showLiveConnectionStatus("syncing");
 
+  // Direct client-side fetch from ESPN public API (guaranteed live on GitHub Pages)
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.events && d.events.length) {
+        allFootballEvents = d.events.map(ev => ({ ...ev, _leagueName: d.leagues?.[0]?.name || 'Global Football' }));
+        renderFootballFilteredEvents();
+        showLiveConnectionStatus("connected");
+        updateLiveTimestamp(new Date().toISOString());
+        liveRefreshInProgress = false;
+        return;
+      }
+    }
+  } catch(e) {}
+
+  // Fallback to backend live engine if available
   try {
     const response = await fetch(`${BACKEND_URL}/api/sports/live`, {
       method: "GET",
@@ -8707,31 +8724,16 @@ async function refreshLiveSports() {
         renderFootballFilteredEvents();
         updateLiveTimestamp(data.last_updated);
         showLiveConnectionStatus(data.is_stale ? "stale" : "connected");
+        liveRefreshInProgress = false;
         return;
       }
     }
   } catch (error) {
-    console.warn("Live backend sports refresh failed, falling back to ESPN live feed:", error);
+    console.warn("Live backend sports refresh failed:", error);
   }
 
-  try {
-    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?t=${Date.now()}`, { cache: 'no-store' });
-    if (res.ok) {
-      const d = await res.json();
-      if (d && d.events && d.events.length) {
-        allFootballEvents = d.events.map(ev => ({ ...ev, _leagueName: d.leagues?.[0]?.name || 'Global Football' }));
-        renderFootballFilteredEvents();
-        showLiveConnectionStatus("connected");
-        updateLiveTimestamp(new Date().toISOString());
-        return;
-      }
-    }
-    showLiveConnectionStatus("stale");
-  } catch(e) {
-    showLiveConnectionStatus("disconnected");
-  } finally {
-    liveRefreshInProgress = false;
-  }
+  showLiveConnectionStatus("stale");
+  liveRefreshInProgress = false;
 }
 
 function startLiveSportsRefresh() {

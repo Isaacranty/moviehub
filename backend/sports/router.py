@@ -13,9 +13,14 @@ from typing import Any, Optional
 from fastapi import APIRouter, Query, HTTPException
 from fastapi.responses import JSONResponse
 
-from .leagues import get_all_leagues, get_league_by_id
-from .live_engine import get_live_sports_data, get_current_iso_timestamp
-from .iptv_catalog import get_football_channels, rank_channels_for_match
+try:
+    from .leagues import get_all_leagues, get_league_by_id
+    from .live_engine import get_live_sports_data, get_current_iso_timestamp
+    from .iptv_catalog import get_football_channels, rank_channels_for_match
+except ImportError:
+    from leagues import get_all_leagues, get_league_by_id
+    from live_engine import get_live_sports_data, get_current_iso_timestamp
+    from iptv_catalog import get_football_channels, rank_channels_for_match
 
 router = APIRouter(prefix="/api/sports", tags=["Sports Worldwide Platform"])
 

@@ -4237,7 +4237,7 @@ async function footballPage(selectedMatchTitle = null, leagueName = 'Premier Lea
     <div id="streamUltrasHeroContainer">${renderStreamUltrasHero()}</div>
     <div id="sportsMainContentPanel">${renderStreamUltrasGrid()}</div>
   `;
-  loadFootballScores('all', $('#footballScores'), 20);
+  startLiveSportsRefresh();
   loadLeagueStandings('eng.1');
 }
 
@@ -8608,6 +8608,121 @@ function resumeMovieAfterAd() {
   startMidRollAdTimer();
 }
 
+// --- CENTRAL LIVE-SPORTS REFRESH ENGINE ---
+const LIVE_REFRESH_MS = 20000;
+let liveRefreshTimer = null;
+let liveRefreshInProgress = false;
+
+async function refreshLiveSports() {
+  if (liveRefreshInProgress) return;
+  if (document.hidden) return;
+
+  liveRefreshInProgress = true;
+  showLiveConnectionStatus("syncing");
+
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/sports/live`, {
+      method: "GET",
+      cache: "no-store",
+      headers: { "Accept": "application/json" }
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      if (data.success && Array.isArray(data.matches) && data.matches.length) {
+        allFootballEvents = data.matches;
+        renderFootballFilteredEvents();
+        updateLiveTimestamp(data.last_updated);
+        showLiveConnectionStatus(data.is_stale ? "stale" : "connected");
+        return;
+      }
+    }
+  } catch (error) {
+    console.warn("Live backend sports refresh failed, falling back to ESPN live feed:", error);
+  }
+
+  try {
+    const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?t=${Date.now()}`, { cache: 'no-store' });
+    if (res.ok) {
+      const d = await res.json();
+      if (d && d.events && d.events.length) {
+        allFootballEvents = d.events.map(ev => ({ ...ev, _leagueName: d.leagues?.[0]?.name || 'Global Football' }));
+        renderFootballFilteredEvents();
+        showLiveConnectionStatus("connected");
+        updateLiveTimestamp(new Date().toISOString());
+        return;
+      }
+    }
+    showLiveConnectionStatus("stale");
+  } catch(e) {
+    showLiveConnectionStatus("disconnected");
+  } finally {
+    liveRefreshInProgress = false;
+  }
+}
+
+function startLiveSportsRefresh() {
+  stopLiveSportsRefresh();
+  refreshLiveSports();
+  liveRefreshTimer = setInterval(refreshLiveSports, LIVE_REFRESH_MS);
+}
+
+function stopLiveSportsRefresh() {
+  if (liveRefreshTimer) {
+    clearInterval(liveRefreshTimer);
+    liveRefreshTimer = null;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopLiveSportsRefresh();
+  } else if (state.page === 'football') {
+    startLiveSportsRefresh();
+  }
+});
+
+window.addEventListener("online", () => {
+  if (state.page === 'football') refreshLiveSports();
+});
+
+window.addEventListener("offline", () => {
+  showLiveConnectionStatus("disconnected");
+});
+
+function updateLiveTimestamp(isoStr) {
+  const timeEl = $('#liveDataTimestamp');
+  if (!timeEl) return;
+  try {
+    const t = isoStr ? new Date(isoStr) : new Date();
+    timeEl.textContent = `Last updated: ${t.toLocaleTimeString()}`;
+  } catch(e) {
+    timeEl.textContent = `Last updated: Just now`;
+  }
+}
+
+function showLiveConnectionStatus(status) {
+  const badge = $('#liveDataStatusBadge');
+  if (!badge) return;
+
+  if (status === 'connected') {
+    badge.style.background = '#00dc8222';
+    badge.style.color = '#00dc82';
+    badge.style.borderColor = '#00dc8266';
+    badge.textContent = '● Live Connected';
+  } else if (status === 'stale' || status === 'syncing') {
+    badge.style.background = '#f5c51822';
+    badge.style.color = 'var(--gold)';
+    badge.style.borderColor = '#f5c51866';
+    badge.textContent = status === 'syncing' ? '🔄 Syncing Live Data...' : '⚠️ Delayed / Stale Data';
+  } else if (status === 'disconnected') {
+    badge.style.background = '#f0445222';
+    badge.style.color = 'var(--red)';
+    badge.style.borderColor = '#f0445266';
+    badge.textContent = '🔴 Offline / Reconnecting...';
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   startMidRollAdTimer();
   try {
@@ -8642,6 +8757,10 @@ function renderSportsNav(activeTab) {
           </div>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
+          <div style="display:flex;align-items:center;gap:8px;margin-right:8px">
+            <span id="liveDataStatusBadge" class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-weight:900;font-size:11px;padding:4px 10px;border-radius:999px">● Live Connected</span>
+            <span id="liveDataTimestamp" class="small muted" style="font-size:11px">Last updated: Just now</span>
+          </div>
           <div style="position:relative;width:220px">
             <input type="search" placeholder="Find a team or league..." style="width:100%;padding:8px 14px 8px 34px;border-radius:999px;background:#141a29;border:1px solid #22324f;color:#fff;font-size:12px" oninput="filterFootballTeamSearch(this.value)" />
             <span style="position:absolute;left:12px;top:8px;color:var(--muted);font-size:13px">⌕</span>

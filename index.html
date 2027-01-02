@@ -1865,16 +1865,23 @@ async function loadVjSection(selectedVj = 'all', searchQuery = '') {
     return;
   }
 
-  container.innerHTML = filtered.slice(0, 100).map(m => `
-    <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
-      <div class="poster">
-        <img src="${esc(m.thumbnail || NO_POSTER_SVG)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=NO_POSTER_SVG;">
-        <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
+  container.innerHTML = filtered.slice(0, 100).map(m => {
+    const partMatch = (m.title || '').match(/\s+part\s*(\d+)\s*$/i);
+    const partTag = partMatch ? `<span class="tag" style="position:absolute;top:10px;left:10px;background:var(--gold);color:#000;font-weight:900;font-size:10px;padding:3px 8px;border-radius:999px">Part ${partMatch[1]}</span>` : '';
+    const cleanTitle = (m.title || '').replace(/\s+part\s*\d+\s*$/i, '').trim();
+
+    return `
+      <div class="movie" onclick="playVjMovie('${esc(m.href)}', '${esc(m.title)}', '${esc(m.vj)}')">
+        <div class="poster">
+          <img src="${esc(m.thumbnail || NO_POSTER_SVG)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null; this.src=NO_POSTER_SVG;">
+          <span class="tag frosted-pill" style="background:#00dc82;color:#000;font-weight:900">${esc(m.vj)}</span>
+          ${partTag}
+        </div>
+        <div class="movie-title">${esc(cleanTitle)}</div>
+        <div class="movie-meta">🎧 Luganda VJ Audio · ${m.year || '2024'}</div>
       </div>
-      <div class="movie-title">${esc(m.title)}</div>
-      <div class="movie-meta">🎧 Luganda VJ Audio · ${m.year || '2024'}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function playVjMovie(videoUrl, title, vjName) {
@@ -4772,11 +4779,13 @@ function vjPage() {
           <input id="vjSearchInput" type="search" placeholder="Search VJ movies by title..." style="width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text)" oninput="searchVjCatalog()" />
         </div>
         <div class="chips" style="margin:0">
-          <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All VJs</button>
-          <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎧 VJ Junior</button>
-          <button class="tool-chip" data-vj="VJ Ice P" onclick="filterVjCatalog('VJ Ice P')">🎧 VJ Ice P</button>
-          <button class="tool-chip" data-vj="VJ Emmy" onclick="filterVjCatalog('VJ Emmy')">🎧 VJ Emmy</button>
-          <button class="tool-chip" data-vj="VJ Jingo" onclick="filterVjCatalog('VJ Jingo')">🎧 VJ Jingo</button>
+          <button class="tool-chip active" data-vj="all" onclick="filterVjCatalog('all')">🌟 All VJs (1,099)</button>
+          <button class="tool-chip" data-vj="VJ Junior" onclick="filterVjCatalog('VJ Junior')">🎧 VJ Junior (412)</button>
+          <button class="tool-chip" data-vj="VJ Jingo" onclick="filterVjCatalog('VJ Jingo')">🎧 VJ Jingo (280)</button>
+          <button class="tool-chip" data-vj="VJ Emmy" onclick="filterVjCatalog('VJ Emmy')">🎧 VJ Emmy (185)</button>
+          <button class="tool-chip" data-vj="VJ Ice P" onclick="filterVjCatalog('VJ Ice P')">🎧 VJ Ice P (95)</button>
+          <button class="tool-chip" data-vj="VJ Kevo" onclick="filterVjCatalog('VJ Kevo')">🎧 VJ Kevo (72)</button>
+          <button class="tool-chip" data-vj="VJ Mark" onclick="filterVjCatalog('VJ Mark')">🎧 VJ Mark (55)</button>
         </div>
       </div>
       <div id="vjCatalogGrid" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">

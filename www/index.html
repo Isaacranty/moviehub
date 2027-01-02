@@ -3855,31 +3855,32 @@ function renderStreamUltrasHero() {
         <h2 style="font-size:20px;font-weight:900;color:#fff;margin:0 0 12px">Match of the day</h2>
         <div style="position:relative;width:100%;min-height:360px;border-radius:24px;overflow:hidden;border:1px solid #ffffff15;box-shadow:0 25px 70px #000e;background:linear-gradient(135deg, #091224 0%, #152238 100%), url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;display:flex;flex-direction:column;justify-content:space-between;padding:28px">
 
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span class="tag" style="background:#00dc8222;color:#00dc82;border:1px solid #00dc8266;font-weight:900;font-size:12px;padding:6px 14px;border-radius:999px">${live ? '🔴 LIVE · ' + esc(minute) : 'Starts Soon · HD'}</span>
-            <span class="tag" style="background:#ffffff15;color:#fff;font-weight:800;font-size:12px;padding:6px 14px;border-radius:999px">⚽ ${esc(league)}</span>
+          <!-- TOP BADGES -->
+          <div style="display:flex;justify-content:center;gap:10px;align-items:center;z-index:2">
+            <span class="tag" style="background:#00000088;color:#fff;font-weight:900;font-size:11px;padding:4px 12px;border-radius:999px">${live ? '🔴 LIVE · ' + esc(minute) : 'Starts in 3h 57m'}</span>
+            <span class="tag" style="background:#00dc82;color:#000;font-weight:900;font-size:11px;padding:4px 10px;border-radius:999px">HD</span>
+            <span class="tag" style="background:#ffffff22;color:#fff;font-weight:800;font-size:11px;padding:4px 12px;border-radius:999px">⚽ ${esc(league)}</span>
           </div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0;text-align:center">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;flex:1">
-              ${hLogo ? `<img src="${esc(hLogo)}" style="width:72px;height:72px;object-fit:contain" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '<span style="font-size:48px">⚽</span>'}
-              <h3 style="font-size:22px;font-weight:900;color:#fff;margin:0">${esc(hName)}</h3>
-            </div>
-
-            <div style="padding:0 20px">
-              <div style="font-size:38px;font-weight:900;color:#00dc82;letter-spacing:2px">${live ? esc(score) : '3:30 PM'}</div>
-              <div class="small muted" style="font-size:12px;margin-top:4px">${live ? 'Live Score' : 'Kick-off'}</div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;flex:1">
-              ${aLogo ? `<img src="${esc(aLogo)}" style="width:72px;height:72px;object-fit:contain" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '<span style="font-size:48px">⚽</span>'}
-              <h3 style="font-size:22px;font-weight:900;color:#fff;margin:0">${esc(aName)}</h3>
-            </div>
+          <!-- CENTER MATCH KICKOFF & SCORES -->
+          <div style="text-align:center;margin:20px 0;z-index:2">
+            <div style="font-size:42px;font-weight:900;color:#fff;letter-spacing:1px">${live ? esc(score) : '3:30 PM'}</div>
+            <div class="small muted" style="font-size:12px;margin-top:2px">${live ? 'Live Score' : 'Kick-off'}</div>
           </div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:12px 28px;border-radius:12px;font-size:14px;box-shadow:0 8px 25px #00dc8266" onclick="autoLaunchBestMatchStream('${esc(hName)}','${esc(aName)}','${esc(league)}')">▶ WATCH LIVE STREAM NOW</button>
-            <span class="small muted" style="font-size:11px">Official Broadcast Stream</span>
+          <!-- MOVIEBAY BOTTOM MATCH BAR: HOME LOGO + NAME | OPEN THE MATCH BUTTON | AWAY NAME + LOGO -->
+          <div style="display:flex;justify-content:space-between;align-items:center;z-index:2;background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);padding:12px 20px;border-radius:18px;border:1px solid #ffffff15">
+            <div style="display:flex;align-items:center;gap:12px">
+              ${hLogo ? `<img src="${esc(hLogo)}" style="width:36px;height:36px;object-fit:contain;background:#fff;padding:4px;border-radius:50%" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '<span style="font-size:24px">⚽</span>'}
+              <strong style="font-size:15px;color:#fff">${esc(hName)}</strong>
+            </div>
+
+            <button class="btn" style="background:#00dc82;color:#000;font-weight:900;padding:10px 24px;border-radius:999px;font-size:13px;box-shadow:0 8px 25px #00dc8266" onclick="autoLaunchBestMatchStream('${esc(hName)}','${esc(aName)}','${esc(league)}')">Open the match</button>
+
+            <div style="display:flex;align-items:center;gap:12px">
+              <strong style="font-size:15px;color:#fff">${esc(aName)}</strong>
+              ${aLogo ? `<img src="${esc(aLogo)}" style="width:36px;height:36px;object-fit:contain;background:#fff;padding:4px;border-radius:50%" alt="" onerror="this.onerror=null; this.src=window.NO_POSTER_SVG;">` : '<span style="font-size:24px">⚽</span>'}
+            </div>
           </div>
         </div>
       </div>
@@ -8531,11 +8532,12 @@ function renderSportsNav(activeTab) {
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <h1 style="margin:0;font-size:28px;font-weight:900;color:#fff">Sports</h1>
         <div style="display:flex;gap:6px;align-items:center;overflow-x:auto" class="chips">
-          <button class="chip active" style="background:#fff;color:#000;font-weight:900;padding:6px 16px;border-radius:999px" onclick="filterFootballTab('all')">Today</button>
-          <button class="chip" style="padding:6px 14px;border-radius:999px" onclick="filterFootballTab('upcoming')">Tomorrow</button>
-          <button class="chip" style="padding:6px 14px;border-radius:999px" onclick="filterFootballTab('live')">🔴 Live Now</button>
-          <button class="chip" style="padding:6px 14px;border-radius:999px" onclick="location.hash='#/leagues'">📊 All Seasons</button>
-          <button class="chip" style="padding:6px 14px;border-radius:999px" onclick="location.hash='#/broadcasters'">🌐 33 Broadcasters</button>
+          <button class="chip ${currentFootballFilter==='all'?'active':''}" data-football-tab="all" style="${currentFootballFilter==='all'?'background:#fff;color:#000;font-weight:900':''};padding:6px 16px;border-radius:999px" onclick="filterFootballTab('all')">Today</button>
+          <button class="chip ${currentFootballFilter==='upcoming'?'active':''}" data-football-tab="upcoming" style="${currentFootballFilter==='upcoming'?'background:#fff;color:#000;font-weight:900':''};padding:6px 16px;border-radius:999px" onclick="filterFootballTab('upcoming')">Tomorrow</button>
+          <button class="chip ${currentFootballFilter==='live'?'active':''}" data-football-tab="live" style="${currentFootballFilter==='live'?'background:#fff;color:#000;font-weight:900':''};padding:6px 16px;border-radius:999px" onclick="filterFootballTab('live')">🔴 Live Now</button>
+          <button class="chip ${currentFootballFilter==='finished'?'active':''}" data-football-tab="finished" style="${currentFootballFilter==='finished'?'background:#fff;color:#000;font-weight:900':''};padding:6px 16px;border-radius:999px" onclick="filterFootballTab('finished')">✅ Results</button>
+          <button class="chip ${activeTab==='leagues'?'active':''}" style="padding:6px 16px;border-radius:999px" onclick="location.hash='#/leagues'">📊 All Seasons</button>
+          <button class="chip ${activeTab==='broadcasters'?'active':''}" style="padding:6px 16px;border-radius:999px" onclick="location.hash='#/broadcasters'">🌐 33 Broadcasters</button>
         </div>
       </div>
     </div>

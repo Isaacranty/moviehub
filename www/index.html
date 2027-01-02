@@ -4134,10 +4134,21 @@ function filterLeagueCategory(leagueName) {
 
   let events = allFootballEvents || [];
   if (leagueName !== 'all') {
-    events = events.filter(e => (e._leagueName || '').toLowerCase().includes(leagueName.toLowerCase()));
+    const q = leagueName.toLowerCase();
+    events = events.filter(e => {
+      const lText = `${e._leagueName || ''} ${e.competition || ''} ${e.group || ''}`.toLowerCase();
+      if (q === 'premier league') return lText.includes('premier') || lText.includes('eng.1') || lText.includes('epl');
+      if (q === 'la liga') return lText.includes('liga') || lText.includes('esp.1') || lText.includes('primera');
+      if (q === 'serie a') return lText.includes('serie a') || lText.includes('ita.1');
+      if (q === 'ligue 1') return lText.includes('ligue') || lText.includes('fra.1');
+      if (q === 'fa cup') return lText.includes('fa cup') || lText.includes('cup');
+      if (q === 'saudi pro league') return lText.includes('saudi') || lText.includes('ksa.1');
+      if (q === 'primeira liga') return lText.includes('primeira') || lText.includes('por.1');
+      return lText.includes(q);
+    });
   }
 
-  grid.innerHTML = events.length ? events.map(e => renderMatchCardRow(e)).join('') : `<div class="empty" style="grid-column:1/-1">No matches found for ${esc(leagueName)}.</div>`;
+  grid.innerHTML = events.length ? events.map(e => renderMatchCardRow(e)).join('') : `<div class="empty" style="grid-column:1/-1">No matches found for ${esc(leagueName)}. Check back during matchdays!</div>`;
 }
 
 function renderMatchCardRow(e) {
